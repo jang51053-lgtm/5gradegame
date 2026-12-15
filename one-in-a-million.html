@@ -1,0 +1,1820 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>백만분의 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+/* 한지 위에 먹으로 적은 호적(戶籍) 한 장: 왼쪽은 한 해씩 쌓이는 삶의 기록, 오른쪽은 신분이 적힌 정보창 */
+:root{
+  --paper:#eeede4; --paper-2:#e3e1d4; --card:#f7f6f0; --ink:#1e2226; --ink-soft:#585c5b; --line:#cdc9b8;
+  --indigo:#284a72; --indigo-soft:#dfe5ec; --seal:#b0362a; --seal-soft:#f1dcd6;
+  --c-yb:#4a3d8c; --c-jm:#23766a; --c-sm:#9a6b1f; --c-cm:#6e625a;
+  --good:#2f7a45; --bad:#a83a2c;
+  --f-display:"Song Myung","Gowun Batang",serif;
+  --f-body:"Gowun Batang","Noto Serif KR",serif;
+  --f-ui:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#14171d; --paper-2:#1b1f27; --card:#1f242d; --ink:#ebe8dc; --ink-soft:#a4a69f; --line:#343a45;
+  --indigo:#8fb0d8; --indigo-soft:#243245; --seal:#e0705f; --seal-soft:#3a2420;
+  --c-yb:#a597e6; --c-jm:#6cc4b4; --c-sm:#d9ad63; --c-cm:#b3a79d; --good:#7cc490; --bad:#e8897a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#14171d; --paper-2:#1b1f27; --card:#1f242d; --ink:#ebe8dc; --ink-soft:#a4a69f; --line:#343a45;
+  --indigo:#8fb0d8; --indigo-soft:#243245; --seal:#e0705f; --seal-soft:#3a2420;
+  --c-yb:#a597e6; --c-jm:#6cc4b4; --c-sm:#d9ad63; --c-cm:#b3a79d; --good:#7cc490; --bad:#e8897a; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font-family:var(--f-ui);cursor:pointer;color:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* ---------- 시작 화면 ---------- */
+#start{padding-block:40px 64px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;max-width:820px}
+.seal{width:112px;height:112px;border:3px solid var(--seal);border-radius:10px;color:var(--seal);display:grid;
+  grid-template-columns:1fr 1fr;place-items:center;font-family:var(--f-display);font-size:34px;line-height:1;padding:10px;transform:rotate(-4deg);background:var(--seal-soft)}
+.eyebrow{font-family:var(--f-ui);font-size:13px;letter-spacing:.08em;color:var(--ink-soft)}
+.hero h1{font-family:var(--f-display);font-weight:400;font-size:clamp(46px,8vw,80px);line-height:1.05;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--seal)}
+.lead{max-width:62ch;font-size:17px;margin:22px 0 0}
+.setup{margin-top:36px;display:grid;gap:22px;max-width:820px}
+.field{display:grid;gap:8px}
+.field .lab{font-family:var(--f-ui);font-size:14px;font-weight:700;letter-spacing:.04em}
+.field .note{font-family:var(--f-ui);font-size:13px;color:var(--ink-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:var(--paper)}
+.ratio{display:flex;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.ratio div{display:flex;align-items:center;justify-content:center;font-family:var(--f-ui);font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;transition:flex-basis .4s}
+.r-yb{background:var(--c-yb)}.r-jm{background:var(--c-jm)}.r-sm{background:var(--c-sm)}.r-cm{background:var(--c-cm)}
+:root[data-theme="dark"] .ratio div{color:#14171d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ratio div{color:#14171d}}
+.toggle{display:flex;align-items:center;gap:10px;font-family:var(--f-ui);font-size:15px}
+.toggle input{width:20px;height:20px;accent-color:var(--indigo)}
+.born-btn{justify-self:start;font-family:var(--f-display);font-size:26px;padding:12px 40px;border:none;border-radius:8px;background:var(--seal);color:var(--card);letter-spacing:.1em}
+.born-btn:hover{filter:brightness(1.08)}
+.about{margin-top:52px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;border-top:1px solid var(--line);padding-top:28px}
+.about h3{font-family:var(--f-display);font-weight:400;font-size:21px;margin-bottom:6px}
+.about p{margin:0;font-size:15px;color:var(--ink-soft)}
+.memorial{margin-top:40px}
+.memorial h3{font-family:var(--f-display);font-weight:400;font-size:21px}
+.mem-list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.mem-list li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:15px}
+.mem-list .m-words{display:block;color:var(--ink-soft);font-size:14px}
+
+/* ---------- 게임 화면 ---------- */
+#game{display:grid;grid-template-rows:auto 1fr;min-height:100%}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.when-big{display:flex;align-items:baseline;gap:10px;min-width:0}
+.when-big .yr{font-family:var(--f-display);font-size:26px;line-height:1}
+.when-big .reign{font-family:var(--f-ui);font-size:14px;color:var(--ink-soft)}
+.when-big .age{font-family:var(--f-ui);font-size:15px;background:var(--indigo-soft);color:var(--indigo);padding:2px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.season{width:120px;height:6px;background:var(--paper-2);border-radius:3px;overflow:hidden;position:relative}
+.season i{position:absolute;inset:0 auto 0 0;background:var(--indigo);width:0}
+.season-lab{font-family:var(--f-ui);font-size:13px;color:var(--ink-soft);width:2.5em}
+.speed{display:flex;gap:4px;margin-left:auto}
+.speed button{border:1px solid var(--line);background:var(--card);padding:5px 10px;border-radius:6px;font-size:14px;font-variant-numeric:tabular-nums;min-width:44px}
+.speed button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.focus{display:flex;align-items:center;gap:6px;font-family:var(--f-ui);font-size:14px}
+.focus button{border:1px solid var(--line);background:var(--card);padding:5px 10px;border-radius:6px;font-size:14px}
+.focus button[aria-pressed="true"]{border-color:var(--seal);color:var(--seal);background:var(--seal-soft)}
+.focus button:disabled{opacity:.45;cursor:not-allowed}
+.autotg{display:flex;align-items:center;gap:6px;font-family:var(--f-ui);font-size:14px}
+.autotg input{accent-color:var(--indigo);width:18px;height:18px}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:28px;padding-block:20px 48px;align-items:start}
+.log-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.log-head h2{font-family:var(--f-display);font-weight:400;font-size:24px}
+.log-head span{font-family:var(--f-ui);font-size:13px;color:var(--ink-soft)}
+#log{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:0}
+.ev{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;padding:9px 0;font-size:15px;border-bottom:1px dashed var(--line);animation:fadein .5s}
+.ev .w{font-family:var(--f-ui);font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;line-height:1.5;padding-top:3px}
+.ev .w b{display:block;color:var(--ink);font-size:15px}
+.ev p{margin:0}
+.ev .tag{display:inline-block;font-family:var(--f-ui);font-size:12px;padding:0 8px;border-radius:4px;margin-right:6px;border:1px solid currentColor;vertical-align:1px}
+.t-war{color:var(--bad)}.t-nation{color:var(--indigo)}.t-status{color:var(--seal)}.t-family{color:var(--c-jm)}.t-study{color:var(--c-yb)}.t-work{color:var(--c-sm)}.t-reflect{color:var(--ink-soft)}.t-death{color:var(--ink)}.t-life{color:var(--ink-soft)}
+.ev.imp p{font-weight:700}
+.ev.reflect p{font-style:italic;color:var(--ink-soft)}
+@keyframes fadein{from{opacity:.2;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.ev{animation:none}.ratio div{transition:none}}
+
+.side{display:grid;gap:18px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px)}
+.hojeok{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.who{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center}
+.emb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:28px;color:var(--card);background:var(--c-sm)}
+.who h2{font-family:var(--f-display);font-weight:400;font-size:24px;line-height:1.2}
+.who .sub{font-family:var(--f-ui);font-size:13px;color:var(--ink-soft);line-height:1.4}
+.badge{display:inline-block;font-family:var(--f-ui);font-size:13px;padding:1px 10px;border-radius:999px;color:var(--card);margin-right:4px}
+.b-yangban{background:var(--c-yb)}.b-jungin{background:var(--c-jm)}.b-sangmin{background:var(--c-sm)}.b-cheonmin{background:var(--c-cm)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:14px 0 0;font-size:14px}
+.facts dt{font-family:var(--f-ui);color:var(--ink-soft)}
+.facts dd{margin:0}
+.stats{display:grid;gap:8px;margin-top:14px}
+.stat{display:grid;grid-template-columns:44px minmax(0,1fr) 54px;gap:8px;align-items:center;font-family:var(--f-ui);font-size:13px}
+.stat .track{height:8px;background:var(--paper-2);border-radius:4px;overflow:hidden}
+.stat .track i{display:block;height:100%;background:var(--indigo);transition:width .5s}
+.stat .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.stat.hp .track i{background:var(--good)}.stat.rep .track i{background:var(--seal)}.stat.learn .track i{background:var(--c-yb)}.stat.happy .track i{background:var(--c-sm)}
+details.why{margin-top:12px;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+details.why summary{font-family:var(--f-ui);cursor:pointer;color:var(--indigo)}
+details.why p{margin:6px 0 0;color:var(--ink-soft)}
+
+.ladder{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.ladder h3,.peers h3{font-family:var(--f-display);font-weight:400;font-size:19px}
+.ladder .cap{font-family:var(--f-ui);font-size:12px;color:var(--ink-soft);margin:2px 0 10px}
+.rungs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rung{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 8px;border-radius:6px;font-size:14px}
+.rung .hz{font-family:var(--f-display);font-size:20px;text-align:center;color:var(--ink-soft)}
+.rung .me{font-family:var(--f-ui);font-size:12px;color:var(--seal);font-weight:700}
+.rung.on{background:var(--seal-soft)}
+.rung.on .hz{color:var(--seal)}
+.rung.mid{font-size:13px;color:var(--ink-soft);padding-block:2px}
+
+.peers{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.peer-list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.peer{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;font-size:14px;line-height:1.45}
+.peer .dot{width:10px;height:10px;border-radius:50%;margin-top:6px}
+.peer.dead{opacity:.55}
+.peer small{font-family:var(--f-ui);color:var(--ink-soft);display:block}
+
+/* ---------- 선택창 ---------- */
+.veil{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);z-index:20;display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dlg{background:var(--card);border-radius:12px;max-width:560px;width:100%;max-height:100%;overflow:auto;padding:24px;border-top:6px solid var(--seal);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dlg .k{font-family:var(--f-ui);font-size:13px;color:var(--ink-soft)}
+.dlg h2{font-family:var(--f-display);font-weight:400;font-size:28px;margin:2px 0 10px}
+.dlg p.txt{margin:0 0 16px;white-space:pre-line}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:12px 14px;font-family:var(--f-body);font-size:16px;display:grid;gap:2px}
+.opt:hover:not(:disabled){border-color:var(--indigo);background:var(--indigo-soft)}
+.opt .h{font-family:var(--f-ui);font-size:13px;color:var(--ink-soft)}
+.opt:disabled{cursor:not-allowed;opacity:.75;text-decoration:line-through;text-decoration-color:var(--seal)}
+.opt:disabled .h{text-decoration:none;display:inline-block;color:var(--seal)}
+.dlg textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;padding:10px}
+.dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--paper);padding:9px 18px;border-radius:8px;font-size:15px}
+.btn.pri{background:var(--indigo);color:var(--paper);border-color:var(--indigo)}
+.result{margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--paper-2);white-space:pre-line}
+
+/* ---------- 엔딩 ---------- */
+#ending{padding-block:40px 64px}
+.epitaph{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:32px clamp(18px,4vw,44px)}
+.epitaph .k{font-family:var(--f-ui);font-size:13px;color:var(--ink-soft);letter-spacing:.06em}
+.epitaph h1{font-family:var(--f-display);font-weight:400;font-size:clamp(38px,7vw,58px);line-height:1.1;margin-top:6px}
+.epitaph .life{font-family:var(--f-ui);font-size:16px;color:var(--ink-soft);margin-top:6px}
+.epitaph .sum{font-size:18px;margin:20px 0}
+.epitaph h3{font-family:var(--f-display);font-weight:400;font-size:21px;margin-top:26px}
+.epitaph ul{padding-left:20px;margin:8px 0 0}
+.epitaph li{margin:4px 0}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.compare div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.5}
+.compare b{display:block;font-family:var(--f-display);font-weight:400;font-size:18px}
+.qs{background:var(--indigo-soft);border-radius:10px;padding:14px 18px;margin-top:20px}
+.qs ol{margin:6px 0 0;padding-left:20px}
+.end-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+
+/* 한 화면 배치: 막대 · 가족 그림 · 세 칸(정보창 / 사다리·동갑내기 / 삶의 기록 자리) */
+body.ingame #game{height:100%}
+#game{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding-bottom:12px}
+#game .bar{position:static;padding-block:8px}
+.scene{border:1px solid var(--line);border-radius:12px;overflow:hidden;height:clamp(150px,28vh,250px);background:#cfe1ea}
+.scene svg{width:100%;height:100%;display:block}
+.panels{display:grid;grid-template-columns:minmax(250px,1fr) minmax(230px,.95fr) minmax(320px,1.45fr);gap:12px;min-height:0}
+.pane{min-height:0;overflow:auto;border-radius:10px}
+.pane.mid{display:grid;gap:12px;align-content:start}
+.pane .hojeok{min-height:100%}
+.slot{border:2px dashed var(--line);display:grid;place-items:center;text-align:center;font-family:var(--f-ui);font-size:14px;color:var(--ink-soft)}
+.narr{position:fixed;left:60%;top:45%;width:420px;height:320px;z-index:8;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.16);display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:260px;min-height:140px;max-width:calc(100vw - 16px)}
+.narr[hidden]{display:none}
+.narr-head{cursor:grab;display:flex;align-items:center;gap:6px 10px;padding:7px 10px 7px 14px;background:var(--indigo);color:var(--paper);user-select:none;touch-action:none;flex-wrap:wrap}
+.narr-head:active{cursor:grabbing}
+.narr-head b{font-family:var(--f-display);font-weight:400;font-size:19px}
+.narr-head .hint{font-family:var(--f-ui);font-size:12px;opacity:.8;flex:1;min-width:0}
+.narr-btns{display:flex;gap:4px}
+.narr-btns button{border:1px solid color-mix(in srgb,var(--paper) 50%,transparent);background:transparent;color:var(--paper);border-radius:6px;padding:2px 9px;font-size:13px}
+.narr #log{flex:1;min-height:0;overflow:auto;margin:0;padding:0 14px 10px;align-content:start}
+.narr.min{height:auto!important;resize:none}
+.narr.min #log{display:none}
+.ev .txt{border-radius:3px;outline:none}
+.ev .txt:hover{background:var(--indigo-soft)}
+.ev .txt:focus{background:var(--indigo-soft);box-shadow:0 0 0 2px var(--indigo)}
+.ev .txt.edited::after{content:" ✎";color:var(--ink-soft);font-size:12px}
+.notefield{margin-top:14px;display:grid;gap:6px}
+.fact{background:var(--indigo-soft);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:15px;line-height:1.6}
+.fact b{font-family:var(--f-ui);font-size:12px;color:var(--card);background:var(--indigo);padding:1px 8px;border-radius:4px;margin-right:4px}
+.fact small{display:block;font-family:var(--f-ui);font-size:12px;color:var(--ink-soft);margin-top:4px}
+.purse{font-family:var(--f-ui);font-size:13px;color:var(--ink-soft);margin:-8px 0 10px}
+.opt.debt{border-color:var(--bad)}
+.opt .dw{color:var(--bad)}
+.stat.money .track i{background:#c49a2a}
+.stat.debt span:first-child,.stat.debt .v{color:var(--bad)}
+.stat.debt .track i{background:var(--bad)}
+.debtb{color:var(--bad);font-weight:700}
+.notefield textarea{min-height:70px}
+@media (min-width:881px){body.ingame{overflow:hidden}}
+.skip{border:1px solid var(--seal);color:var(--seal);background:var(--seal-soft);padding:5px 12px;border-radius:6px;font-size:14px;white-space:nowrap}
+.skip[aria-pressed="true"]{background:var(--seal);color:var(--card)}
+.txtin{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 12px;font-size:16px;font-family:var(--f-body);color:var(--ink);width:100%;max-width:320px}
+.cardwrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}
+.cardimg{width:100%;max-width:400px;border-radius:10px;border:1px solid var(--line);display:block;background:var(--paper-2);aspect-ratio:1080/1350}
+.msg{font-family:var(--f-ui);font-size:13px;color:var(--ink-soft);margin:8px 0 0;min-height:1.2em}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:12px}
+.gallery figure{margin:0;display:grid;gap:6px;min-width:0}
+.gallery img{width:100%;border-radius:8px;border:1px solid var(--line);aspect-ratio:1080/1350;background:var(--paper-2)}
+.gallery figcaption{font-family:var(--f-ui);font-size:13px;color:var(--ink-soft);line-height:1.4}
+.gallery button{font-size:13px;padding:6px 10px}
+.gal-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+@media (max-width:700px){.cardwrap{grid-template-columns:1fr}}
+@media (max-width:880px){
+  body.ingame #game{height:auto}
+  .panels{grid-template-columns:minmax(0,1fr)}
+  .pane{overflow:visible}
+  .slot{display:none}
+  #game{grid-template-rows:none}
+  .panels{order:3}
+  .narr{position:static;resize:none;width:auto!important;height:55vh!important;left:auto!important;top:auto!important;box-shadow:none;order:2}
+  .narr-head{cursor:default}
+  .narr-head .hint{display:none}
+  #narrDock{display:none}
+  .about{grid-template-columns:1fr}
+  .speed{margin-left:0}
+}
+@media (max-width:520px){
+  .hero{grid-template-columns:1fr}
+  .seal{width:84px;height:84px;font-size:26px}
+  .ev{grid-template-columns:70px minmax(0,1fr);gap:10px}
+  .season{width:70px}
+}
+</style>
+
+<!-- 시작 화면 -->
+<section id="start" class="wrap">
+  <div class="hero">
+    <div class="seal" aria-hidden="true"><span>百</span><span>萬</span><span>分</span><span>一</span></div>
+    <div>
+      <div class="eyebrow">조선 신분제 인생 시뮬레이션 · 초등 사회 학습용</div>
+      <h1>백만분의 <em>1</em></h1>
+    </div>
+  </div>
+  <p class="lead">조선 사람 백만 명 가운데 한 명으로 태어나, 단 한 번뿐인 삶을 끝까지 살아봅니다. 양반의 집에서 태어날지, 노비의 집에서 태어날지는 고를 수 없습니다. 그 시대 사람들도 그랬던 것처럼요.</p>
+
+  <div class="setup">
+    <div class="field">
+      <span class="lab">태어날 시대</span>
+      <div class="chips" id="eraChips"></div>
+      <span class="note" id="eraNote"></span>
+    </div>
+    <div class="field">
+      <span class="lab">이 시대에 태어나는 아기의 신분 (어림값)</span>
+      <div class="ratio" id="ratioBar" aria-label="신분 비율"></div>
+      <span class="note">지역과 연구에 따라 숫자가 다릅니다. 게임에서는 이 비율로 무작위 추첨을 합니다.</span>
+    </div>
+    <div class="field">
+      <span class="lab">한 번의 인생 길이</span>
+      <div class="chips" id="lenChips"></div>
+      <span class="note">사는 동안 멈추거나 빨리감기를 할 수 있어요.</span>
+    </div>
+    <div class="field">
+      <label class="lab" for="studentName">내 이름 (생각 카드에 들어가요 · 안 써도 돼요)</label>
+      <input id="studentName" class="txtin" maxlength="16" placeholder="예: 5학년 4반 김하늘" autocomplete="off">
+    </div>
+    <label class="toggle"><input type="checkbox" id="classMode" checked> 교실 모드: 어린 나이에 세상을 떠날 확률을 줄입니다 (실제 조선은 훨씬 높았어요)</label>
+    <button class="born-btn" id="bornBtn">태어나기</button>
+  </div>
+
+  <div class="about">
+    <div><h3>같은 해에 태어난 사람들</h3><p>당신이 태어난 그해, 조선 곳곳에서 다른 아기 네 명도 태어납니다. 그들의 삶도 옆에서 함께 흘러갑니다. 누구도 신분을 고르지 않았습니다.</p></div>
+    <div><h3>잠시 멈춤</h3><p>다섯, 열다섯, 서른, 쉰, 일흔 살에 시간이 멈추고 질문 하나를 건넵니다. 이 사람의 삶과 내 삶을 함께 떠올려 보고 한 줄을 남겨 보세요.</p></div>
+    <div><h3>무엇이 역사 속 사실인가</h3><p>임진왜란·병자호란 같은 전쟁, 대기근, 대동법·균역법, 공노비 해방, 갑오개혁 같은 사건은 실제 연도에 일어납니다. 인물과 사건의 세부는 그 시대를 바탕으로 지어낸 것입니다.</p></div>
+  </div>
+
+  <div class="memorial" id="memorialBox" hidden>
+    <div class="gal-head"><h3>추모관 · 생각 카드 모음</h3><button class="btn" id="clearCards">카드 모두 지우기</button></div>
+    <p class="msg" id="galMsg">지금까지 살아 본 삶과 남긴 생각이 카드로 모입니다. 이 기기의 브라우저에만 저장돼요.</p>
+    <div class="gallery" id="memList"></div>
+  </div>
+</section>
+
+<!-- 게임 화면 -->
+<section id="game" hidden>
+  <div class="bar">
+    <div class="when-big"><span class="yr" id="yr">1592년</span><span class="reign" id="reign">선조 25년</span><span class="age" id="age">0세</span></div>
+    <div class="season" aria-hidden="true"><i id="seasonFill"></i></div><span class="season-lab" id="seasonLab">봄</span>
+    <div class="focus" id="focusBox" aria-label="올해의 초점"><span>올해:</span></div>
+    <label class="autotg"><input type="checkbox" id="autoTg"> 자동 결정</label>
+    <div class="speed" id="speedBox" aria-label="빨리감기"></div>
+    <button class="skip" id="skipBtn" aria-pressed="false" title="다음 선택이나 멈춤이 나올 때까지 빠르게 넘깁니다">⏭ 다음 선택까지</button>
+  </div>
+  <div class="scene" id="scene" role="img" aria-label="나와 가족 그림"></div>
+  <div class="panels">
+    <div class="pane info">
+      <div class="hojeok">
+        <div class="who"><div class="emb" id="emb">常</div><div><h2 id="pname">이름</h2><div class="sub" id="psub"></div></div></div>
+        <dl class="facts" id="facts"></dl>
+        <div class="stats" id="stats"></div>
+        <details class="why"><summary>이 신분은 어떤 삶이었을까?</summary><p id="whyText"></p></details>
+      </div>
+    </div>
+    <div class="pane mid">
+      <div class="ladder">
+        <h3>사농공상의 사다리</h3>
+        <div class="cap">유교에서 여긴 직업의 높고 낮음. 지금 이 사람의 자리:</div>
+        <ul class="rungs" id="rungs"></ul>
+      </div>
+      <div class="peers">
+        <h3>같은 해에 태어난 사람들</h3>
+        <ul class="peer-list" id="peers"></ul>
+      </div>
+    </div>
+    <div class="pane slot" id="narrSlot"><span>삶의 기록 창이 놓이는 자리<br><small>창을 다른 곳으로 옮겼다면 '제자리'를 누르세요</small></span></div>
+  </div>
+  <div class="narr" id="narr">
+    <div class="narr-head" id="narrHead">
+      <b>삶의 기록</b><span class="hint">끌어서 옮기기 · 모서리로 크기 조절 · 글을 눌러 고쳐 쓰기</span>
+      <span class="narr-btns"><button id="narrDock">제자리</button><button id="narrMin">접기</button></span>
+    </div>
+    <ol id="log"></ol>
+  </div>
+</section>
+
+<!-- 엔딩 -->
+<section id="ending" class="wrap" hidden></section>
+
+<div class="veil" id="veil" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+
+<script>
+/* =========================================================
+   데이터
+   ========================================================= */
+const ERAS = {
+  early:{n:'조선 전기',range:[1400,1530],w:{yangban:8,jungin:4,sangmin:53,cheonmin:35},note:'세종의 한글 창제, 『경국대전』, 사화의 시대. 노비가 아주 많았어요.'},
+  war:{n:'전란의 시대',range:[1560,1612],w:{yangban:10,jungin:5,sangmin:50,cheonmin:35},note:'임진왜란·정묘호란·병자호란을 겪을 수 있는 시대예요.'},
+  late:{n:'조선 후기',range:[1660,1790],w:{yangban:22,jungin:7,sangmin:52,cheonmin:19},note:'상업이 발달하고 돈으로 양반이 되는 사람이 늘어나요. 대기근, 균역법, 공노비 해방.'},
+  open:{n:'흔들리는 신분제',range:[1825,1865],w:{yangban:40,jungin:8,sangmin:43,cheonmin:9},note:'농민 봉기와 개항, 그리고 1894년 갑오개혁으로 신분제가 법으로 사라지는 시대예요.'},
+  any:{n:'아무 시대나',range:null,note:'네 시대 가운데 하나를 무작위로 고릅니다.'}
+};
+const LENS = {short:{n:'짧게 · 약 4분',sec:4},mid:{n:'보통 · 약 8분',sec:8},long:{n:'길게 · 약 15분',sec:14}};
+const ST = {yangban:'양반',jungin:'중인',sangmin:'상민',cheonmin:'천민'};
+const ST_HZ = {yangban:'班',jungin:'中',sangmin:'常',cheonmin:'賤'};
+const ST_COLOR = {yangban:'var(--c-yb)',jungin:'var(--c-jm)',sangmin:'var(--c-sm)',cheonmin:'var(--c-cm)'};
+const WHY = {
+  yangban:'양반은 과거 시험을 보아 관리가 되는 지배층이에요. 군대에 가지 않아도 되었고, 학문을 가장 귀하게 여겼어요. 하지만 체면을 지키느라 장사나 농사일은 하지 않으려 했고, 조선 후기에는 가난한 몰락 양반도 많았어요.',
+  jungin:'중인은 양반과 상민 사이의 신분이에요. 통역관(역관), 의원(의관), 화원, 고을 아전(향리) 같은 기술직을 대대로 맡았어요. 돈을 많이 번 사람도 있었지만 높은 벼슬에는 오르기 어려웠어요. 양반 아버지와 첩 어머니 사이에서 태어난 서얼도 차별을 받았어요.',
+  sangmin:'상민은 조선 백성 대부분을 차지한 농민·장인·상인이에요. 나라에 세금을 내고 군대에 가야 했어요(군역). 법으로는 과거를 볼 수 있었지만 공부할 돈과 시간이 없어 실제로는 매우 어려웠어요.',
+  cheonmin:'천민은 가장 낮은 신분으로, 대부분은 주인에게 매인 노비였어요. 노비는 재산처럼 사고팔렸고, 부모가 노비면 자식도 노비가 되었어요. 백정, 광대 같은 사람들도 천하게 여겨졌어요.'
+};
+const SUBS = {
+  yangban:[
+    {id:'munban',n:'한양의 문반 가문',w:3,wealth:220,rep:80,job:'official'},
+    {id:'hyang',n:'시골의 향반(지방 양반) 가문',w:5,wealth:90,rep:65,job:'landlord'},
+    {id:'muban',n:'무반(무관) 가문',w:2,wealth:110,rep:60,job:'militaryOff'},
+    {id:'molak',n:'가난한 몰락 양반 가문',w:2,wealthLate:5,wealth:14,rep:45,job:'poorscholar'}],
+  jungin:[
+    {id:'yeokgwan',n:'역관(통역관) 집안',w:2,wealth:140,rep:45,job:'yeokgwan'},
+    {id:'uigwan',n:'의관(의원) 집안',w:2,wealth:70,rep:45,job:'uigwan'},
+    {id:'hyangni',n:'향리(고을 아전) 집안',w:4,wealth:50,rep:40,job:'hyangni'},
+    {id:'seoeol',n:'서얼 집안 (양반 아버지, 첩 어머니)',w:3,wealth:35,rep:35,job:'landlord'},
+    {id:'hwawon',n:'도화서 화원 집안',w:1,wealth:40,rep:40,job:'hwawon'}],
+  sangmin:[
+    {id:'jajak',n:'자기 땅을 가진 농민(자작농) 집안',w:4,wealth:18,rep:32,job:'farmer_own'},
+    {id:'sojak',n:'남의 땅을 부치는 소작농 집안',w:5,wealth:3,rep:26,job:'farmer_ten'},
+    {id:'jangin',n:'장인(기술자) 집안',w:2,wealth:10,rep:24,job:'jangin'},
+    {id:'sangin',n:'장사꾼 집안',w:1,wealth:14,rep:16,job:'bobusang'},
+    {id:'eomin',n:'고기잡이 어민 집안',w:1,wealth:5,rep:24,job:'fisher'}],
+  cheonmin:[
+    {id:'sol',n:'주인집에 함께 사는 솔거 노비',w:4,wealth:0,rep:6,job:'nobi_sol'},
+    {id:'oe',n:'따로 살며 일하는 외거 노비',w:3,wealth:3,rep:7,job:'nobi_oe'},
+    {id:'gong',n:'관청에 속한 공노비',w:2,wealth:1,rep:7,job:'gongnobi'},
+    {id:'baek',n:'백정(가축 잡는 일·가죽 일) 집안',w:1,wealth:5,rep:3,job:'baekjeong'},
+    {id:'gwang',n:'광대(줄타기·탈놀이패) 집안',w:1,wealth:2,rep:5,job:'gwangdae'}]
+};
+/* rank: 4 士 · 3.5 기술직(중인) · 3 農 · 2 工 · 1 商 · 0 賤 */
+const JOBS = {
+  child:{n:'어린아이',r:null,inc:0},
+  student:{n:'과거 공부하는 선비',r:4,inc:0},
+  official:{n:'관리',r:4,inc:26},
+  militaryOff:{n:'무관',r:4,inc:20},
+  landlord:{n:'땅을 가진 선비',r:4,inc:10},
+  hunjang:{n:'서당 훈장',r:4,inc:4},
+  poorscholar:{n:'가난한 선비',r:4,inc:1},
+  exile:{n:'귀양살이 중',r:4,inc:0},
+  yb_merchant:{n:'장사하는 양반',r:1,inc:12},
+  yb_wife:{n:'양반가 안주인',r:4,inc:7},
+  yb_artist:{n:'글과 그림을 남기는 부인',r:4,inc:5},
+  yeokgwan:{n:'역관(통역관)',r:3.5,inc:20},
+  uigwan:{n:'의관(의원)',r:3.5,inc:10},
+  yulgwan:{n:'율관(법률 관리)',r:3.5,inc:8},
+  hyangni:{n:'향리(고을 아전)',r:3.5,inc:7},
+  hwawon:{n:'도화서 화원',r:3.5,inc:7},
+  geomseo:{n:'규장각 검서관',r:3.5,inc:12},
+  jm_wife:{n:'중인가 안주인',r:3.5,inc:5},
+  farmer_own:{n:'자작농',r:3,inc:4.2},
+  farmer_ten:{n:'소작농',r:3,inc:2},
+  fisher:{n:'어민',r:3,inc:2.4},
+  weaver:{n:'길쌈하고 농사짓는 아낙',r:3,inc:2.6},
+  soldier:{n:'군졸',r:3,inc:2},
+  jangin:{n:'장인(기술자)',r:2,inc:3.6},
+  bobusang:{n:'보부상(떠돌이 장사꾼)',r:1,inc:4.5},
+  bigmerchant:{n:'큰 상인(사상)',r:1,inc:16},
+  market_woman:{n:'장터 장사꾼',r:1,inc:3.4},
+  jumak:{n:'주막 주인',r:1,inc:4.4},
+  runaway:{n:'신분을 숨기고 사는 사람',r:3,inc:1.6},
+  nobi_sol:{n:'솔거 노비',r:0,inc:0.6},
+  nobi_oe:{n:'외거 노비',r:0,inc:1.6},
+  gongnobi:{n:'공노비',r:0,inc:1.2},
+  baekjeong:{n:'백정',r:0,inc:3},
+  gwangdae:{n:'광대',r:0,inc:1.8},
+  uinyeo:{n:'의녀(관청의 여자 의원)',r:0,inc:2},
+  yurang:{n:'떠돌이 유랑민',r:null,inc:.6}
+};
+const COST = {yangban:6,jungin:4,sangmin:1.5,cheonmin:0.4};
+const KINGS = [[1392,'태조'],[1398,'정종'],[1400,'태종'],[1418,'세종'],[1450,'문종'],[1452,'단종'],[1455,'세조'],[1468,'예종'],[1469,'성종'],[1494,'연산군'],[1506,'중종'],[1544,'인종'],[1545,'명종'],[1567,'선조'],[1608,'광해군'],[1623,'인조'],[1649,'효종'],[1659,'현종'],[1674,'숙종'],[1720,'경종'],[1724,'영조'],[1776,'정조'],[1800,'순조'],[1834,'헌종'],[1849,'철종'],[1863,'고종']];
+const REGIONS = [['한양',6],['경기도',12],['충청도',13],['전라도',18],['경상도',22],['강원도',6],['황해도',8],['평안도',9],['함경도',6]];
+const SURN = ['김','이','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송','류','홍'];
+const NAMES = {
+  yb_m:['정원','사겸','윤보','덕형','명수','이준','효중','성길','문원','경립','시백','언신','계훈','치원','홍도','익수'],
+  f:['옥분','정임','순덕','귀례','말임','분이','덕이','춘심','향란','소사','막순','금이'],
+  sm_m:['돌석','만복','칠성','갑동','쇠돌','억만','복남','순돌','차돌','막손','덕보','삼봉'],
+  cm_m:['개똥','돌쇠','마당쇠','먹쇠','막동','끝동','삼돌','두꺼비','억쇠'],
+  cm_f:['언년','삼월','끝순','막례','큰애기','섭섭이','부엌이','작은년']
+};
+
+/* =========================================================
+   도구
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.random()*(b-a);
+const chance = p => Math.random() < p;
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+function wpick(list,key='w'){let t=list.reduce((s,x)=>s+x[key],0),r=Math.random()*t;for(const x of list){r-=x[key];if(r<=0)return x}return list[list.length-1]}
+function wpickObj(o){const l=Object.entries(o).map(([k,w])=>({k,w}));return wpick(l).k}
+function josa(w,a,b){const c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return w+b;return w+(((c-0xAC00)%28)?a:b)}
+const I = w=>josa(w,'이','가'), N = w=>josa(w,'은','는'), L = w=>josa(w,'을','를'), WA = w=>josa(w,'과','와');
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function reign(y){let k=KINGS[0];for(const x of KINGS){if(y>=x[0])k=x}return `${k[1]} ${y-k[0]+1}년`}
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* =========================================================
+   상태
+   ========================================================= */
+let cfg = {era:'war',len:'mid',classMode:true,student:''};
+let S = null, peers = [], queue = [], running=false, speed=1, prog=0, lastT=0, modalOpen=false, auto=false, ended=false, skipping=false, skipTick=0, notePaused=false, editPaused=false, curRec=null, docked=true, lastSeason=-1;
+
+function makeName(status,sex){
+  if(status==='cheonmin') return {sur:'',given:pick(sex==='m'?NAMES.cm_m:NAMES.cm_f)};
+  const sur = pick(SURN);
+  if(sex==='f') return {sur,given:pick(NAMES.f)};
+  return {sur,given:pick(status==='yangban'||status==='jungin'?NAMES.yb_m:NAMES.sm_m)};
+}
+function dispName(p){
+  if(p.sex==='f'&&p.married&&(p.status==='yangban'||p.status==='jungin')) return `${p.sur}씨 부인`;
+  return (p.sur||'')+p.given;
+}
+function pickEra(){return cfg.era==='any'?pick(['early','war','late','open']):cfg.era}
+
+function newLife(){
+  const eraKey = pickEra(), era = ERAS[eraKey];
+  const year = Math.round(rnd(era.range[0],era.range[1]));
+  const status = wpickObj(era.w);
+  const subs = SUBS[status].map(x=>({...x,w:(x.id==='molak'&&year>1650)?5:x.w}));
+  const sub = wpick(subs);
+  const sex = chance(.5)?'m':'f';
+  const nm = makeName(status,sex);
+  const region = wpick(REGIONS.map(r=>({n:r[0],w:r[1]}))).n;
+  return {
+    eraKey,year,born:year,age:0,sex,status,birthStatus:status,sub,region,
+    sur:nm.sur,given:nm.given,married:false,spouse:null,kids:[],parents:2,
+    job:'child',familyJob:sub.job,grade:0,track:null,gwStage:0,gwTries:0,
+    hp:Math.round(rnd(62,88)),wealth:status==='yangban'&&sub.id==='molak'&&year>1650?5:sub.wealth,
+    learn:0,rep:sub.rep,happy:60,debt:0,maxDebt:0,focus:'play',military:null,
+    done:{},flags:{},log:[],imp:[],reflections:[],alive:true,
+    marryAge:sex==='m'?Math.round(rnd(15,19)):Math.round(rnd(14,17)),
+    extraHazard:0,forced:null
+  };
+}
+function newPeer(year,eraKey){
+  const status = wpickObj(ERAS[eraKey].w), sex = chance(.5)?'m':'f', nm = makeName(status,sex);
+  const sub = wpick(SUBS[status]);
+  return {sur:nm.sur,given:nm.given,sex,status,birthStatus:status,sub,job:'child',age:0,alive:true,married:false,note:'',deathAge:null};
+}
+
+/* =========================================================
+   기록
+   ========================================================= */
+const TAGN = {war:'전쟁',nation:'나라',status:'신분',family:'가족',study:'배움',work:'일',reflect:'생각',death:'죽음',life:'삶'};
+function log(text,tag='life',imp=false){
+  const e = {y:S.year,a:S.age,text,tag,imp};
+  S.log.push(e); if(imp) S.imp.push(e);
+  const li = document.createElement('li');
+  li.className = 'ev'+(imp?' imp':'')+(tag==='reflect'?' reflect':'');
+  li.innerHTML = `<div class="w"><b>${e.y}</b>${e.a}세</div><p><span class="tag t-${tag}">${TAGN[tag]||'삶'}</span><span class="txt" contenteditable="true" spellcheck="false">${esc(text)}</span></p>`;
+  const tx=li.querySelector('.txt');
+  tx.addEventListener('input',()=>{e.text=tx.textContent;tx.classList.add('edited')});
+  tx.addEventListener('focus',()=>{if(S&&S.alive&&(running||skipping)){running=false;skipping=false;editPaused=true;renderBar()}});
+  tx.addEventListener('blur',()=>{if(editPaused&&S&&S.alive&&!modalOpen){running=true;editPaused=false;renderBar()}});
+  tx.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();tx.blur()}});
+  const box=$('log'); const near = box.scrollHeight-box.scrollTop-box.clientHeight<60;
+  box.appendChild(li); if(near||!editPaused) box.scrollTop=box.scrollHeight;
+}
+function setStatus(to,reason){
+  const from = S.status; if(from===to) return;
+  S.status = to; S.flags.changed = true;
+  log(`신분이 바뀌었다: ${ST[from]} → ${ST[to]}. ${reason}`,'status',true);
+}
+function setJob(j){S.job=j}
+function addW(v){S.wealth=Math.max(0,Math.round((S.wealth+v)*10)/10)}
+function ch(k,v){S[k]=clamp(Math.round(S[k]+v),0,100)}
+
+/* 선택지: {t 글, h 힌트, w 자동가중치, dis 막힌 이유, f 결과함수} */
+function choice(tag,title,text,opts,fact){queue.push({type:'choice',tag,title,text,opts,fact})}
+function creditLimit(){return Math.round({yangban:60,jungin:40,sangmin:18,cheonmin:5}[S.status]*(.5+S.rep/100))}
+function spend(n){const pay=Math.min(S.wealth,n);S.wealth=Math.round((S.wealth-pay)*10)/10;const rest=Math.round((n-pay)*10)/10;
+  if(rest>0){S.debt=Math.round((S.debt+rest)*10)/10;S.maxDebt=Math.max(S.maxDebt||0,S.debt);log(`모자란 쌀 ${rest}섬을 빌렸다. 갚을 때까지 해마다 이자가 붙는다.`,'life')}}
+function optState(o){
+  if(o.dis) return {dis:o.dis};
+  if(o.needLearn&&S.learn<o.needLearn) return {dis:`학식이 모자라요 (학식 ${o.needLearn} 필요, 지금 ${S.learn})`};
+  if(o.cost&&S.wealth<o.cost){
+    if(o.debtOk&&S.age>=16&&S.debt+o.cost-S.wealth<=creditLimit()) return {debt:true};
+    return {dis:`재산이 모자라요 (쌀 ${o.cost}섬 필요, 지금 ${Math.floor(S.wealth)}섬)${o.debtOk?' · 더 빌려줄 곳도 없어요':''}`};
+  }
+  return {};
+}
+function econ(net){
+  if(S.debt>0){S.debt=Math.round(S.debt*1.2*10)/10;S.maxDebt=Math.max(S.maxDebt||0,S.debt)}
+  let hungry=false;
+  if(S.wealth+net>=0) addW(net);
+  else {
+    const lack=-(S.wealth+net); S.wealth=0; const room=creditLimit()-S.debt;
+    if(S.age>=16&&room>0){const b=Math.min(lack,room);S.debt=Math.round((S.debt+b)*10)/10;S.maxDebt=Math.max(S.maxDebt||0,S.debt);
+      if(!S.flags.borrowLog){S.flags.borrowLog=1;log('살림이 모자라 처음으로 곡식을 빌렸다(장리 빚). 해마다 이자가 붙는다.','life',true)}
+      if(lack>room) hungry=true}
+    else hungry=true;
+  }
+  if(S.debt>0&&S.wealth>3){const r=Math.min(S.wealth*.5,S.debt);S.wealth=Math.round((S.wealth-r)*10)/10;S.debt=Math.round((S.debt-r)*10)/10;
+    if(S.debt<=.5){S.debt=0;log('마침내 빚을 모두 갚았다!','life',true)}}
+  if(hungry){ch('hp',-4);ch('happy',-5); if(!S.flags.hungerLog||chance(.3)){log('곡식이 다 떨어져 끼니를 거르는 날이 많았다.','life');S.flags.hungerLog=1}}
+}
+
+/* =========================================================
+   한 해 살림
+   ========================================================= */
+function annual(){
+  const a=S.age, job=JOBS[S.job==='child'?S.familyJob:S.job];
+  // 소득과 지출
+  let inc = job.inc + (S.job==='official'||S.job==='militaryOff' ? (9-S.grade)*3.5 : 0);
+  const f = S.focus;
+  if(f==='work') inc*=1.35; else if(f==='study') inc*=.7; else if(f==='rest') inc*=.6; else if(f==='family') inc*=.9;
+  inc *= rnd(.7,1.25);
+  let cost = COST[S.status] * (S.sub.id==='molak'&&S.status==='yangban'?.7:1);
+  if(S.kids.filter(k=>k.alive).length) cost += S.kids.filter(k=>k.alive).length*.2;
+  if(S.status==='sangmin'&&S.sex==='m'&&a>=16&&a<60){
+    if(S.military==='serve') ch('hp',-2); else cost += S.year>=1750?.6:1.2;
+  }
+  if(S.job==='nobi_oe') cost += .8;
+  if(S.flags.hwan){cost += S.year>=1800?7.5:5.5; S.flags.hwan=0; log(S.year>=1800?'가을에 환곡을 갚았다. 빌린 것보다 훨씬 많은 이자를 떼어 갔다.':'가을에 환곡을 갚았다. 빌린 곡식에 이자를 조금 더해 냈다.','life')}
+  econ(inc-cost);
+  // 초점
+  if(a<8){ch('hp',rnd(-2,3)); ch('happy',1); if(a>=5&&(S.status!=='cheonmin')) ch('learn',S.status==='yangban'?3:1);}
+  else if(f==='work'){ch('hp',-1);ch('happy',-1)}
+  else if(f==='study'){ch('learn',S.status==='cheonmin'?2:(S.status==='sangmin'?4:6));ch('happy',-1)}
+  else if(f==='family'){ch('happy',4)}
+  else if(f==='rest'){ch('hp',4);ch('happy',2)}
+  if(S.flags.seodang&&a<16) ch('learn',4);
+  if(S.job==='student') ch('learn',3);
+  // 나이 듦
+  if(a>45) ch('hp',-1.2); if(a>60) ch('hp',-2.2); if(a>72) ch('hp',-2);
+  ch('hp',rnd(-1.2,2.2));
+  if(S.job==='exile'){S.flags.exileYears=(S.flags.exileYears||0)+1; if(S.flags.exileYears>=Math.round(rnd(2,6))){setJob('landlord');log('귀양에서 풀려나 고향으로 돌아왔다. 다시 벼슬길에 나가지는 않았다.','work');}}
+}
+
+/* =========================================================
+   역사 사건 (실제 연도)
+   ========================================================= */
+const south = r=>['전라도','경상도','충청도'].includes(r);
+const north = r=>['평안도','황해도'].includes(r);
+const adultM = ()=>S.sex==='m'&&S.age>=15&&S.age<60;
+function hurt(p,hp,dieP,cause){ if(chance(p)){ch('hp',-hp); if(chance(dieP)) S.forced=cause; return true} return false}
+
+const HISTORY = {
+  1418:()=>log('세종이 왕위에 올랐다.','nation'),
+  1446:()=>{
+    log('나라에서 훈민정음(한글)을 반포했다. 백성이 쉽게 익히도록 만든 글자라고 한다.','nation',true);
+    if(S.age>=6&&(S.status!=='yangban'||S.sex==='f')) choice('study','새 글자, 언문','쉽게 배울 수 있는 글자가 생겼다는 소문이 마을에 돌았다. 한자는 몰라도 이 글자라면 배울 수 있을지 모른다.',[
+      {t:'틈틈이 언문을 배운다',h:'학식 ▲ · 행복 ▲',w:3,f:()=>{ch('learn',12);ch('happy',4);return '며칠 만에 자기 이름을 쓸 수 있게 되었다.'}},
+      {t:'먹고살기 바빠 배우지 못한다',h:'변화 없음',w:1,f:()=>'글자는 여전히 남의 것처럼 느껴졌다.'}]);
+  },
+  1453:()=>{log('수양대군이 김종서 등을 죽이고 권력을 잡았다(계유정난).','nation'); if(S.job==='official'&&hurt(.4,10,0,'')){setJob('exile');log('정변에 휘말려 귀양을 가게 되었다.','work',true)}},
+  1485:()=>log('『경국대전』이 완성되었다. 신분과 나라 살림의 규칙이 법전으로 정리되었다.','nation'),
+  1498:()=>sahwa('무오사화'),1504:()=>sahwa('갑자사화'),1519:()=>sahwa('기묘사화'),1545:()=>sahwa('을사사화'),
+  1510:()=>{if(S.region==='경상도'){log('남쪽 바닷가 세 포구에서 왜인들이 난을 일으켰다(삼포왜란). 마을이 술렁였다.','war');ch('happy',-5)}},
+  1555:()=>{if(S.region==='전라도'){log('왜구가 전라도 바닷가를 습격했다(을묘왜변).','war');addW(-S.wealth*.2);ch('happy',-6)}},
+  1592:()=>imjin(),
+  1593:()=>{
+    log('왜군이 남쪽으로 물러났지만 굶주림과 돌림병이 온 나라에 퍼졌다.','war'); ch('hp',-8); S.extraHazard+=.04;
+    if((S.status==='cheonmin'||S.status==='sangmin')&&S.age>=15&&S.wealth>=12) choice('status','납속','나라는 전쟁 비용이 모자라 곡식을 바치는 사람에게 노비 신분을 풀어주거나 벼슬 이름을 내려주었다(납속).',[
+      {t:'곡식을 바친다',h:'신분이나 평판 ▲',cost:12,w:3,f:()=>{ if(S.status==='cheonmin'){setStatus('sangmin','곡식을 바치고 노비 신분에서 풀려났다(납속 면천).');if(JOBS[S.job].r===0)setJob('farmer_ten');ch('happy',20)} else {ch('rep',10);ch('happy',6);return '이름뿐인 벼슬 문서를 받았다. 마을 사람들의 눈빛이 조금 달라졌다.'}}},
+      {t:'가족이 먹을 곡식을 지킨다',h:'변화 없음',w:1,f:()=>'곡식 한 톨이 아쉬운 때였다.'}]);
+  },
+  1597:()=>{log('왜군이 다시 쳐들어왔다(정유재란).','war',true); if(south(S.region)){ch('hp',-10);addW(-S.wealth*.35);S.extraHazard+=.05;log('남쪽 고을이 다시 불타고 많은 사람이 끌려갔다.','war')} else ch('happy',-5)},
+  1598:()=>log('이순신이 노량 앞바다에서 마지막 싸움을 하고 전사했다. 7년 전쟁이 끝났다.','war',true),
+  1608:()=>{log('경기도부터 대동법이 시작되었다. 특산물 대신 쌀로 세금을 내게 되었다.','nation'); if(S.status==='sangmin'&&S.region==='경기도') ch('happy',4)},
+  1623:()=>log('인조반정으로 광해군이 쫓겨나고 인조가 왕이 되었다.','nation'),
+  1624:()=>log('이괄이 난을 일으켜 한양까지 쳐들어왔다가 진압되었다.','nation'),
+  1627:()=>{log('후금이 쳐들어왔다(정묘호란).','war',true); if(north(S.region)){ch('hp',-10);addW(-S.wealth*.4);S.extraHazard+=.04}},
+  1636:()=>byeongja(),
+  1637:()=>{log('인조가 삼전도에서 청나라 황제에게 항복했다. 많은 백성이 청나라로 끌려갔다.','war',true); ch('happy',-8); if(['평안도','황해도','경기도','한양'].includes(S.region)&&S.age>=12&&S.age<50&&chance(.12)) captive()},
+  1653:()=>{if(S.region==='전라도') log('바다에서 서양 배가 부서져 낯선 사람들이 떠밀려 왔다는 소문이 돌았다(하멜 표류).','nation')},
+  1670:()=>famine('경신대기근',.35,18),
+  1671:()=>{log('대기근이 이어졌다. 돌림병까지 돌아 굶주림이 끝나지 않았다.','war');ch('hp',-10);S.extraHazard+=.06},
+  1678:()=>{log('상평통보라는 동전이 널리 쓰이기 시작했다. 장터가 북적였다.','nation'); if(JOBS[S.job].r===1) {addW(6);ch('happy',4)}},
+  1695:()=>famine('을병대기근',.25,14),
+  1708:()=>{log('대동법이 전국에서 실시되었다.','nation'); if(S.status==='sangmin') ch('happy',3)},
+  1725:()=>log('영조가 여러 붕당을 고르게 쓰는 탕평책을 펼쳤다.','nation'),
+  1731:()=>{log('어머니가 양인이면 자식도 양인이 되는 법(노비종모법)이 정해졌다.','nation',S.status==='cheonmin')},
+  1750:()=>{log('균역법으로 군포가 2필에서 1필로 줄었다.','nation',S.status==='sangmin'); if(S.status==='sangmin'){ch('happy',8)}},
+  1776:()=>log('정조가 왕위에 올라 규장각을 세웠다.','nation'),
+  1779:()=>{log('정조가 서얼 출신 학자들을 규장각 검서관으로 뽑았다.','nation',S.sub.id==='seoeol'); if(S.sub.id==='seoeol'&&S.sex==='m'&&S.age>=20&&S.age<50&&S.learn>=55&&!['official','geomseo'].includes(S.job)) choice('work','검서관 자리','서얼에게도 학문으로 나랏일을 할 길이 열렸다. 지금까지의 공부를 시험해 볼 기회다.',[
+    {t:'검서관 시험에 도전한다',h:'학식이 높을수록 유리',w:3,f:()=>{if(chance(S.learn/140)){setJob('geomseo');ch('rep',18);ch('happy',18);return '검서관으로 뽑혔다! "서얼도 쓸모가 있다"는 말을 처음 들었다.'}ch('happy',-5);return '이번에는 뽑히지 못했다.'}},
+    {t:'지금 하던 일을 계속한다',h:'변화 없음',w:1,f:()=>'기회는 또 오겠지.'}])},
+  1791:()=>{log('나라가 육의전을 뺀 상인들의 자유로운 장사를 허락했다(신해통공).','nation'); if(JOBS[S.job].r===1){addW(8);ch('happy',5)}},
+  1801:()=>{log('관청에 속한 공노비 6만여 명이 노비 문서에서 풀려났다.','nation',true); if(S.status==='cheonmin'&&(S.sub.id==='gong'||S.job==='gongnobi')){setStatus('sangmin','공노비 해방으로 양인이 되었다.');setJob('farmer_ten');ch('happy',25)}},
+  1811:()=>{log('평안도에서 홍경래가 지역 차별과 무거운 세금에 맞서 난을 일으켰다.','war',true); if(S.region==='평안도'&&adultM()&&S.status!=='yangban'||S.region==='평안도'&&adultM()&&S.sub.id==='molak') choice('war','홍경래의 난','"평안도 사람이라 벼슬도 못 하고 무시만 당한다." 봉기군이 마을에 와서 함께하자고 한다.',[
+    {t:'봉기군에 들어간다',h:'위험 ▲▲',w:1,f:()=>{if(hurt(.7,20,.35,'난리 중에')) return '봉기는 넉 달 만에 정주성에서 진압되었다. 겨우 목숨을 건져 숨어 지냈다.';return '봉기는 진압되었지만 운 좋게 무사히 마을로 돌아왔다.'}},
+    {t:'가족을 지키며 지켜본다',h:'안전',w:3,f:()=>{ch('happy',-4);return '마음은 봉기군 편이었지만 나서지는 못했다.'}}])},
+  1862:()=>{log('진주에서 시작된 농민 봉기가 삼남 지방으로 번졌다(임술 농민 봉기).','war',true); if(south(S.region)&&adultM()&&['sangmin','cheonmin'].includes(S.status)) choice('war','임술 농민 봉기','고을 관리들의 수탈을 더는 참을 수 없다며 이웃들이 흰 수건을 두르고 관아로 몰려간다.',[
+    {t:'함께 관아로 간다',h:'위험 ▲ · 행복 ▲',w:2,f:()=>{ch('happy',8); if(hurt(.35,12,.15,'봉기를 진압하는 과정에서')) return '앞장선 사람들이 붙잡혀 벌을 받았다. 몸을 다쳤지만 탐관오리도 벌을 받았다.'; return '나라는 수탈한 관리를 벌하고 세금 문제를 고치겠다고 약속했다.'}},
+    {t:'집에 남는다',h:'안전',w:2,f:()=>'멀리서 함성 소리를 들었다.'}])},
+  1866:()=>log('프랑스 군함이 강화도에 쳐들어왔다(병인양요).','war'),
+  1871:()=>log('미국 군함이 강화도에 쳐들어왔다(신미양요). 나라는 곳곳에 척화비를 세웠다.','war'),
+  1876:()=>log('일본과 강화도 조약을 맺고 항구를 열었다(개항).','nation',true),
+  1886:()=>{log('노비의 신분이 자식에게 대물림되지 않도록 법이 바뀌었다.','nation',S.status==='cheonmin'); if(S.status==='cheonmin'){ch('happy',10);log('"내 아이만큼은 노비가 아니다." 그 말을 몇 번이고 되뇌었다.','family')}},
+  1894:()=>{
+    log('전라도에서 동학 농민군이 일어났다.','war',true);
+    if(S.region==='전라도'&&adultM()&&S.status!=='yangban') choice('war','동학 농민 운동','"사람이 곧 하늘이다." 농민군이 탐관오리를 몰아내고 신분 차별을 없애자고 외친다.',[
+      {t:'농민군에 들어간다',h:'위험 ▲▲',w:S.flags.donghak?4:1,f:()=>{ch('happy',10); if(hurt(.6,20,.3,'우금치 싸움에서')) return '공주 우금치에서 큰 싸움이 벌어졌다. 농민군은 무너졌고 겨우 살아남았다.'; return '싸움은 졌지만 농민군이 외친 말은 마음에 오래 남았다.'}},
+      {t:'몰래 곡식을 보태며 돕는다',h:'재산 ▼',w:2,f:()=>{addW(-3);return '밤마다 주먹밥을 날랐다.'}},
+      {t:'나서지 않는다',h:'안전',w:2,f:()=>'세상이 크게 바뀌고 있다는 것만은 느낄 수 있었다.'}]);
+    log('갑오개혁으로 신분제가 법으로 없어졌다. 양반과 상민, 노비의 구분이 사라졌다.','nation',true);
+    if(S.status==='cheonmin'){setStatus('sangmin','갑오개혁으로 노비 문서가 효력을 잃었다. 이제 누구의 재산도 아니다.');if(JOBS[S.job].r===0&&S.job!=='baekjeong')setJob('farmer_ten');ch('happy',30)}
+    else if(S.status==='yangban'){ch('rep',-8);log('"이제 양반이 다 무슨 소용인가." 사랑방 어른들이 한숨을 쉬었다.','life')}
+    S.flags.abolished=true;
+  },
+  1897:()=>log('고종이 나라 이름을 대한제국으로 바꾸고 황제가 되었다.','nation'),
+  1905:()=>log('을사늑약으로 일본이 나라의 외교권을 빼앗았다.','nation',true)
+};
+
+function localRaid(title,fact,txt){
+  if(S.age<15) {ch('happy',-5);return}
+  choice('war',title,txt,[
+    {t:'관군을 도와 성을 지킨다',h:'평판 ▲ · 위험',w:S.sex==='m'&&S.age<60?2:0,f:()=>{ch('rep',8);if(hurt(.35,14,.08,'왜구와 싸우다'))return '팔에 화살을 맞았지만 성은 지켜 냈다.';return '난은 곧 진압되었다.'}},
+    {t:'가족을 데리고 내륙으로 피한다',h:'재산 ▼',w:2,f:()=>{addW(-S.wealth*.2);return '며칠 뒤 돌아와 보니 마을 반쪽이 불타 있었다.'}},
+    {t:'배와 그물을 숨겨 둔다',h:'재산을 지킬 수도',w:JOBS[S.job].r===3?1:0,f:()=>{if(chance(.6))return '숨겨 둔 배 덕분에 다시 고기를 잡을 수 있었다.';addW(-S.wealth*.3);return '숨긴 배마저 빼앗겼다.'}}],fact);
+}
+Object.assign(HISTORY,{
+  1453:()=>{log('수양대군이 김종서 등을 죽이고 권력을 잡았다(계유정난).','nation',true);
+    if(S.job==='official') choice('work','계유정난','어린 임금 단종을 둘러싸고 조정이 둘로 갈라졌다.',[
+      {t:'수양대군 편에 선다',h:'승진 · 선비들의 평판 ▼',w:2,f:()=>{S.grade=Math.max(1,S.grade-2);ch('rep',-8);return '공신 명단에 이름이 올랐다. 선비들은 뒤에서 수군거렸다.'}},
+      {t:'끝까지 단종을 섬긴다',h:'평판 ▲ · 위험 ▲▲',w:1,f:()=>{S.flags.danjong=1;ch('rep',12);return '"충신은 두 임금을 섬기지 않는다."'}},
+      {t:'벼슬을 버리고 고향으로 돌아간다',h:'평판 ▲',w:1,f:()=>{setJob('landlord');ch('rep',8);return '세상일을 등지고 글만 읽었다. 훗날 이런 선비들을 "생육신"이라 불렀다.'}}],
+      '1453년 수양대군이 어린 단종을 보필하던 신하들을 없애고 권력을 잡았고, 1455년 스스로 왕(세조)이 되었다.')},
+  1456:()=>{log('성삼문 등이 단종을 다시 왕으로 세우려다 발각되었다. 훗날 이들을 사육신이라 불렀다.','nation',true);
+    if(S.flags.danjong){if(chance(.5))S.forced='단종 복위 운동에 엮여';else{setJob('exile');S.flags.exileYears=0;log('단종 복위 운동에 엮여 먼 곳으로 귀양을 갔다.','work',true)}}},
+  1510:()=>{log('남해안 세 포구에 살던 왜인들이 난을 일으켰다(삼포왜란).','war',S.region==='경상도'); if(S.region==='경상도') localRaid('삼포왜란','1510년 부산포·제포·염포에 살던 왜인들이 난을 일으켰다가 진압되었다. 이후 조선은 왜인과의 무역을 크게 줄였다.','왜인들이 칼을 들고 고을로 몰려온다.')},
+  1555:()=>{log('왜구가 전라도 바닷가를 습격했다(을묘왜변).','war',S.region==='전라도'); if(S.region==='전라도') localRaid('을묘왜변','1555년 왜구가 배 70여 척으로 전라도 해안을 습격했다. 이 일을 계기로 국방을 맡는 비변사가 상설 기구가 되었다.','왜구의 배가 바닷가에 닿았다는 봉화가 올랐다.')},
+  1597:()=>{log('왜군이 다시 쳐들어왔다(정유재란). 이순신은 명량에서 배 13척으로 왜선 130여 척을 물리쳤다.','war',true);
+    if(!south(S.region)||S.age<15){ch('happy',-5);return}
+    ch('hp',-6);S.extraHazard+=.04;
+    const o=[{t:'다시 피란을 떠난다',h:'재산 ▼',w:3,f:()=>{addW(-S.wealth*.35);return '두 번째 피란길은 처음보다 더 고단했다.'}},
+      {t:'마을에 남아 집과 논을 지킨다',h:'위험 ▲',w:1,f:()=>{if(hurt(.45,18,.15,'왜군이 마을을 휩쓸 때'))return '집은 불타고 몸도 다쳤다.';return '산 위 굴에 숨어 있다가 살아남았다.'}}];
+    if(S.flags.navy) o.unshift({t:'명량 바다로 나가 장군과 함께 싸운다',h:'평판 ▲▲ · 위험',w:4,f:()=>{ch('rep',15);if(hurt(.35,15,.1,'명량 바다에서'))return '다쳤지만 울돌목의 승리를 두 눈으로 보았다.';return '울돌목의 거센 물살 속에서 13척이 버텨 냈다. 꿈만 같은 승리였다.'}});
+    choice('war','정유재란','왜군이 다시 남쪽 고을을 휩쓸고 있다.',o,'1597년 왜군이 다시 쳐들어왔다(정유재란). 이순신은 명량에서 13척으로 130여 척을 물리쳤고, 1598년 노량 해전을 끝으로 전쟁이 끝났다.')},
+  1598:()=>{log('이순신이 노량 앞바다에서 마지막 싸움을 하고 전사했다. 7년 전쟁이 끝났다.','war',true); if(S.flags.navy) log('노량 바다에서 장군의 마지막 싸움을 함께했다. "나의 죽음을 알리지 말라"는 말이 배에서 배로 전해졌다.','war',true)},
+  1623:()=>{log('서인들이 광해군을 몰아내고 인조를 왕으로 세웠다(인조반정).','nation',true);
+    if(S.job==='official') choice('work','인조반정','반정 세력이 궁궐로 들어갔다는 소식이 들려왔다.',[
+      {t:'반정에 힘을 보탠다',h:'승진',w:2,f:()=>{S.grade=Math.max(1,S.grade-1);ch('rep',4);return '새 임금 아래에서 벼슬이 올랐다.'}},
+      {t:'광해군을 끝까지 섬긴다',h:'귀양 위험 ▲',w:1,f:()=>{if(chance(.6)){setJob('exile');S.flags.exileYears=0;return '옛 임금의 신하라는 이유로 귀양을 갔다.'}return '겨우 화를 피했다.'}},
+      {t:'조용히 지켜본다',h:'',w:2,f:()=>'누가 왕이 되든 맡은 일을 하기로 했다.'}],'1623년 서인 세력이 광해군을 몰아내고 인조를 왕으로 세웠다. 이후 조선은 명나라를 가까이하고 후금을 멀리했다.')},
+  1624:()=>{log('이괄이 난을 일으켜 한양을 점령했다. 왕은 공주까지 피란했고 난은 곧 진압되었다.','nation',true);
+    if(['한양','경기도'].includes(S.region)&&S.age>=15) choice('war','이괄의 난','반란군이 한양으로 밀려온다.',[
+      {t:'왕의 피란 행렬을 따라 공주로 간다',h:'평판 ▲',w:S.status==='yangban'?2:1,f:()=>{ch('rep',5);addW(-S.wealth*.1);return '공주 공산성까지 따라갔다.'}},
+      {t:'집 문을 걸어 잠그고 숨는다',h:'',w:2,f:()=>'며칠 뒤 반란군이 무너졌다는 소식이 들렸다.'}],'1624년 이괄이 난을 일으켜 한양을 점령했다. 인조는 공주로 피란했고, 난은 곧 진압되었다.')},
+  1627:()=>{log('후금이 쳐들어왔다(정묘호란).','war',true);
+    if(north(S.region)&&S.age>=15){ch('hp',-6);addW(-S.wealth*.3);S.extraHazard+=.03;
+      choice('war','정묘호란','후금 군대가 압록강을 건너 내려온다.',[
+        {t:'의병에 들어가 산성을 지킨다',h:'평판 ▲ · 위험',w:S.sex==='m'&&S.age<60?2:0,f:()=>{ch('rep',10);if(hurt(.4,15,.12,'산성 싸움에서'))return '다쳤지만 산성은 끝까지 버텼다.';return '정봉수가 이끄는 용골산성 싸움에 함께했다.'}},
+        {t:'남쪽으로 피란한다',h:'재산 ▼',w:2,f:()=>{addW(-S.wealth*.3);return '소달구지에 짐을 싣고 남쪽으로 내려갔다.'}},
+        {t:'집을 지킨다',h:'위험',w:1,f:()=>{if(hurt(.4,12,.08,'후금 군대가 지날 때'))return '집도 살림도 크게 상했다.';return '군대가 마을을 비켜 갔다.'}}],'1627년 후금이 쳐들어왔다. 조선은 후금과 형제의 나라가 되기로 약속하고 전쟁을 끝냈다.')}},
+  1637:()=>{log('1월, 인조가 삼전도에서 청나라 황제에게 항복했다. 강화도도 함락되었고 많은 백성이 청나라로 끌려갔다.','war',true); ch('happy',-8);
+    if(S.flags.ganghwa) log('안전하다던 강화도에도 청나라 군대가 건너왔다.','war');
+    if(S.age>=12&&S.age<50&&(['평안도','황해도','경기도','한양'].includes(S.region)||S.flags.ganghwa)&&chance(S.flags.ganghwa?.35:.12)) captive()},
+  1811:()=>{log('평안도에서 홍경래가 지역 차별과 무거운 세금에 맞서 난을 일으켰다.','war',true);
+    if(S.region==='평안도'&&adultM()&&(S.status!=='yangban'||S.sub.id==='molak')) choice('war','홍경래의 난','"평안도 사람이라 벼슬도 못 하고 무시만 당한다." 봉기군이 마을에 와서 함께하자고 한다.',[
+      {t:'봉기군에 들어간다',h:'위험 ▲▲',w:1,f:()=>{if(hurt(.7,20,.35,'난리 중에')) return '봉기는 넉 달 만에 정주성에서 진압되었다. 겨우 목숨을 건져 숨어 지냈다.';return '봉기는 진압되었지만 운 좋게 무사히 마을로 돌아왔다.'}},
+      {t:'몰래 곡식을 보태 돕는다',h:'재산 ▼ · 들키면 벌',cost:3,w:1,f:()=>{if(chance(.3)){ch('hp',-10);return '곡식을 댄 일이 들켜 관아에 끌려갔다.'}return '밤마다 곡식 자루를 날랐다.'}},
+      {t:'관군에 들어가 정주성을 에워싼다',h:'평판 ▲ · 위험',w:1,f:()=>{ch('rep',6);if(hurt(.3,12,.08,'정주성 싸움에서'))return '같은 평안도 사람들과 싸워야 했다. 마음이 무거웠다.';return '성 밑에 굴을 파 화약을 터뜨리는 일을 도왔다.'}},
+      {t:'가족을 지키며 지켜본다',h:'안전',w:3,f:()=>{ch('happy',-4);return '마음은 봉기군 편이었지만 나서지는 못했다.'}}],'1811년 평안도 사람들이 지역 차별과 세금에 맞서 일어났다. 봉기군은 정주성에서 넉 달 만에 진압되었다.')},
+  1862:()=>{log('진주에서 시작된 농민 봉기가 삼남 지방으로 번졌다(임술 농민 봉기).','war',true);
+    if(south(S.region)&&adultM()&&['sangmin','cheonmin'].includes(S.status)) choice('war','임술 농민 봉기','고을 관리들의 수탈을 더는 참을 수 없다며 이웃들이 흰 수건을 두르고 관아로 몰려간다.',[
+      {t:'함께 관아로 간다',h:'위험 ▲ · 행복 ▲',w:2,f:()=>{ch('happy',8); if(hurt(.35,12,.15,'봉기를 진압하는 과정에서')) return '앞장선 사람들이 붙잡혀 벌을 받았다. 몸을 다쳤지만 탐관오리도 벌을 받았다.'; return '나라는 수탈한 관리를 벌하고 세금 문제를 고치겠다고 약속했다.'}},
+      {t:'고을 회의(향회)에 나가 억울함을 글로 적는다',h:'평판 ▲',needLearn:25,w:1,f:()=>{ch('rep',8);return '농민들의 억울함을 조목조목 적어 올렸다.'}},
+      {t:'집에 남는다',h:'안전',w:2,f:()=>'멀리서 함성 소리를 들었다.'}],'1862년 진주를 시작으로 삼남 지방 70여 곳에서 농민들이 들고일어났다. 나라는 삼정이정청을 두어 세금 제도를 고치려 했다.')},
+  1866:()=>{log('프랑스 군함이 강화도에 쳐들어왔다(병인양요).','war',true);
+    if(['한양','경기도'].includes(S.region)&&adultM()) choice('war','병인양요','강화도에 서양 군대가 들어왔다. 나라에서 포수와 장정을 모은다.',[
+      {t:'양헌수 부대에 들어가 정족산성을 지킨다',h:'평판 ▲ · 위험',w:2,f:()=>{ch('rep',12);if(hurt(.3,12,.08,'정족산성 싸움에서'))return '다쳤지만 프랑스군은 물러갔다.';return '산성 위에서 쏜 총소리에 프랑스군이 물러갔다.'}},
+      {t:'가족을 데리고 피란한다',h:'재산 ▼',w:2,f:()=>{addW(-S.wealth*.2);return '서양 배가 물러갔다는 소식을 듣고서야 돌아왔다.'}}],'1866년 프랑스군이 강화도를 점령했다가 정족산성에서 양헌수 부대에 패해 물러났다. 이때 외규장각의 귀한 책들을 빼앗아 갔다.')},
+  1871:()=>{log('미국 군함이 강화도에 쳐들어왔다(신미양요). 나라는 곳곳에 척화비를 세웠다.','war',true);
+    if(['한양','경기도'].includes(S.region)&&adultM()) choice('war','신미양요','미국 군함이 강화도 광성보를 향해 대포를 쏜다.',[
+      {t:'어재연 부대에 들어가 광성보를 지킨다',h:'평판 ▲▲ · 위험 ▲▲',w:1,f:()=>{ch('rep',15);if(hurt(.6,20,.3,'광성보 싸움에서'))return '대포 소리 속에서 끝까지 싸웠다. 함께한 군사 대부분이 돌아오지 못했다.';return '치열한 싸움 끝에 살아남았다. 미군은 곧 물러갔다.'}},
+      {t:'척화비 세우는 일을 돕는다',h:'평판 ▲',w:2,f:()=>{ch('rep',4);return '"서양 오랑캐가 쳐들어오는데 싸우지 않으면 화친하는 것이요, 화친을 주장하면 나라를 파는 것이다."라는 글이 새겨졌다.'}},
+      {t:'멀리 피한다',h:'',w:2,f:()=>'포성이 멎을 때까지 산 너머에 있었다.'}],'1871년 미국 군함이 강화도를 공격했다. 어재연 부대가 광성보에서 끝까지 싸웠고, 미군은 물러갔다. 흥선 대원군은 전국에 척화비를 세웠다.')},
+  1876:()=>{log('일본과 강화도 조약을 맺고 부산 등 항구를 열었다(개항).','nation',true);
+    if(JOBS[S.job].r===1&&S.age>=18) choice('work','개항장','부산 개항장에 일본 상인들이 들어와 서양 옷감과 성냥을 판다.',[
+      {t:'개항장에서 쌀과 옷감을 사고판다',h:'재산 ▲ 또는 ▼ · 밑천',cost:8,debtOk:true,w:2,f:()=>{if(chance(.6)){addW(20);return '쌀을 일본 상인에게 넘기고 큰돈을 벌었다.'}return '물건값이 갑자기 떨어져 밑천을 잃었다.'}},
+      {t:'우리 물건만 판다',h:'',w:2,f:()=>'싸고 반짝이는 외국 물건 때문에 장사가 점점 어려워졌다.'}],'1876년 강화도 조약으로 부산·원산·인천 항구가 열렸다. 외국 물건이 들어오고 쌀이 빠져나가면서 쌀값이 크게 올랐다.')},
+  1894:()=>{
+    log('전라도에서 동학 농민군이 일어났다.','war',true);
+    const df='1894년 전봉준이 이끄는 동학 농민군이 탐관오리 처벌과 신분 차별 폐지를 외치며 일어났다. 청과 일본 군대가 들어오고, 농민군은 공주 우금치에서 크게 패했다.';
+    if(S.region==='전라도'&&adultM()&&S.status!=='yangban') choice('war','동학 농민 운동','"사람이 곧 하늘이다." 농민군이 탐관오리를 몰아내고 신분 차별을 없애자고 외친다.',[
+      {t:'농민군에 들어간다',h:'위험 ▲▲',w:S.flags.donghak?4:1,f:()=>{ch('happy',10); if(hurt(.6,20,.3,'우금치 싸움에서')) return '공주 우금치에서 큰 싸움이 벌어졌다. 농민군은 무너졌고 겨우 살아남았다.'; return '싸움은 졌지만 농민군이 외친 말은 마음에 오래 남았다.'}},
+      {t:'농민군의 집강소 일을 돕는다',h:'평판 ▲',needLearn:20,w:1,f:()=>{ch('rep',6);return '고을마다 생긴 집강소에서 억울한 일을 적고 바로잡는 일을 도왔다.'}},
+      {t:'몰래 곡식을 보태며 돕는다',h:'',cost:3,w:2,f:()=>'밤마다 주먹밥을 날랐다.'},
+      {t:'나서지 않는다',h:'안전',w:2,f:()=>'세상이 크게 바뀌고 있다는 것만은 느낄 수 있었다.'}],df);
+    else if(S.region==='전라도'&&S.status==='yangban'&&S.age>=18) choice('war','동학 농민 운동','농민군이 양반가의 노비 문서와 땅 문서를 불태운다는 소문이 돈다.',[
+      {t:'노비 문서를 스스로 불태운다',h:'행복 ▲ · 재산 ▼',w:1,f:()=>{addW(-S.wealth*.2);ch('happy',8);return '마당에서 노비 문서를 태웠다. 집안 노비들이 한참을 말없이 서 있었다.'}},
+      {t:'관군과 민보군을 돕는다',h:'평판 ▲(양반 사이)',w:2,f:()=>{ch('rep',5);return '고을 양반들과 함께 마을을 지킬 사람들을 모았다.'}},
+      {t:'가족을 데리고 몸을 피한다',h:'',w:2,f:()=>'한동안 친척 집에 숨어 지냈다.'}],df);
+    log('일본과 청나라가 조선 땅에서 전쟁을 벌였다(청일 전쟁).','war');
+    log('갑오개혁으로 신분제가 법으로 없어졌다. 양반과 상민, 노비의 구분이 사라졌다.','nation',true);
+    const gf='1894년 갑오개혁으로 신분제와 과거제가 폐지되고, 노비를 사고파는 일이 금지되었다. 과부의 재혼도 허락되었다.';
+    if(S.status==='cheonmin'){
+      setStatus('sangmin','갑오개혁으로 노비 문서가 효력을 잃었다. 이제 누구의 재산도 아니다.'); if(JOBS[S.job].r===0&&S.job!=='baekjeong')setJob('farmer_ten'); ch('happy',30);
+      if(!S.sur) choice('status','새 이름','이제 노비가 아니다. 성이 없던 사람들도 성을 갖기 시작했다.',[
+        {t:'성을 새로 짓는다',h:'',w:3,f:()=>{S.sur=pick(SURN);return `'${S.sur}' 씨 성을 붙였다. 처음으로 ${S.sur}${S.given}이라는 온전한 이름이 생겼다.`}},
+        {t:'지금 이름 그대로 산다',h:'',w:1,f:()=>'이름보다 자유가 더 소중했다.'}],gf);
+    } else if(S.status==='yangban'&&S.age>=18) choice('status','갑오개혁','양반과 상민의 구분이 법으로 사라졌다. 과거 시험도 없어졌다.',[
+      {t:'시대가 바뀌었음을 받아들인다',h:'행복 ▲',w:2,f:()=>{ch('happy',4);return '"이제는 새 학문을 배워야 한다."'}},
+      {t:'양반의 법도를 끝까지 지키겠다',h:'평판(양반 사이) ▲ · 행복 ▼',w:2,f:()=>{ch('rep',3);ch('happy',-6);return '갓을 고쳐 쓰고 사랑방 문을 닫았다.'}}],gf);
+    else if(S.status==='yangban') {ch('rep',-8);log('"이제 양반이 다 무슨 소용인가." 사랑방 어른들이 한숨을 쉬었다.','life')}
+    if(S.track&&!S.flags.passed){S.track=null;if(S.job==='student')setJob('poorscholar');log('과거 시험이 없어졌다. 평생 준비하던 길이 사라졌다.','study',true)}
+    S.flags.abolished=true;
+  },
+  1895:()=>{log('명성 황후가 일본에 의해 시해되고(을미사변), 상투를 자르라는 단발령이 내려졌다.','nation',true);
+    if(adultM()||S.sex==='m'&&S.age>=60) choice('nation','단발령','관리들이 길에서 상투를 잘라 낸다. "몸과 머리카락은 부모에게 받은 것"이라며 많은 사람이 반대한다.',[
+      {t:'상투를 자른다',h:'',w:2,f:()=>{S.flags.danbal=1;return '머리가 가벼워졌지만 부모님 무덤 앞에 고개를 들 수 없었다.'}},
+      {t:'"목은 잘려도 머리카락은 못 자른다" 의병에 들어간다',h:'위험 ▲',w:S.age<60?1:0,f:()=>{ch('rep',8);if(hurt(.45,15,.15,'의병 싸움에서'))return '산속 싸움에서 다쳤다.';return '을미의병과 함께 싸웠다.'}},
+      {t:'관리를 피해 숨어 지낸다',h:'',w:2,f:()=>'장에 갈 때도 상투를 감추고 다녔다.'}],'1895년 을미사변과 단발령에 반대해 곳곳에서 을미의병이 일어났다. 단발령은 이듬해 거두어졌다.')},
+  1905:()=>{log('을사늑약으로 일본이 나라의 외교권을 빼앗았다.','nation',true);
+    if(S.age>=18&&S.age<70) choice('nation','을사늑약','"오늘 목 놓아 통곡하노라." 신문의 글을 읽고 온 나라가 울었다.',[
+      {t:'의병에 들어간다',h:'위험 ▲▲',w:adultM()?1:0,f:()=>{ch('rep',10);if(hurt(.5,18,.2,'의병 싸움에서'))return '산속 싸움에서 크게 다쳤다.';return '의병과 함께 산을 넘나들며 싸웠다.'}},
+      {t:'학교를 세워 아이들에게 새 학문을 가르친다',h:'평판 ▲ · 밑천',cost:15,needLearn:40,w:1,f:()=>{ch('rep',12);ch('happy',8);return '"배워야 나라를 되찾는다." 마을에 작은 학교를 열었다.'}},
+      {t:'장사로 힘을 길러 나라를 돕는다',h:'',w:1,f:()=>'민족 자본을 길러야 한다는 말을 가슴에 새겼다.'},
+      {t:'가족을 지키며 지켜본다',h:'',w:2,f:()=>{ch('happy',-6);return '나라 잃은 백성이 될까 두려웠다.'}}],'1905년 일본은 을사늑약으로 대한제국의 외교권을 빼앗았다. 이에 맞서 의병 운동과 애국 계몽 운동이 일어났다.')},
+  1907:()=>{log('나라 빚을 국민이 모은 돈으로 갚자는 국채 보상 운동이 대구에서 시작되었다.','nation',true);
+    if(S.age>=12) choice('nation','국채 보상 운동','나라가 일본에 진 빚이 1300만 원이나 된다. 사람들이 담배를 끊고 반지와 비녀를 내놓는다.',[
+      {t:'모은 곡식과 돈을 보탠다',h:'평판 ▲ · 행복 ▲',cost:3,w:2,f:()=>{ch('rep',6);ch('happy',6);return `"나라 빚부터 갚아야지."${S.debt>0?' 내 빚도 있었지만 기꺼이 보탰다.':''}`}},
+      {t:'금연하여 담뱃값을 모은다',h:'건강 ▲',w:2,f:()=>{ch('hp',3);return '담뱃대를 꺾었다.'}},
+      {t:'내 살림이 먼저다',h:'',w:1,f:()=>'마음은 있었지만 보탤 것이 없었다.'}],'1907년 대구에서 시작된 국채 보상 운동은 전국으로 퍼졌지만, 일제의 방해로 끝내 빚을 다 갚지 못했다.')}
+});
+const addH=(y,fn)=>{const old=HISTORY[y];HISTORY[y]=old?()=>{old();fn()}:fn};
+addH(1592,()=>log('10월, 김시민이 진주성에서 왜군을 크게 물리쳤다(진주 대첩).','war'));
+addH(1593,()=>{log('2월, 권율이 행주산성에서 왜군을 크게 물리쳤다(행주 대첩). 6월에는 진주성이 다시 공격을 받아 함락되었다.','war',true); if(S.region==='경상도'){ch('happy',-8);S.extraHazard+=.02}});
+addH(1401,()=>log('태종이 대궐 밖에 신문고를 달았다. 억울한 백성은 북을 쳐서 왕에게 알릴 수 있다고 한다.','nation'));
+addH(1413,()=>log('호패법이 시행되었다. 열여섯 살 넘은 남자는 이름과 신분이 적힌 호패를 차야 한다.','nation'));
+addH(1429,()=>{log('우리 땅에 맞는 농사법을 모은 『농사직설』이 나왔다.','nation'); if(JOBS[S.job==='child'?S.familyJob:S.job].r===3){ch('learn',2);addW(1)}});
+addH(1441,()=>log('비의 양을 재는 측우기가 만들어져 고을마다 놓였다.','nation'));
+addH(1543,()=>log('풍기에 첫 서원인 백운동 서원이 세워졌다.','nation'));
+addH(1610,()=>{log('허준이 『동의보감』을 완성했다.','nation'); if(S.job==='uigwan'||S.job==='uinyeo') ch('learn',8)});
+addH(1675,()=>log('다섯 집을 한 통으로 묶는 오가작통법이 강화되었다. 한 집이 도망가면 이웃이 책임을 졌다.','nation'));
+addH(1771,()=>log('영조가 없어졌던 신문고를 다시 달았다.','nation'));
+addH(1784,()=>log('이승훈이 청나라에서 천주교 세례를 받고 돌아왔다. "서학"이 조금씩 퍼졌다.','nation'));
+addH(1801,()=>persecution('신유박해'));
+addH(1839,()=>persecution('기해박해'));
+addH(1860,()=>log('경주의 최제우가 "사람이 곧 하늘"이라는 동학을 열었다.','nation'));
+addH(1861,()=>log('김정호가 『대동여지도』를 만들었다.','nation'));
+addH(1865,()=>{log('흥선 대원군이 불탄 경복궁을 다시 짓기 시작했다.','nation'); if(S.status==='sangmin'&&adultM()){ch('hp',-5);log('경복궁 공사에 부역으로 끌려가 몇 달 동안 돌을 날랐다.','work')}});
+addH(1866,()=>{persecution('병인박해'); log('공사비를 대려고 당백전을 찍어 내자 물건값이 크게 올랐다.','nation'); addW(-S.wealth*.1)});
+addH(1871,()=>{log('흥선 대원군이 호포제를 실시해 양반도 군포를 내게 되었다. 서원 대부분도 문을 닫았다(서원 철폐).','nation',S.status==='yangban');
+  if(S.status==='yangban'&&S.sex==='m'&&S.age>=16){addW(-2);ch('rep',-3);log('"양반이 상민처럼 군포를 내다니!" 사랑방 어른들이 분해했다.','status')}
+  if(S.status==='sangmin') ch('happy',4)});
+function persecution(nm){
+  log(`나라에서 천주교를 믿는 사람들을 잡아들였다(${nm}).`,'nation');
+  if(S.flags.cath){ if(hurt(.5,12,.08,'박해를 피해 다니다')) log('밤에 몰래 산골로 몸을 숨겼다. 함께 믿던 이웃이 잡혀갔다.','life',true); else log('믿음을 숨기고 숨죽여 지냈다.','life')}
+}
+
+/* 사회 제도 이야기 (해마다 하나까지) */
+function socialEvents(){
+  const a=S.age, st=S.status, m=S.sex==='m', y=S.year, jb=S.job;
+  const farm = ['farmer_own','farmer_ten','weaver'].includes(jb)||['farmer_own','farmer_ten'].includes(S.familyJob);
+  const L2=[
+    {id:'hojeok',p:1,ok:a===10,f:()=>log('3년마다 새로 만드는 호적에 이름이 올랐다. 신분, 하는 일(직역), 식구 수, 거느린 노비까지 적혔다.','status')},
+    {id:'hopae',p:1,ok:a===16&&m&&y>=1413,f:()=>log(st==='yangban'?'호패를 받았다. 양반은 뿔이나 단단한 나무로 만든 호패를 찼다(호패법).':st==='cheonmin'?'나무 호패를 받았다. 노비의 호패에는 주인의 이름까지 적혀 있었다.':'나무 호패를 받았다. 이름과 나이, 사는 곳이 새겨져 있었다. 이제 어디를 가든 차고 다녀야 한다.','status')},
+    {id:'gwallye',p:1,ok:a===15&&(st==='yangban'||st==='jungin'),f:()=>log(m?'관례를 치렀다. 머리를 올려 상투를 틀고 갓을 쓰니 어른 대접을 받았다.':'계례를 치렀다. 땋았던 머리를 쪽 찌고 비녀를 꽂았다.','family')},
+    {id:'hyangyak',p:.15,ok:st==='yangban'&&m&&a>=30&&y>=1560&&['landlord','hunjang','poorscholar'].includes(jb),f:()=>choice('life','향약','고을 양반들이 마을 규칙인 향약을 만들고 나에게 약정(책임자)을 맡아 달라고 한다.\n좋은 일은 서로 권하고, 잘못은 서로 바로잡고, 예의로 사귀고, 어려울 때 서로 돕는다.',[
+      {t:'약정을 맡아 마을을 이끈다',h:'평판 ▲',w:3,f:()=>{ch('rep',12);return '마을 사람들의 잘잘못을 따지고 어려운 집을 도왔다. 상민들은 양반의 눈치를 더 보게 되었다.'}},
+      {t:'사양한다',h:'',w:1,f:()=>'"나는 글이나 읽겠소."'}])},
+    {id:'hyangyak_sm',p:.08,ok:st!=='yangban'&&a>=18&&y>=1560,f:()=>{if(chance(.5)){ch('happy',5);log('향약 모임에서 불이 난 우리 집을 마을 사람들이 함께 고쳐 주었다.','life')}else{ch('rep',-4);log('양반 어른께 인사를 제대로 하지 않았다고 향약 모임에서 꾸중과 벌을 받았다.','status')}}},
+    {id:'dure',p:.15,ok:st==='sangmin'&&m&&a>=15&&farm,f:()=>{ch('happy',5);ch('hp',2);log('마을 두레에 들어가 함께 모내기를 했다. 풍물 소리에 힘든 줄 몰랐다.','work')}},
+    {id:'pumasi',p:.12,ok:(st==='sangmin'||st==='cheonmin')&&!m&&a>=15,f:()=>{ch('happy',4);log('이웃 아낙들과 품앗이로 돌아가며 김매기를 했다. 오늘은 우리 밭, 내일은 옆집 밭.','work')}},
+    {id:'gye',p:.06,ok:(st==='sangmin'||st==='jungin')&&a>=25,f:()=>choice('life','계','이웃들이 다달이 곡식을 모아 차례로 목돈을 타는 계를 만들자고 한다.',[
+      {t:'계에 든다',h:'재산 ▲ 또는 ▼',w:2,f:()=>{if(chance(.7)){addW(8);return '내 차례가 되어 목돈을 탔다. 소 한 마리를 샀다.'}addW(-5);return '계를 맡은 사람이 곡식을 들고 사라져 버렸다.'}},
+      {t:'들지 않는다',h:'',w:1,f:()=>'믿을 건 내 곳간뿐이다.'}])},
+    {id:'hwangok',p:.18,ok:['sangmin','cheonmin'].includes(st)&&a>=18&&S.wealth<8&&!S.flags.hwan&&(y-(S.flags.hwanY||0))>=6,f:()=>{S.flags.hwanY=y;choice('life','보릿고개','봄이 되자 곳간이 텅 비었다. 관아에서는 봄에 곡식을 빌려주고 가을에 돌려받는 환곡을 나누어 준다.'+(y>=1800?'\n하지만 요즘 환곡은 억지로 떠맡기고 이자를 마구 받아 간다는 소문이다.':''),[
+      {t:'환곡을 빌린다',h:'지금 재산 ▲ · 가을에 갚아야 함',w:3,f:()=>{addW(5);S.flags.hwan=1;return '관아 창고에서 곡식 몇 말을 받아 왔다.'}},
+      {t:'산나물과 풀뿌리로 버틴다',h:'건강 ▼',w:1,f:()=>{ch('hp',-6);return '나물죽으로 보릿고개를 넘겼다.'}}])}},
+    {id:'samjeong',p:.25,ok:st==='sangmin'&&m&&a>=25&&y>=1810&&(S.kids.some(k=>k.alive&&k.sex==='m'&&y-k.born<5)||S.parents<2),f:()=>{addW(-3);ch('happy',-8);log(S.kids.some(k=>k.alive&&k.sex==='m'&&y-k.born<5)?'젖먹이 아들 몫의 군포까지 내라는 통지가 왔다(황구첨정). 세금 제도가 크게 어지러운 때였다(삼정의 문란).':'세상을 떠난 아버지 몫의 군포까지 내라고 한다(백골징포). 세금 제도가 크게 어지러운 때였다(삼정의 문란).','status',true)}},
+    {id:'sinmungo',p:.07,ok:st==='sangmin'&&a>=20&&((y>=1401&&y<=1505)||(y>=1771&&y<=1800)),f:()=>{const near=['한양','경기도'].includes(S.region);choice('life','억울한 일','양반이 우리 논의 경계를 몰래 옮겨 땅을 빼앗았다. 대궐 앞의 신문고를 치면 왕이 억울함을 들어 준다고 한다.',[
+      {t:'한양에 가서 신문고를 친다',h:near?'성공하면 땅을 되찾음':'',w:near?2:0,dis:near?null:'지방 백성이 한양까지 가서 북을 치기는 매우 어려웠어요',f:()=>{if(chance(.35)){addW(4);ch('happy',10);return '신문고 소리를 들은 관리가 사정을 살펴 땅을 돌려주었다.'}ch('happy',-6);return '하급 관리가 막아서 북 근처에도 가지 못했다.'}},
+      {t:'고을 사또에게 소지(청원서)를 올린다',h:'',w:2,f:()=>{if(chance(.3))return '사또가 경계를 바로잡아 주었다.';addW(-2);return '사또는 양반 편을 들었다.'}},
+      {t:'참는다',h:'재산 ▼',w:1,f:()=>{addW(-2);return '"힘없는 사람이 참아야지."'}}])}},
+    {id:'ogajak',p:.2,ok:y>=1675&&a>=20&&st!=='yangban',f:()=>log('오가작통법 때문에 다섯 집이 서로를 살펴야 했다. 옆집 사람이 몰래 떠나자 우리 통 전체가 관아에 불려 갔다.','status')},
+    {id:'seowon',p:.3,ok:st==='yangban'&&m&&a>=18&&a<=35&&y>=1550&&y<1871&&!!S.track,f:()=>choice('study','서원','이름난 선비를 모시는 서원에서 함께 공부하자는 권유를 받았다.',[
+      {t:'서원에 들어가 공부한다',h:'학식 ▲ · 재산 ▼',w:3,f:()=>{ch('learn',10);ch('rep',3);addW(-3);return '선배 유생들과 토론하며 경전을 읽었다.'}},
+      {t:'집에서 혼자 공부한다',h:'',w:1,f:()=>'조용한 사랑방이 더 편했다.'}])},
+    {id:'silhak',p:.12,ok:['yangban','jungin'].includes(st)&&a>=25&&y>=1760&&y<=1860&&S.learn>=35,f:()=>choice('study','새로운 학문, 실학','『북학의』라는 책을 빌려 읽었다. "장사와 기술을 천하게 여기지 말고, 수레와 배를 써서 물건이 잘 돌게 해야 나라가 부유해진다."',[
+      {t:'맞는 말이다. 사농공상의 생각을 바꿔야 한다',h:'행복 ▲',w:2,f:()=>{S.flags.silhak=1;ch('happy',5);ch('learn',4);if(JOBS[S.job].r===1)ch('rep',6);return '"백성이 잘사는 것이 진짜 학문이다." 친구들과 밤새 이야기했다.'}},
+      {t:'선비는 이익을 말하지 않는다',h:'평판 유지',w:2,f:()=>{ch('rep',2);return '책을 덮고 다시 성리학 책을 펼쳤다.'}}])},
+    {id:'chilgeo',p:.18,ok:st==='yangban'&&!m&&S.married&&a>=17&&a<=30,f:()=>{ch('happy',-4);log('시어머니께 "칠거지악"과 "삼종지도"를 귀가 닳도록 들었다. 아들을 낳지 못하면 쫓겨날 수도 있다는 말이었다.','family')}},
+    {id:'gantaek',p:.04,ok:st==='yangban'&&!m&&a>=11&&a<=14&&!S.married,f:()=>choice('family','금혼령','세자빈을 고르는 간택이 열렸다. 간택이 끝날 때까지 온 나라의 양반 처녀는 혼인할 수 없다(금혼령).',[
+      {t:'간택 단자를 올린다',h:'평판 ▲',w:2,f:()=>{if(chance(.2)){ch('rep',8);return '재간택까지 올라갔지만 마지막에 떨어졌다. 그래도 집안의 자랑이 되었다.'}return '초간택에서 떨어졌다. 어머니는 오히려 안도하셨다.'}},
+      {t:'병을 핑계로 빠진다',h:'',w:1,f:()=>'궁궐 생활은 생각만 해도 숨이 막혔다.'}])},
+    {id:'uinyeo',p:.4,ok:st==='cheonmin'&&!m&&a===12&&S.sub.id==='gong',f:()=>choice('work','의녀','관청에서 여자 환자를 돌볼 의녀를 뽑는다. 의녀는 관청의 여자 노비 가운데서 뽑았다.',[
+      {t:'의녀가 되어 의술을 배운다',h:'학식 ▲▲ · 신분은 그대로',w:3,f:()=>{setJob('uinyeo');S.flags.jobFixed=1;ch('learn',15);return '맥을 짚고 침을 놓는 법을 배웠다. 의술은 뛰어나도 신분은 여전히 천민이었다.'}},
+      {t:'관청 잡일을 계속한다',h:'',w:1,f:()=>'물동이를 이고 관청 마당을 오갔다.'}])},
+    {id:'nanjeon',p:.15,ok:['bobusang','market_woman','jumak'].includes(jb)&&y<1791&&a>=20,f:()=>{addW(-3);ch('happy',-4);log('한양 시전 상인들이 나라에서 받은 권리(금난전권)를 내세워 허가 없는 장사(난전)를 단속한다며 물건을 빼앗아 갔다.','work')}},
+    {id:'jangsi',p:.2,ok:['bobusang','bigmerchant','market_woman','jumak'].includes(jb)&&y>=1700,f:()=>{addW(3);log('닷새마다 열리는 장시(장날)가 전국에 천 곳 넘게 생겼다. 보부상들은 상단을 꾸려 서로를 도왔다.','work')}},
+    {id:'catholic',p:.06,ok:y>=1786&&y<=1865&&a>=18,f:()=>choice('life','서학(천주교)','이웃이 몰래 들려준 서학 이야기. "하느님 앞에서는 양반도 노비도 모두 같은 자식이다." 하지만 제사를 지내지 않는다며 나라에서는 금하고 있다.',[
+      {t:'그 가르침에 마음이 끌린다',h:'행복 ▲ · 박해 때 위험',w:st==='cheonmin'||!m?2:1,f:()=>{S.flags.cath=1;ch('happy',6);return '모두가 같다는 말이 오래 마음에 남았다.'}},
+      {t:'조상 제사를 지키며 멀리한다',h:'',w:2,f:()=>'"부모와 조상을 모시지 않는 가르침이라니."'}])},
+    {id:'donghak',p:.12,ok:y>=1861&&y<=1893&&['sangmin','cheonmin'].includes(st)&&a>=18,f:()=>choice('life','동학','"사람이 곧 하늘이다(인내천)." 동학을 믿는 사람들은 양반과 상민, 노비를 가리지 않고 서로 존댓말을 쓴다고 한다.',[
+      {t:'동학을 따른다',h:'행복 ▲',w:2,f:()=>{S.flags.donghak=1;ch('happy',8);return '처음으로 누군가 나를 "하늘처럼 귀한 사람"이라 불렀다.'}},
+      {t:'듣기만 한다',h:'',w:1,f:()=>'세상이 바뀔 수 있을까.'}])},
+    {id:'jokbo',p:.1,ok:st==='yangban'&&a>=40&&y>=1650,f:()=>log('문중 어른들이 모여 족보를 새로 만들었다. 딸들은 이름 대신 사위의 이름으로 올랐다.','family')},
+    {id:'nobiprice',p:.05,ok:st==='cheonmin'&&['sol','oe'].includes(S.sub.id)&&a>=20,f:()=>{ch('happy',-5);log('이웃 마을에서 노비 한 사람이 말 한 마리 값보다 싸게 팔렸다는 이야기를 들었다.','status')}},
+    {id:'chuno',p:.05,ok:!!S.flags.runaway&&a>=20,f:()=>{ch('happy',-5);log('도망친 노비를 잡으러 다니는 추노꾼이 마을에 나타났다. 며칠 동안 숨을 죽이고 지냈다.','status')}},
+    {id:'gwonbeop',p:.1,ok:st==='jungin'&&S.sub.id==='hyangni'&&a>=22,f:()=>choice('work','아전의 일','사또가 바뀌어도 고을 일은 대대로 아전이 맡는다. 세금 장부를 쥔 아전은 힘이 세다.',[
+      {t:'장부를 정직하게 적는다',h:'평판 ▲',w:2,f:()=>{ch('rep',6);return '"저 아전은 깨끗하다"는 말을 들었다.'}},
+      {t:'남는 곡식을 슬쩍 챙긴다',h:'재산 ▲ · 평판 ▼',w:1,f:()=>{addW(8);ch('rep',-8);return '곳간은 불었지만 백성들의 원망도 쌓였다.'}}])}
+  ].filter(x=>x.ok&&!S.done['so_'+x.id]);
+  for(const x of L2.sort(()=>Math.random()-.5)){ if(chance(x.p)){S.done['so_'+x.id]=1;x.f();break} }
+}
+
+function sahwa(nm){
+  log(`${nm}가 일어나 많은 선비가 화를 입었다.`,'nation');
+  const fact={무오사화:'1498년 연산군 때 김종직의 글을 문제 삼아 사림 선비들이 화를 입었다.',갑자사화:'1504년 연산군이 어머니 폐비 윤씨의 일을 문제 삼아 많은 신하를 벌했다.',기묘사화:'1519년 개혁을 이끌던 조광조와 사림 선비들이 쫓겨났다.',을사사화:'1545년 왕실 외척들의 권력 다툼으로 사림이 크게 화를 입었다.'}[nm];
+  if(S.job==='official') choice('work',nm,'조정에 피바람이 분다. 바른말을 하던 신하들이 하나둘 끌려간다.',[
+    {t:'바른말을 담은 상소를 올린다',h:'평판 ▲▲ · 귀양 위험 ▲',needLearn:30,w:1,f:()=>{ch('rep',15);if(chance(.6)){setJob('exile');S.flags.exileYears=0;ch('happy',-15);return '먼 섬으로 귀양을 가게 되었다. 선비들 사이에선 이름이 높아졌다.'}return '다행히 화를 피했다.'}},
+    {t:'몸을 낮추고 조용히 지낸다',h:'비교적 안전',w:3,f:()=>{if(chance(.2)){setJob('exile');S.flags.exileYears=0;return '조심했지만 끝내 엮여 귀양을 갔다.'}ch('rep',-3);return '폭풍이 지나가기를 기다렸다.'}},
+    {t:'벼슬을 내려놓고 낙향한다',h:'',w:1,f:()=>{setJob('landlord');return '고향으로 내려가 서당을 열고 제자를 길렀다.'}}],fact);
+  else if(S.status==='yangban'&&S.sex==='m'&&S.age>=18) log('스승과 선배들이 귀양을 갔다는 소식에 서원이 조용해졌다.','study');
+}
+function famine(nm,loss,hp){
+  log(`${nm}이 들었다. 가뭄과 냉해, 홍수와 돌림병이 겹쳐 온 나라가 굶주렸다.`,'war',true);
+  ch('hp',-hp); addW(-S.wealth*loss); S.extraHazard+=.07;
+  if(S.age<15) return;
+  const fact = nm==='경신대기근'?'1670~1671년 경신대기근 때 굶주림과 돌림병으로 수많은 사람이 목숨을 잃었다. 조선 역사에서 가장 큰 기근으로 꼽힌다.':'1695~1696년 을병대기근이 들어 전국에서 굶주린 사람이 길을 메웠다.';
+  const rich=S.wealth>=30, st=S.status;
+  choice('life',nm,'곡식값이 하늘 높이 치솟았다. 길가에 쓰러진 사람이 늘어 간다.',[
+    {t:'곳간을 열어 굶주린 이웃에게 나눈다',h:'평판 ▲▲',cost:15,w:rich?2:0,f:()=>{ch('rep',15);ch('happy',6);return '이웃들은 그 일을 오래도록 이야기했다.'}},
+    {t:'우리 식구 몫부터 지킨다',h:'평판 ▼',w:rich?2:0,f:()=>{ch('rep',-6);return '곳간 문을 굳게 닫았다. 마음 한쪽이 무거웠다.'}},
+    {t:'관아 진휼소에서 죽을 받아 먹는다',h:'건강 ▲'+(st==='yangban'?' · 체면 ▼':''),w:rich?0:3,f:()=>{ch('hp',8);ch('rep',st==='yangban'?-8:-1);return st==='yangban'?'양반 체면에 죽 그릇을 들고 줄을 섰다.':'긴 줄 끝에 묽은 죽 한 그릇을 받았다.'}},
+    {t:'빚을 내서라도 곡식을 산다',h:'건강 ▲ · 비싼 곡식',cost:10,debtOk:true,w:rich?0:1,f:()=>{ch('hp',8);return '값이 열 배로 뛴 곡식을 겨우 샀다.'}},
+    {t:'고향을 떠나 먹을 것을 찾아 떠돈다',h:'유랑민이 됨 · 빚에서 벗어남',w:S.debt>10?2:(rich?0:1),f:()=>wander()},
+    {t:'스스로 부잣집 노비가 되어 끼니를 잇는다 (자매)',h:'신분 ▼▼ · 굶주림에서 벗어남',w:st==='sangmin'&&S.wealth<3?1:0,dis:st==='sangmin'?null:(st==='cheonmin'?'이미 노비 신분이에요':'양반·중인은 체면 때문에 이 길을 택하지 않았어요'),f:()=>selfSell('굶주림을 견디다 못해')}
+  ],fact);
+}
+function wander(){
+  const old=S.region; S.region=pick(REGIONS.map(r=>r[0]).filter(r=>r!==old&&r!=='한양'));
+  S.debt=0; S.flags.wander=1; ch('hp',-10);ch('happy',-10);ch('rep',-10);
+  if(S.status==='cheonmin'&&!S.flags.runaway){S.flags.runaway=1;setStatus('sangmin',`주인집을 떠나 ${S.region}까지 흘러가 양인처럼 살게 되었다.`)}
+  if(S.job!=='child'&&JOBS[S.job].r!==4) setJob('yurang');
+  return `${L(old)} 떠나 ${S.region}까지 떠돌았다. 빚 문서는 고향에 두고 왔지만, 이웃도 집도 함께 잃었다.`;
+}
+function selfSell(reason){
+  const was=S.status; S.debt=0; addW(2);
+  setStatus('cheonmin',`${reason} 스스로 남의 집 노비 문서에 이름을 올렸다(자매). 빚과 굶주림은 끝났지만 자유를 잃었다.`);
+  S.sub={...SUBS.cheonmin[0],n:`스스로 노비가 된 사람 (본래 ${ST[was]})`}; setJob('nobi_sol');
+  S.flags.selfSold=1; S.flags.escAge=S.age+Math.round(rnd(2,8)); delete S.done.esc; ch('happy',-25);
+  return '';
+}
+function debtEvents(){
+  if(S.job==='yurang'&&chance(.35)){setJob(S.sex==='m'?'farmer_ten':'weaver');log('떠돌던 끝에 새 고을에 자리를 잡고 남의 땅을 부치기 시작했다.','work')}
+  if(S.age<16) return;
+  if(S.debt>=30&&(S.year-(S.flags.ruinY||0))>=3){S.flags.ruinY=S.year;ruinChoice();return}
+  if(S.debt>=8&&(S.year-(S.flags.dunY||0))>=4){S.flags.dunY=S.year;debtChoice()}
+}
+function debtChoice(){
+  const o=[], yb=S.status==='yangban';
+  if(S.job==='farmer_own') o.push({t:'논밭을 팔아 빚을 갚는다',h:'빚 ▼▼ · 자작농 → 소작농',w:2,f:()=>{S.debt=Math.max(0,S.debt-18);setJob('farmer_ten');ch('happy',-8);return '대대로 부치던 논을 넘겼다. 이제 남의 땅을 부쳐야 한다.'}});
+  if(S.job==='landlord') o.push({t:'집안 땅 일부를 판다',h:'빚 ▼▼ · 평판 ▼',w:2,f:()=>{S.debt=Math.max(0,S.debt-25);ch('rep',-5);return '조상 땅을 판다는 소문에 문중 어른들이 혀를 찼다.'}});
+  o.push({t:'밤낮으로 품을 팔아 갚는다',h:'빚 ▼ · 건강 ▼',w:2,dis:yb?'양반 체면에 남의 집 일을 하러 다닐 수는 없었어요':null,f:()=>{S.debt=Math.max(0,S.debt-6);ch('hp',-8);return '남의 집 논일, 나무하기, 짐 나르기까지 닥치는 대로 했다.'}});
+  if(S.kids.some(k=>k.alive&&S.year-k.born>=10&&S.year-k.born<18)) o.push({t:'큰아이를 남의 집 머슴으로 보낸다',h:'빚 ▼ · 행복 ▼▼',w:1,dis:yb?'양반 집안에서는 택하지 않았어요':null,f:()=>{S.debt=Math.max(0,S.debt-8);ch('happy',-15);return '머슴 품삯을 미리 받아 빚을 갚았다. 떠나는 아이의 뒷모습을 오래 바라보았다.'}});
+  if(yb) o.push({t:'친척과 문중에 손을 벌린다',h:'빚 ▼ · 평판 ▼',w:2,f:()=>{if(chance(.55)){S.debt=Math.round(S.debt*.5);ch('rep',-6);return '문중에서 빚의 절반을 갚아 주었다. 대신 고개를 들 수 없게 되었다.'}ch('rep',-3);return '친척들도 형편이 어렵다며 고개를 저었다.'}});
+  o.push({t:'몰래 밤에 고향을 떠난다 (야반도주)',h:'빚 사라짐 · 평판·건강 ▼',w:.5,f:()=>wander()});
+  o.push({t:'조금만 더 버텨 본다',h:'빚에 이자가 붙음',w:1,f:()=>{ch('happy',-5);return '"내년 가을엔 갚으리라." 하지만 이자는 기다려 주지 않았다.'}});
+  choice('life','빚 독촉',`빌린 곡식에 이자가 붙고 또 붙어 빚이 쌀 ${Math.round(S.debt)}섬이 되었다. 빚쟁이가 대문을 두드린다.`,o,'조선에서는 봄에 곡식을 빌리고 가을에 절반을 더 얹어 갚는 "장리" 빚이 흔했다. 빚을 못 갚아 땅을 잃거나 스스로 노비가 되는 사람도 있었다.');
+}
+function ruinChoice(){
+  const st=S.status, o=[];
+  if(st==='yangban'){
+    o.push({t:'집과 땅을 모두 넘겨준다',h:'몰락 양반이 됨',w:2,f:()=>{S.debt=Math.round(S.debt*.3);S.wealth=0;S.sub={...S.sub,id:'molak',n:'몰락한 양반 집안'};setJob('poorscholar');ch('rep',-15);ch('happy',-15);S.flags.ruined=1;log('집과 땅을 빚쟁이에게 넘겼다. 남은 것은 양반이라는 이름뿐이다.','status',true);return ''}});
+    o.push({t:'양반 신분을 부자 상민에게 판다',h:'빚 사라짐 · 양반 → 상민',w:1,f:()=>{S.debt=0;addW(5);setStatus('sangmin','빚을 갚으려고 양반 신분을 부자 상민에게 팔았다. 박지원의 『양반전』과 꼭 같은 이야기다.');setJob(S.sex==='m'?'farmer_ten':'weaver');return ''}});
+    o.push({t:'체면을 지키며 버틴다',h:'건강 ▼▼',w:1,f:()=>{ch('hp',-15);ch('happy',-10);return '끼니를 거르면서도 갓은 벗지 않았다.'}});
+  } else {
+    o.push({t:'스스로 빚쟁이 집의 노비가 된다 (자매)',h:'빚 사라짐 · 신분 ▼▼',w:st==='cheonmin'?0:1,dis:st==='cheonmin'?'이미 노비 신분이에요':null,f:()=>selfSell('빚을 갚을 길이 없어')});
+    o.push({t:'몰래 고향을 떠나 떠돈다 (유랑민)',h:'빚 사라짐 · 건강·평판 ▼▼',w:2,f:()=>wander()});
+    o.push({t:'관아에 끌려가 빚 재판을 받는다',h:'건강 ▼▼ · 빚 일부만 줄어듦',w:1,f:()=>{ch('hp',-18);S.wealth=0;S.debt=Math.round(S.debt*.6);return '매를 맞고 남은 살림을 모두 빼앗겼다. 그래도 빚은 다 사라지지 않았다.'}});
+  }
+  choice('life','빚더미',`빚이 쌀 ${Math.round(S.debt)}섬까지 불어났다. 더는 버틸 수 없다.`,o,'빚 때문에 땅과 집을 잃은 사람들은 떠돌이 유랑민이 되거나 스스로 노비가 되기도 했다(자매). 가난한 양반이 양반 신분을 파는 이야기도 전해진다.');
+}
+function imjin(){
+  log('4월, 왜군이 부산포에 상륙했다. 임진왜란이 시작되었다.','war',true);
+  log('한 달도 안 되어 한양이 무너지고, 왕은 의주까지 피란했다.','war');
+  const fact='1592년 4월 왜군이 쳐들어와 20일 만에 한양을 점령했다. 바다에서는 이순신의 수군이, 땅에서는 곳곳의 의병이 맞서 싸웠다.';
+  S.extraHazard+=.04; ch('happy',-10);
+  if(S.region==='한양'&&S.status==='cheonmin') log('왕이 떠난 한양에서 성난 백성들이 노비 문서를 보관하던 관청에 불을 질렀다는 소문이 돌았다.','status');
+  if(S.age<12){addW(-S.wealth*.4);ch('hp',-6);log('어른들 손을 잡고 산속으로 피란을 떠났다.','war');return}
+  const coast=['전라도','경상도'].includes(S.region), o=[];
+  if(S.sex==='f'||S.age>=60||S.age<15){
+    o.push({t:'가족을 데리고 깊은 산골로 피란한다',h:'재산 ▼ · 비교적 안전',w:3,f:()=>{addW(-S.wealth*.5);ch('hp',-5);return '짐은 거의 다 버리고 몸만 빠져나왔다.'}});
+    o.push({t:'산성에 들어가 싸우는 사람들을 돕는다',h:'평판 ▲ · 위험',w:1,f:()=>{ch('rep',10);hurt(.3,12,.1,'전쟁 중에');return '밥을 짓고 돌을 날랐다.'}});
+    o.push({t:'곡식을 땅에 묻고 집을 지킨다',h:'재산을 지킬 수도 · 위험 ▲',w:1,f:()=>{if(chance(.5)){ch('happy',-5);return '왜군이 마을을 비켜 갔다. 묻어 둔 곡식 덕분에 겨울을 났다.'}addW(-S.wealth*.6);hurt(.5,15,.15,'난리 중에');return '집은 불탔지만 목숨은 건졌다.'}});
+    o.push({t:'곡식을 내어 의병에게 보낸다',h:'평판 ▲',cost:15,w:1,f:()=>{ch('rep',12);return '쌀가마를 실은 수레가 산길을 올라갔다.'}});
+  } else if(S.status==='yangban'){
+    o.push({t:'의병을 일으킨다',h:'평판 ▲▲ · 위험 ▲',w:2,f:()=>{ch('rep',22);S.flags.uibyeong=1;if(hurt(.5,22,.18,'왜군과 싸우다')) return '고을 사람들을 모아 싸웠다. 큰 상처를 입었지만 의병장이라는 이름을 얻었다.';return '고을 사람들과 함께 산길에서 왜군을 막아 냈다. "의병장"이라 불리게 되었다.'}});
+    o.push({t:'재산을 털어 의병의 군량을 댄다',h:'평판 ▲▲',cost:30,w:1,f:()=>{ch('rep',18);return '곳간이 비었지만 고을 사람들이 그 이름을 오래 기억했다.'}});
+    o.push({t:'가족을 데리고 피란한다',h:'평판 ▼ · 재산 ▼',w:2,f:()=>{ch('rep',-8);addW(-S.wealth*.4);return '체면은 구겼지만 식구들은 모두 살았다.'}});
+  } else if(S.status==='cheonmin'){
+    o.push({t:'의병이 되어 공을 세운다',h:'공을 세우면 노비에서 풀려날 수 있음 · 위험 ▲',w:2,f:()=>{if(hurt(.5,20,.2,'왜군과 싸우다')&&S.forced) return '';if(chance(.55)){setStatus('sangmin','전쟁에서 공을 세워 노비 신분에서 풀려났다(면천).');setJob('soldier');ch('happy',25);return ''}ch('rep',6);return '목숨을 걸고 싸웠지만 공을 인정받지는 못했다.'}});
+    if(coast) o.push({t:'이순신의 수군에 노꾼으로 들어간다',h:'면천 기회 · 위험',w:2,f:()=>{S.flags.navy=1;if(hurt(.35,15,.12,'바다 싸움에서'))return '';if(chance(.45)){setStatus('sangmin','수군에서 공을 세워 노비 신분에서 풀려났다.');setJob('soldier');return ''}return '판옥선 아래에서 밤낮으로 노를 저었다.'}});
+    o.push({t:'혼란을 틈타 도망친다',h:'자유 · 위험',w:1,f:()=>{if(chance(.6)){S.flags.runaway=1;setStatus('sangmin','난리 통에 도망쳐 다른 고을에서 양인 행세를 하며 살게 되었다.');setJob('runaway');return ''}ch('hp',-10);return '길을 잃고 헤매다 결국 주인집으로 돌아왔다.'}});
+    o.push({t:'주인 가족을 따라 피란한다',h:'안전',w:2,f:()=>{ch('happy',-4);return '주인댁 짐을 지고 산을 넘었다.'}});
+  } else {
+    if(S.job==='yeokgwan'||S.sub.id==='yeokgwan') o.push({t:'명나라 지원군의 통역을 맡는다',h:'평판 ▲ · 재산 ▲',w:3,f:()=>{ch('rep',15);addW(25);return '명나라 장수 곁에서 말을 옮겼다. 역관의 실력이 나라를 돕는 순간이었다.'}});
+    if(S.job==='uigwan'||S.sub.id==='uigwan') o.push({t:'다친 사람들을 치료한다',h:'평판 ▲ · 위험',w:3,f:()=>{ch('rep',14);hurt(.25,10,.1,'돌림병 환자를 돌보다');return '밤낮없이 다친 군사들을 돌보았다.'}});
+    if(coast) o.push({t:'이순신의 수군에 들어간다',h:'평판 ▲▲ · 위험 ▲',w:2,f:()=>{S.flags.navy=1;ch('rep',14);if(hurt(.4,18,.15,'바다 싸움에서'))return '큰 상처를 입었지만 살아남았다.';return '한산도 앞바다에서 학이 날개를 펴듯 적을 에워싸는 싸움(학익진)을 직접 보았다.'}});
+    o.push({t:'관군으로 싸운다',h:'평판 ▲ · 위험 ▲',w:2,f:()=>{ch('rep',8);if(hurt(.5,20,.2,'왜군과 싸우다'))return '큰 상처를 입고 돌아왔다.';return '살아서 돌아왔다.'}});
+    o.push({t:'의병에 들어간다',h:'평판 ▲ · 위험 ▲',w:2,f:()=>{ch('rep',10);if(hurt(.45,18,.18,'왜군과 싸우다'))return '산골짜기 싸움에서 다쳤다.';return '고향 사람들과 함께 싸웠다.'}});
+    o.push({t:'산으로 피란한다',h:'재산 ▼',w:2,f:()=>{addW(-S.wealth*.5);return '살림을 다 잃었지만 살아남았다.'}});
+    o.push({t:'아전에게 뇌물을 주고 군대에서 빠진다',h:'평판 ▼ · 안전',cost:10,debtOk:true,w:.5,f:()=>{ch('rep',-12);return '"제 목숨만 아는 사람"이라는 손가락질을 받았다.'}});
+  }
+  choice('war','임진왜란',`왜군이 ${S.region}까지 밀려왔다. 무엇을 할까?`,o,fact);
+}
+function byeongja(){
+  log('12월, 청나라 대군이 압록강을 건너왔다(병자호란).','war',true);
+  log('강화도로 가는 길이 막혀 왕은 남한산성으로 들어갔다.','war');
+  const fact='1636년 12월 청나라가 쳐들어왔다. 인조는 남한산성에서 47일을 버티다 1637년 1월 삼전도에서 항복했다. 왕족이 피란했던 강화도도 함락되었다.';
+  S.extraHazard+=.03;
+  if(S.job==='official'){ choice('war','남한산성의 논쟁','성 안에 먹을 것이 떨어져 간다. 신하들 사이에 큰 말다툼이 벌어졌다.\n김상헌: "오랑캐에게 무릎 꿇을 수 없다. 끝까지 싸워야 한다."\n최명길: "백성을 살려야 한다. 화친해야 한다."',[
+    {t:'끝까지 싸우자 (척화)',h:'의리를 지킴',w:2,f:()=>{ch('rep',8);if(chance(.3)){log('전쟁이 끝난 뒤 척화를 주장한 신하들이 청나라에 끌려가거나 벌을 받았다.','war');ch('hp',-10)}return '"명분을 버리면 나라가 아니다."'}},
+    {t:'화친하여 백성을 살리자 (주화)',h:'현실을 택함',w:2,f:()=>{ch('rep',-4);return '"욕을 먹어도 백성이 살아야 한다." 손가락질을 받았지만 생각은 바뀌지 않았다.'}},
+    {t:'아무 말도 하지 않는다',h:'',w:1,f:()=>'두 사람의 다툼을 말없이 지켜보았다.'}],fact); return }
+  if(S.age<15){ if(['평안도','황해도','경기도','한양'].includes(S.region)){addW(-S.wealth*.4);ch('hp',-8);log('한겨울 피란길에 손발이 꽁꽁 얼었다.','war')} return }
+  const near=['평안도','황해도','경기도','한양'].includes(S.region), o=[], m=S.sex==='m'&&S.age<60;
+  if(near){
+    if(m) o.push({t:'남한산성으로 들어가 성을 지킨다',h:'평판 ▲ · 추위와 굶주림',w:2,f:()=>{S.flags.namhan=1;ch('rep',10);ch('hp',-12);return '꽁꽁 언 성벽 위에서 47일을 버텼다. 끝내 성문이 열리던 날, 많은 군사가 울었다.'}});
+    o.push({t:'배를 타고 강화도로 피란한다',h:'"강화도는 안전하다"는 소문',cost:3,debtOk:true,w:2,f:()=>{S.flags.ganghwa=1;return '뱃삯을 치르고 강화도로 건너갔다.'}});
+    o.push({t:'깊은 산속에 숨는다',h:'재산 ▼ · 건강 ▼',w:2,f:()=>{addW(-S.wealth*.4);ch('hp',-8);return '눈 덮인 산속 움막에서 겨울을 났다.'}});
+  } else {
+    if(m) o.push({t:'왕을 구하러 가는 근왕병에 들어간다',h:'평판 ▲ · 위험',w:1,f:()=>{ch('rep',8);if(hurt(.4,15,.12,'눈 덮인 싸움터에서'))return '청나라 기병과 맞서다 다쳤다.';return '남한산성까지 가지도 못하고 청나라 군대에 길이 막혔다.'}});
+    o.push({t:'군량미를 보태 나라를 돕는다',h:'평판 ▲',cost:8,w:1,f:()=>{ch('rep',8);return '쌀가마를 관아에 보냈다.'}});
+    o.push({t:'고향에서 소식을 기다린다',h:'',w:3,f:()=>{ch('happy',-5);return '북쪽 소식이 들릴 때마다 가슴이 내려앉았다.'}});
+  }
+  choice('war','병자호란','한겨울, 청나라 기병이 빠르게 내려오고 있다.',o,fact);
+}
+function captive(){
+  log('청나라 군대에 붙잡혀 먼 심양까지 끌려갔다.','war',true); ch('happy',-30);ch('hp',-15);
+  choice('war','끌려간 땅에서','고향은 멀고, 몸값을 내면 돌아갈 수 있다는 말이 들린다.',[
+    {t:'가족이 몸값을 마련해 주길 기다린다',h:'재산 ▼▼',w:2,f:()=>{if(S.wealth>=15){addW(-15);return '몇 해 만에 고향 땅을 밟았다. 하지만 돌아온 사람들을 손가락질하는 이들도 있었다.'}ch('hp',-10);return '몸값을 마련하지 못해 오랫동안 돌아가지 못했다.'}},
+    {t:'몰래 도망쳐 압록강을 건넌다',h:'위험 ▲▲',w:1,f:()=>{if(hurt(.5,20,.3,'도망치던 길에'))return '겨우 강을 건넜지만 몸이 많이 상했다.';return '얼어붙은 강을 건너 고향으로 돌아왔다.'}}]);
+}
+
+/* =========================================================
+   삶의 사건 (나이·신분에 따라)
+   ========================================================= */
+function once(id){if(S.done[id])return false;S.done[id]=1;return true}
+function lifeEvents(){
+  const a=S.age, st=S.status, m=S.sex==='m', sid=S.sub.id;
+
+  // 어린 시절
+  if(a===3&&once('c3')){
+    if(st==='cheonmin') log(`성 없이 '${S.given}'이라는 이름으로 불렸다. 노비 문서에는 주인의 재산으로 적혀 있다.`,'status');
+    else if(st==='yangban') log('돌잔치 때 붓을 집었다며 집안 어른들이 크게 기뻐했다.','family');
+    else log('형제들과 마당에서 흙장난을 하며 자랐다.','family');
+  }
+  if(a===6&&sid==='seoeol'&&once('seo6')) log('아버지는 양반이지만 어머니가 첩이라는 이유로, 아버지를 "아버님"이라 부르지 못하게 했다.','status',true);
+  if(a===7&&st==='yangban'&&m&&once('ybs')){S.flags.seodang=1;ch('learn',10);log('서당에 들어가 『천자문』을 배우기 시작했다. "가문을 빛낼 아이"라는 기대가 무겁다.','study')}
+  if(a===8&&st==='yangban'&&!m&&once('ybf')) choice('study','글공부','오라버니는 서당에 가는데, 나는 바느질과 『내훈』을 배운다. 여자는 과거를 볼 수 없다고 한다.',[
+    {t:'어머니께 언문과 『내훈』을 배운다',h:'학식 ▲',w:3,f:()=>{ch('learn',8);return '언문 편지를 쓸 수 있게 되었다.'}},
+    {t:'몰래 오라버니의 한문책을 읽는다',h:'학식 ▲▲ · 들키면 꾸중',w:2,f:()=>{ch('learn',14);if(chance(.35)){ch('happy',-6);return '들켜서 "여자가 글을 알아 무엇 하냐"는 꾸중을 들었다. 그래도 몰래 계속 읽었다.'}return '아무도 모르게 『소학』을 다 읽었다.'}},
+    {t:'과거 시험을 준비한다',h:'',dis:'조선에서 여성은 과거 시험을 볼 수 없었어요'}]);
+  if(a===8&&st==='sangmin'&&once('sms')) choice('study','서당에 갈까','이웃 마을 서당에 아이들이 다닌다. 서당에 다니면 그만큼 집안일 손이 빈다.',[
+    {t:'집안일과 농사를 돕는다',h:'재산 ▲',w:3,f:()=>{addW(2);return '아버지를 따라 논에 나갔다.'}},
+    {t:'형편이 어려워도 서당에 다닌다',h:'학식 ▲ · 재산 ▼',cost:2,w:m?1:0,dis:m?null:'여자아이를 서당에 보내는 집은 거의 없었어요',f:()=>{S.flags.seodang=1;return '훈장님께 천자문을 배우기 시작했다.'}}]);
+  if(a===9&&st==='jungin'&&m&&once('jme')) choice('study','어떤 공부를 할까',sid==='seoeol'?'아버지 집안은 양반이지만, 서얼은 문과 시험을 볼 수 없다는 말을 들었다.':'집안 어른들이 대대로 해 온 일을 이어받으라고 한다.',[
+    {t:'집안의 기술을 익힌다 (잡과 준비)',h:'학식 ▲',w:3,f:()=>{S.track='jap';S.flags.seodang=1;ch('learn',8);return '외국말과 의술, 법률 책을 펼쳤다.'}},
+    {t:'성리학을 공부해 문과에 도전한다',h:sid==='seoeol'&&S.year<1779?'':'학식 ▲',w:1,dis:sid==='seoeol'&&S.year<1779?'서얼은 문과에 응시할 수 없었어요(서얼금고법)':null,f:()=>{S.track='mun';S.flags.seodang=1;ch('learn',8);return '사서삼경을 외우기 시작했다.'}}]);
+  if(a===9&&st==='cheonmin'&&once('cml')) choice('study','어깨너머 글자','주인댁 도련님이 글을 읽는 소리가 들린다. 노비에게 글은 쓸모없다고들 한다.',[
+    {t:'몰래 글자를 익힌다',h:'학식 ▲ · 들키면 벌',w:2,f:()=>{ch('learn',10);if(chance(.3)){ch('hp',-5);ch('happy',-8);return '들켜서 크게 혼났다. 그래도 아는 글자는 잊히지 않았다.'}return '흙바닥에 나뭇가지로 글자를 써 보았다.'}},
+    {t:'시키는 일만 한다',h:'변화 없음',w:2,f:()=>'물을 긷고 마당을 쓸었다.'},
+    {t:'서당에 다닌다',dis:'노비 아이는 서당에 다닐 수 없었어요'}]);
+  if(a===10&&sid==='baek'&&once('bj')) log('백정 집안은 마을 밖에 따로 살았다. 갓을 쓰지 못하고, 마을 사람들에게 늘 고개를 숙여야 했다.','status',true);
+  if(a===13&&st==='yangban'&&m&&once('ybp')) choice('study','무엇을 위해 공부할까','이제 진지하게 과거를 준비할 나이다.',[
+    {t:'문과를 준비한다 (학문의 길)',h:'평판 ▲',w:3,f:()=>{S.track='mun';ch('rep',3);return '향교에 다니며 경전을 외웠다.'}},
+    {t:'무과를 준비한다 (무예의 길)',h:'건강 ▲',w:sid==='muban'?3:1,f:()=>{S.track='mu';ch('hp',6);return '활쏘기와 말타기를 익혔다. 문과보다 낮게 보는 사람도 있었다.'}},
+    {t:'공부는 싫다',h:'평판 ▼',w:1,f:()=>{S.track=null;ch('rep',-6);ch('happy',6);return '"양반 집 자식이 저래서야." 어른들의 한숨이 깊어졌다.'}}]);
+  if(a===12&&st==='cheonmin'&&['sol','oe'].includes(sid)&&chance(.25)&&once('sold')){ch('happy',-25);log('주인이 빚을 갚느라 다른 집에 팔아 버렸다. 어머니와 헤어지던 날을 잊을 수 없다.','family',true)}
+  if(a===15&&sid==='gwang'&&once('gd')){ch('happy',6);log('처음으로 장터에서 줄타기 재주를 부렸다. 박수는 받았지만 "광대 따위"라는 말도 들었다.','work')}
+
+  // 혼인
+  if(a===S.marryAge&&!S.married&&once('marry')) marriage();
+  if(a===16&&st==='sangmin'&&m&&once('mil')) choice('work','군역','열여섯이 되었다. 양인 남자는 예순까지 군역을 져야 한다. 양반은 군대에 가지 않는다.',[
+    {t:'직접 군대에 가서 복무한다 (정군)',h:'건강 ▼ · 평판 ▲',w:1,f:()=>{S.military='serve';ch('rep',3);return '번을 서러 먼 곳까지 걸어갔다.'}},
+    {t:`군포를 내고 빠진다 (보인)`,h:S.year>=1750?'해마다 재산 ▼ (1필)':'해마다 재산 ▼▼ (2필)',w:3,f:()=>{S.military='pay';return '해마다 베를 짜서 군포로 바쳐야 한다.'}},
+    {t:'군역을 면제받는다',dis:'양반만 군역을 지지 않았어요'}]);
+  if(a===17&&st==='sangmin'&&m&&S.learn>=40&&once('smgw')) choice('study','과거를 볼까','양인이면 법으로는 과거를 볼 수 있다. 하지만 양반집 자제들과 겨루기는 쉽지 않다.',[
+    {t:'과거에 도전한다',h:'학식이 높아야 함',w:1,f:()=>{S.track='mun';return '낮에는 일하고 밤에는 책을 읽었다.'}},
+    {t:'농사와 장사에 힘쓴다',h:'재산 ▲',w:3,f:()=>{addW(2);return '글은 장부 정리에만 쓰기로 했다.'}}]);
+
+  // 직업
+  if(a===18&&once('career')) career();
+  if(a===32&&S.track&&!S.flags.passed&&st==='yangban'&&m&&once('ybafter')) choice('work','서른둘, 아직 급제하지 못했다','몇 번이나 과거에 떨어졌다. 집안 살림은 점점 어려워진다.',[
+    {t:'포기하지 않고 계속 과거를 본다',h:'학식 ▲ · 재산 ▼',w:2,f:()=>{setJob('student');return '"이번에는 꼭." 다시 책상 앞에 앉았다.'}},
+    {t:'고향에서 서당 훈장이 된다',h:'평판 유지',needLearn:35,w:2,f:()=>{S.track=null;setJob('hunjang');return '마을 아이들에게 천자문을 가르치기 시작했다.'}},
+    {t:'물려받은 땅을 돌본다',h:'재산 ▲',w:2,f:()=>{S.track=null;setJob(sid==='molak'?'poorscholar':'landlord');return '과거 공부를 접고 집안 살림을 맡았다.'}},
+    {t:'장사를 시작한다',h:'재산 ▲▲ · 평판 ▼▼ (사농공상)',w:1,f:()=>{S.track=null;setJob('yb_merchant');ch('rep',-22);return '"양반이 장사를 하다니!" 친척들이 발길을 끊었다. 그래도 곳간은 채워졌다.'}}]);
+  if(a===20&&st==='yangban'&&!m&&once('ybfl')) choice('life','안채의 삶','시집온 집의 살림을 맡게 되었다. 여자는 안채에서 집안을 꾸려야 한다고들 한다.',[
+    {t:'집안 살림을 알뜰하게 꾸린다',h:'재산 ▲',w:3,f:()=>{setJob('yb_wife');addW(10);return '곳간 열쇠를 맡아 집안 살림을 늘려 갔다.'}},
+    {t:'틈틈이 시를 짓고 그림을 그린다',h:'학식 ▲ · 행복 ▲',w:2,f:()=>{setJob('yb_artist');ch('learn',10);ch('happy',8);return '신사임당이나 허난설헌처럼 이름을 남기고 싶다는 마음이 생겼다.'}}]);
+  if(a===22&&st==='yangban'&&sid==='molak'&&S.year>1650&&once('molak')) choice('work','가난한 양반','양반이지만 쌀독이 비었다. 이웃 상민은 장사로 우리보다 훨씬 잘산다. (박지원의 『허생전』·『양반전』도 이런 이야기예요)',[
+    {t:'체면을 지키며 글만 읽는다',h:'평판 유지 · 건강 ▼',w:2,f:()=>{ch('hp',-6);return '"선비는 굶어도 체면을 버리지 않는다."'}},
+    {t:'몰래 짚신을 삼아 판다',h:'재산 ▲ · 평판 ▼',w:2,f:()=>{addW(8);ch('rep',-8);return '밤마다 짚신을 삼았다. 들키지 않기를 바랐다.'}}]);
+  if(S.job==='yeokgwan'&&a>=25&&a<=50&&chance(.2)&&once('trade')) choice('work','사신단을 따라 청나라로','사신단을 따라 북경에 가게 되었다. 역관은 사신단에서 몰래 무역을 하기도 했다.',[
+    {t:'인삼을 가져가 비단과 책을 사 온다',h:'재산 ▲▲',cost:10,debtOk:true,w:3,f:()=>{const g=Math.round(rnd(30,90));addW(g);return `큰 이익을 남겼다. 양반보다 부자가 되었지만 여전히 "중인"이라 불렸다.`}},
+    {t:'통역 일만 충실히 한다',h:'평판 ▲',w:1,f:()=>{ch('rep',6);return '사신의 말을 한 마디도 틀리지 않게 옮겼다.'}}]);
+  if(sid==='seoeol'&&st==='jungin'&&S.year>=1770&&a>=25&&a<=55&&once('petition')) choice('status','서얼 허통 상소','서얼 수천 명이 차별을 없애 달라는 상소를 올리기로 했다.',[
+    {t:'이름을 올린다',h:'평판 ▲ · 행복 ▲',w:3,f:()=>{ch('happy',8);ch('rep',4);return '수많은 이름 사이에 내 이름도 적었다.'}},
+    {t:'나서지 않는다',h:'변화 없음',w:1,f:()=>'아버지 집안의 눈치가 보였다.'}]);
+
+  // 천민의 길
+  if(st==='cheonmin'&&!S.flags.runaway&&a===S.flags.escAge&&once('esc')) choice('status','이대로 살 것인가',`주인댁에서 일한 지 오래다. ${S.kids.length?'아이들도 태어나자마자 노비가 되었다. ':''}도망친 노비가 먼 고을에서 양인처럼 산다는 소문을 들었다.`,[
+    {t:'도망친다',h:'붙잡히면 큰 벌',w:1,f:()=>{if(chance(.45)){S.flags.runaway=1;setStatus('sangmin','멀리 도망쳐 이름을 바꾸고 양인처럼 살게 되었다.');setJob('runaway');ch('happy',15);return ''}ch('hp',-15);ch('happy',-15);return '추노꾼에게 붙잡혀 끌려왔다. 몸과 마음이 모두 다쳤다.'}},
+    {t:'곡식을 모아 몸값을 치르겠다',h:'재산이 모이면 속량',w:2,f:()=>{S.flags.ransom=1;return '한 톨씩 곡식을 모으기 시작했다.'}},
+    {t:'지금처럼 산다',h:'변화 없음',w:2,f:()=>'떠날 수 없는 이유가 너무 많았다.'}]);
+  if(st==='cheonmin'&&S.flags.ransom&&S.wealth>=22&&once('ransom')) choice('status','속량','모은 곡식으로 주인에게 몸값을 치를 수 있게 되었다.',[
+    {t:'몸값을 치른다',h:'신분 ▲',cost:22,w:3,f:()=>{setStatus('sangmin','몸값을 치르고 노비 문서에서 이름을 지웠다(속량).');setJob('farmer_ten');ch('happy',25);return ''}},
+    {t:'아이의 몸값을 먼저 치른다',h:'아이가 자유로워짐',w:S.kids.some(k=>k.alive&&k.status==='cheonmin')?2:0,cost:22,dis:S.kids.some(k=>k.alive&&k.status==='cheonmin')?null:'노비인 아이가 없어요',f:()=>{const k=S.kids.find(k=>k.alive&&k.status==='cheonmin');k.status='sangmin';ch('happy',20);return `${k.name}의 노비 문서를 불태웠다. "너만큼은."`}}]);
+
+  // 상민의 신분 상승 (후기)
+  if(st==='sangmin'&&S.year>=1650&&a>=30&&a<=58&&S.wealth>=20&&once('buy')) choice('status','양반이 될 수 있다?','돈 있는 상민들이 공명첩(이름 칸이 빈 벼슬 문서)을 사거나 족보를 고쳐 양반 행세를 한다고 한다.',[
+    {t:'공명첩을 산다',h:'신분 ▲',cost:35,w:2,f:()=>{S.flags.nominal=1;setStatus('yangban','공명첩을 사서 이름뿐인 양반이 되었다. 진짜 양반들은 여전히 뒤에서 수군거렸다.');ch('happy',10);S.track=null;return ''}},
+    {t:'족보를 몰래 고친다',h:'들키면 벌',cost:15,debtOk:true,w:1,f:()=>{if(chance(.6)){S.flags.nominal=1;setStatus('yangban','족보에 이름을 끼워 넣어 양반 가문의 후손이 되었다.');return ''}ch('rep',-15);ch('hp',-8);return '거짓 족보가 들통나 벌을 받고 마을에서 웃음거리가 되었다.'}},
+    {t:'상민으로 당당하게 산다',h:'변화 없음',w:2,f:()=>{ch('happy',3);return '"양반이 밥 먹여 주나." 장사에 더 힘을 쏟았다.'}}]);
+
+  // 과거 시험 (3년마다)
+  if(S.track&&!S.flags.passed&&a>=17&&a<=55&&S.year%3===0&&!(S.sex==='f')) gwageo();
+  // 승진
+  if((S.job==='official'||S.job==='militaryOff')&&S.grade>1&&chance(.22+S.learn/600)){S.grade--;ch('rep',3);if(S.grade<=3)log(`${gradeName()}에 올랐다. 이제 나라의 큰일을 의논하는 자리다.`,'work',true);else if(S.grade%2===0)log(`${gradeName()}로 승진했다.`,'work')}
+  if((S.job==='official'||S.job==='militaryOff')&&a>=70&&once('retire')){setJob('landlord');log('나이 일흔이 되어 벼슬에서 물러났다(치사).','work')}
+
+  // 가족
+  if(S.married&&S.spouse?.alive&&S.kids.length<6&&a>=17&&a<=(S.sex==='f'?42:50)&&chance(.24)) birthKid();
+  S.kids.forEach(k=>{if(k.alive&&S.year-k.born<10&&chance(cfg.classMode?.012:.04)){k.alive=false;ch('happy',-18);log(`${I(k.name)} 마마(천연두)를 앓다가 어린 나이에 세상을 떠났다.`,'family',true)}});
+  if(a>=20&&S.parents>0&&chance(.055)) parentDies();
+  if(S.married&&S.spouse?.alive&&a>=28&&chance(a>50?.03:.012)) spouseDies();
+  if(a===60&&st==='sangmin'&&m) log('예순이 되어 군역에서 벗어났다.','work');
+}
+function gradeName(){const g=S.grade;return (g%1===0?'':'')+['','정1품','정2품','정3품','종4품','정5품','종6품','정7품','종8품','정9품'][g]}
+function gwageo(){
+  const tr=S.track, nm = tr==='mun'?(S.gwStage===0?'소과(생원·진사시)':'대과(문과)'):tr==='mu'?'무과':'잡과';
+  if(tr==='mun'&&S.sub.id==='seoeol'&&S.year<1779) return;
+  choice('study',`${S.year}년 ${nm}`,`과거 시험이 열리는 해다. ${tr==='mun'&&S.gwStage===1?'생원이 되었으니 이제 대과에 도전할 수 있다.':''}지금까지 ${S.gwTries}번 시험을 보았다.${S.year>=1800?' 요즘 과거장에는 남의 답안을 대신 써 주는 부정이 판친다는 소문이다.':''}`,[
+    {t:'시험을 보러 간다',h:`지금 학식 ${S.learn} · 한양까지 가는 노자`,cost:2,debtOk:true,w:4,f:()=>{
+      S.gwTries++;
+      let p;
+      const bonus = S.sub.id==='munban'?1.25:1, smPen = S.birthStatus==='sangmin'?.45:1;
+      if(tr==='mun'&&S.gwStage===0){p=clamp(S.learn/150,.04,.65)*bonus*smPen; if(chance(p)){S.gwStage=1;ch('rep',10);ch('happy',12);log('소과에 합격하여 생원이 되었다. 마을 사람들이 "생원님"이라 부르기 시작했다.','study',true);return ''}}
+      else if(tr==='mun'){p=clamp((S.learn-35)/230,.02,.4)*bonus*smPen; if(chance(p)){S.flags.passed=1;setJob('official');S.grade=9;ch('rep',25);ch('happy',22);log('대과(문과)에 급제했다! 어사화를 꽂고 고향으로 돌아왔다. 정9품 관리로 벼슬길에 올랐다.','study',true);return ''}}
+      else if(tr==='mu'){p=clamp((S.hp+S.learn)/290,.06,.55); if(chance(p)){S.flags.passed=1;setJob('militaryOff');S.grade=9;ch('rep',15);ch('happy',18);log('무과에 급제하여 무관이 되었다.','study',true);return ''}}
+      else {p=clamp(S.learn/115,.1,.75); if(chance(p)){S.flags.passed=1;const j=S.sub.id==='uigwan'?'uigwan':S.sub.id==='yeokgwan'?'yeokgwan':pick(['yeokgwan','uigwan','yulgwan']);setJob(j);ch('rep',10);ch('happy',14);log(`잡과에 합격하여 ${JOBS[j].n}이 되었다. 기술은 인정받지만 높은 벼슬은 꿈꾸기 어렵다.`,'study',true);return ''}}
+      ch('happy',-6); return `떨어졌다. ${S.gwTries>=4?'"평생 과거만 보다 늙는다"는 말이 귀에 맴돈다.':'다음 시험까지 3년을 기다려야 한다.'}`}},
+    {t:'이번에는 쉰다',h:'',w:1,f:()=>'붓을 내려놓고 한 해를 쉬었다.'}]);
+}
+function marriage(){
+  const st=S.status, sp={...makeName(st==='cheonmin'&&chance(.25)?'sangmin':st,S.sex==='m'?'f':'m'),alive:true};
+  sp.status = st==='cheonmin'&&sp.sur?'sangmin':st;
+  sp.name = sp.sur+sp.given;
+  const custom = st==='cheonmin'?'':(S.year<1650?' 혼례는 신부 집에서 올리고, 신랑은 한동안 처가에서 살았다(남귀여가혼).':' 신부가 신랑 집으로 들어와 사는 친영이 자리 잡은 때였다.');
+  const doIt=(txt)=>{S.married=true;S.spouse=sp;ch('happy',6);return txt+custom};
+  if(st==='yangban'&&S.sex==='f') choice('family','혼인','부모님이 혼처를 정했다. 신랑의 얼굴은 혼례 날 처음 보게 된다.',[
+    {t:'부모님이 정한 집안으로 시집간다',h:'',w:1,f:()=>{const r=doIt(`${sp.name} 집안으로 시집갔다. 이제부터 사람들은 이름 대신 '${S.sur}씨'라고 불렀다. 시댁의 엄한 시집살이가 시작되었다.`);ch('happy',-8);return r}},
+    {t:'내가 고른 사람과 혼인한다',dis:'양반 집안의 혼인은 집안끼리 정했어요'}]);
+  else if(st==='yangban') choice('family','혼인','집안 어른들이 이웃 고을 양반가와 혼사를 맺었다.',[
+    {t:'집안이 정한 혼처를 따른다',h:'',w:1,f:()=>doIt(`${sp.name}${WA(sp.name).slice(-1)} 혼례를 올렸다. 신부는 우리 집으로 와서 살게 되었다.`)},
+    {t:'상민 집안의 마음에 드는 사람과 혼인한다',dis:'신분이 다른 사람과의 혼인은 거의 허락되지 않았어요'}]);
+  else if(st==='cheonmin') choice('family','혼인',`주인이 짝을 정해 주었다. ${S.year<1731?'노비의 자식은 노비가 된다.':'어머니가 노비면 자식도 노비가 된다.'}`,[
+    {t:'주인이 정한 사람과 혼인한다',h:'',w:1,f:()=>doIt(`${sp.name}${WA(sp.name).slice(-1)} 부부가 되었다.${sp.status==='sangmin'?' 짝은 양인이었다.':''}`)},
+    {t:'좋아하는 사람과 자유롭게 혼인한다',dis:'노비의 혼인은 주인의 허락이 있어야 했어요'}]);
+  if(st==='sangmin'||st==='jungin') choice('family','혼인','중매쟁이가 혼처를 들고 왔다.',[
+    {t:'이웃 마을 집안과 혼인한다',h:'',w:2,f:()=>doIt(`${sp.name}${WA(sp.name).slice(-1)} 혼례를 올렸다. 마을 잔치가 사흘 동안 이어졌다.`)},
+    {t:'같은 마을 소꿉친구와 혼인한다',h:'행복 ▲',w:1,f:()=>{ch('happy',6);return doIt(`어릴 적부터 알던 ${sp.name}${WA(sp.name).slice(-1)} 부부가 되었다.`)}},
+    {t:'양반 집안 사람과 혼인한다',dis:'신분이 다른 집안과의 혼인은 어려웠어요'}]);
+  if(st!=='cheonmin') feast();
+}
+function feast(){
+  const st=S.status, big={yangban:20,jungin:12,sangmin:5}[st]; if(!big) return;
+  choice('family','혼례 잔치',st==='yangban'?'양반 집안의 혼례는 온 고을의 눈이 쏠리는 일이다. 잔치가 초라하면 집안 체면이 깎인다.':'혼례 잔치를 얼마나 크게 할까?',[
+    {t:'잔치를 크게 연다',h:'평판 ▲ · 행복 ▲',cost:big,debtOk:true,w:st==='yangban'?3:1,f:()=>{ch('rep',8);ch('happy',5);return '사흘 동안 손님이 끊이지 않았다.'}},
+    {t:'조촐하게 치른다',h:st==='yangban'?'평판 ▼':'재산을 아낌',w:st==='yangban'?1:3,f:()=>{if(st==='yangban'){ch('rep',-7);return '"양반 집 혼사가 저리 초라해서야." 뒷말이 돌았다.'}return '이웃들과 국수 한 그릇씩 나누었다.'}}],
+    '조선의 혼례와 장례는 큰돈이 드는 일이었다. 체면 때문에 빚을 내어 잔치를 치르는 집도 많았다.');
+}
+function career(){
+  const st=S.status, m=S.sex==='m', sid=S.sub.id;
+  if(st==='yangban'&&m){
+    if(S.track){setJob('student');log('과거 급제를 위해 공부에만 힘쓰기로 했다. 집안이 살림을 대 준다.','study');return}
+    choice('work','어른이 되었다','과거 공부를 하지 않는 양반은 무엇을 하며 살까.',[
+      {t:'집안 땅을 관리한다',h:'재산 ▲',w:3,f:()=>{setJob(sid==='molak'?'poorscholar':'landlord');return '노비와 소작인들에게 농사를 맡기고 땅을 돌보았다.'}},
+      {t:'서당 훈장이 된다',h:'',needLearn:35,w:1,f:()=>{setJob('hunjang');return '마을 아이들을 가르쳤다.'}},
+      {t:'장사를 한다',h:'재산 ▲▲ · 평판 ▼▼ (사농공상)',w:1,f:()=>{setJob('yb_merchant');ch('rep',-22);return '"선비가 장사꾼이 되었다"는 소문이 퍼졌다.'}},
+      {t:'농사를 직접 짓는다',h:'건강 ▼ · 평판 ▼',w:1,f:()=>{setJob('farmer_own');ch('rep',-10);return '직접 쟁기를 잡는 양반은 드물었다.'}}]);
+  } else if(st==='yangban'){ setJob('yb_wife'); }
+  else if(st==='jungin'){
+    if(!m){setJob('jm_wife');return}
+    if(S.track==='jap'||S.track==='mun'){setJob('student');log('시험 준비에 힘을 쏟기로 했다.','study');return}
+    setJob(sid==='seoeol'?'hyangni':S.sub.job);
+    log(`집안 대대로 해 온 ${JOBS[S.job].n} 일을 이어받았다.`,'work');
+  } else if(st==='sangmin'){
+    if(S.track){setJob(S.familyJob);log('일을 하면서 틈틈이 과거 공부를 이어 간다.','study');return}
+    const o = m?[
+      {t:'농사를 짓는다',h:'안정',w:3,f:()=>{setJob(S.familyJob==='farmer_own'?'farmer_own':'farmer_ten');return '해 뜨면 논에 나가고 해 지면 돌아왔다.'}},
+      {t:'장인이 되어 기술을 익힌다',h:'사농공상 중 "공"',w:1,f:()=>{setJob('jangin');return '대장간에서 망치질을 배웠다.'}},
+      {t:'보부상이 되어 장터를 돈다',h:'재산 ▲ · 사농공상 맨 아래 "상"',w:1,f:()=>{setJob('bobusang');ch('rep',-4);return '등짐을 지고 이 장 저 장을 떠돌았다.'}},
+      {t:'고기잡이를 한다',h:'',w:S.familyJob==='fisher'?3:0,dis:S.familyJob==='fisher'?null:'바닷가 마을이 아니에요',f:()=>{setJob('fisher');return '아버지를 따라 배를 탔다.'}}]:[
+      {t:'길쌈하며 농사를 돕는다',h:'안정',w:3,f:()=>{setJob('weaver');return '밤마다 베틀 앞에 앉았다.'}},
+      {t:'장터에서 물건을 판다',h:'재산 ▲',w:1,f:()=>{setJob('market_woman');return '장날마다 광주리를 이고 나갔다.'}},
+      {t:'주막을 연다',h:'재산 ▲▲',w:S.year>1650?1:0,dis:S.year>1650?null:'주막이 널리 퍼진 것은 조선 후기예요',f:()=>{setJob('jumak');return '길가에 작은 주막을 열었다.'}}];
+    if(m&&S.year>1680) o.push({t:'큰 장사(사상)를 벌인다',h:'재산 ▲▲▲ · 평판 ▼ · 밑천',cost:20,w:1,f:()=>{setJob('bigmerchant');return '인삼과 소금을 사고팔며 큰 상단을 꾸렸다.'}});
+    choice('work','무슨 일을 하며 살까','어른이 되었다. 집안을 꾸려 갈 일을 정해야 한다.',o);
+  } else {
+    if(!S.flags.jobFixed) setJob(S.sub.job);
+    log(`${JOBS[S.job].n}로서 일하게 되었다. 무슨 일을 할지는 ${['baek','gwang'].includes(sid)?'집안과 신분이':'주인이'} 정했다.`,'work');
+    S.flags.escAge = Math.round(rnd(22,34));
+  }
+}
+function birthKid(){
+  const sex=chance(.5)?'m':'f';
+  let status = S.status;
+  if(S.status==='cheonmin'){ if(S.sex==='m'&&S.spouse.status==='sangmin'&&S.year>=1731) status='sangmin'; }
+  else if(S.spouse?.status==='cheonmin'&&S.year<1731) status='cheonmin';
+  if(S.year>=1886&&status==='cheonmin') status='sangmin';
+  const nm = status==='cheonmin'?pick(sex==='m'?NAMES.cm_m:NAMES.cm_f):pick(sex==='m'?(status==='yangban'?NAMES.yb_m:NAMES.sm_m):NAMES.f);
+  const k={name:nm,sex,status,born:S.year,alive:true}; S.kids.push(k);
+  ch('happy',8);
+  let t=`${sex==='m'?'아들':'딸'} ${nm}${I(nm).slice(-1)} 태어났다.`;
+  if(status==='cheonmin') t+=' 아이는 태어나는 순간 주인의 노비 문서에 이름이 올랐다.';
+  else if(status==='yangban'&&sex==='m'&&S.kids.filter(x=>x.sex==='m').length===1) t+=' 대를 이을 아들이라며 온 집안이 기뻐했다.';
+  else if(sex==='f'&&status!=='cheonmin'&&S.kids.filter(x=>x.sex==='f').length>=2) t+=' "또 딸이네" 하는 말에 마음이 쓰였다.';
+  log(t,'family');
+}
+function inherit(){
+  if(S.status==='cheonmin'||S.flags.inherited) return; S.flags.inherited=1;
+  const base = Math.max(2,S.sub.wealth*.25);
+  if(S.year<1650){addW(base);log('물려받은 재산은 아들딸 구분 없이 고르게 나누었다. 제사도 형제자매가 돌아가며 지냈다(균분 상속).','family')}
+  else if(S.sex==='f'){log('"시집간 딸은 출가외인"이라며 재산은 오빠와 남동생들에게 돌아갔다.','family',S.status==='yangban')}
+  else if(chance(.45)){addW(base*2);log('맏아들로서 재산 대부분과 제사를 물려받았다(장자 상속).','family')}
+  else {addW(base*.4);log('재산과 제사는 맏형이 물려받고, 나는 작은 몫만 받았다.','family')}
+}
+function parentDies(){
+  S.parents--; ch('happy',-12); if(S.parents===0||chance(.5)) inherit();
+  let who;
+  if(S.parents===1){who=pick(['아버지','어머니']);S.flags[who==='아버지'?'dadGone':'momGone']=1}
+  else {who=S.flags.dadGone?'어머니':S.flags.momGone?'아버지':'남은 부모님';S.flags.dadGone=S.flags.momGone=1}
+  if(S.status==='yangban'&&!S.done.mourn){S.done.mourn=1;choice('family','삼년상',`${who}께서 돌아가셨다. 양반은 부모의 무덤 곁에 움막을 짓고 3년 동안 지키는 것을 효도라 여겼다.`,[
+    {t:'3년 동안 무덤 곁을 지킨다 (시묘살이)',h:'평판 ▲ · 건강 ▼',cost:8,debtOk:true,w:3,f:()=>{ch('rep',12);ch('hp',-6);return '세 번의 겨울을 무덤 곁 움막에서 보냈다. 고을에 효자라는 소문이 났다.'}},
+    {t:'장례만 치르고 일상으로 돌아간다',h:'평판 ▼▼',w:1,f:()=>{ch('rep',-14);return '"불효자"라는 손가락질을 받았다.'}}])}
+  else log(`${who}께서 세상을 떠나셨다.`,'family',true);
+}
+function spouseDies(){
+  S.spouse.alive=false; ch('happy',-20);
+  log(`배우자 ${S.spouse.name}${I(S.spouse.name).slice(-1)} 세상을 떠났다.`,'family',true);
+  if(S.sex==='f'&&S.status==='yangban') choice('family','홀로 남다','양반 여성은 남편이 죽어도 다시 혼인하지 않는 것이 법도였다. 다시 혼인한 여성의 자손은 과거를 볼 수 없었다.',[
+    {t:'시댁에 남아 아이들을 키운다',h:'',w:1,f:()=>{ch('rep',6);return '평생 흰 옷을 입고 시댁을 지켰다.'}},
+    {t:'다시 혼인한다',dis:'양반 여성의 재혼은 사실상 금지되었어요(재가 금지)'}]);
+  else if(S.age<50) choice('family','홀로 남다','살림을 함께 꾸릴 사람이 필요하다.',[
+    {t:'다시 혼인한다',h:'행복 ▲',w:2,f:()=>{const sp={...makeName(S.status==='cheonmin'?'cheonmin':S.status,S.sex==='m'?'f':'m'),alive:true,status:S.status};sp.name=(sp.sur||'')+sp.given;S.spouse=sp;ch('happy',10);return `${sp.name}${WA(sp.name).slice(-1)} 다시 가정을 꾸렸다.`}},
+    {t:'혼자 아이들을 키운다',h:'',w:1,f:()=>'혼자서도 꿋꿋이 살아가기로 했다.'}]);
+}
+
+/* 작은 사건 */
+function smallEvent(){
+  if(S.age<6||!chance(.3)) return;
+  const st=S.status, list=[
+    {ok:true,w:3,f:()=>{addW(3);ch('happy',4);log('풍년이 들었다. 가을 들판이 누렇게 출렁였다.','life')}},
+    {ok:true,w:2,f:()=>{addW(-S.wealth*.15);ch('hp',-3);log('가뭄으로 흉년이 들었다.','life')}},
+    {ok:true,w:2,f:()=>{ch('hp',-10);S.extraHazard+=.02;log('마을에 돌림병이 돌아 앓아누웠다.','life'); if(S.age>=12) choice('life','병','열이 내리지 않는다. 어떻게 할까?',[
+      {t:'의원을 불러 약을 짓는다',h:'건강 ▲▲',cost:4,debtOk:true,w:2,f:()=>{ch('hp',12);S.extraHazard=Math.max(0,S.extraHazard-.02);return '쓴 탕약을 며칠 마시자 열이 내렸다.'}},
+      {t:'무당을 불러 굿을 한다',h:'',cost:2,debtOk:true,w:1,f:()=>{if(chance(.4)){ch('hp',4);return '굿을 하고 나니 마음이 한결 편해졌다.'}return '굿을 했지만 병은 그대로였다.'}},
+      {t:'민간요법으로 버틴다',h:'돈이 들지 않음',w:2,f:()=>{if(chance(.5)){ch('hp',5);return '쑥을 달여 먹고 겨우 일어났다.'}ch('hp',-5);return '한참을 더 앓았다.'}}],'조선의 의원과 약은 비쌌다. 가난한 사람들은 민간요법이나 굿에 기대는 일이 많았다.')}},
+    {ok:true,w:1,f:()=>{ch('happy',5);log('장날에 남사당패의 줄타기와 탈놀이를 구경했다.','life')}},
+    {ok:st==='yangban',w:2,f:()=>{ch('learn',3);ch('happy',3);log('선비들과 정자에 모여 시를 지었다.','study')}},
+    {ok:st==='sangmin'&&S.age>=18,w:2,f:()=>choice('work','관아의 수탈','고을 아전이 정해진 것보다 훨씬 많은 세금을 거두어 간다.',[
+      {t:'참고 바친다',h:'재산 ▼',w:3,f:()=>{addW(-S.wealth*.2);ch('happy',-4);return '"힘없는 백성이 어쩌겠나."'}},
+      {t:'관아에 억울함을 호소한다 (소지 올리기)',h:'위험 · 성공하면 돌려받음',w:1,f:()=>{if(chance(.4)){ch('rep',5);return '사또가 아전을 꾸짖고 곡식을 돌려주었다.'}addW(-S.wealth*.25);ch('hp',-5);return '오히려 매만 맞고 돌아왔다.'}}])},
+    {ok:st==='cheonmin'&&S.job!=='baekjeong'&&S.job!=='gwangdae',w:2,f:()=>{ch('happy',-6);ch('hp',-3);log('주인댁 잔치 준비로 밤낮없이 일했다. 잔칫상에 앉을 수는 없었다.','work')}},
+    {ok:st==='cheonmin',w:1,f:()=>{ch('happy',4);log('주인댁 마님이 헌 옷 한 벌을 내주었다.','life')}},
+    {ok:st==='jungin',w:1,f:()=>{ch('rep',-3);log('양반 손님이 나이 어린데도 반말을 했다. 재산은 내가 더 많은데.','status')}},
+    {ok:JOBS[S.job].r===1,w:2,f:()=>{const g=rnd(-6,10);addW(g);log(g>0?'장사가 잘되어 이문을 크게 남겼다.':'물건을 잃어버려 손해를 보았다.','work')}},
+    {ok:S.job==='official',w:1,f:()=>{ch('rep',4);log('고을 수령으로 나가 백성의 송사를 맡았다.','work')}}
+  ].filter(x=>x.ok);
+  wpick(list).f();
+}
+
+/* =========================================================
+   같은 해에 태어난 사람들
+   ========================================================= */
+function simPeers(){
+  for(const p of peers){
+    if(!p.alive) continue;
+    p.age++;
+    if(p.age===18){
+      const jobsBy = {yangban:p.sex==='m'?['landlord','official','hunjang','poorscholar']:['yb_wife'],jungin:p.sex==='m'?['yeokgwan','uigwan','hyangni']:['jm_wife'],sangmin:p.sex==='m'?['farmer_own','farmer_ten','farmer_ten','jangin','bobusang']:['weaver','weaver','market_woman'],cheonmin:[p.sub.job]};
+      p.job = pick(jobsBy[p.status]); p.married = true;
+    }
+    if(p.status==='cheonmin'&&p.age>=20&&p.age<=45&&chance(.012)){p.status='sangmin';p.note='노비에서 벗어남';if(JOBS[p.job].r===0)p.job='farmer_ten'}
+    if(p.status==='sangmin'&&S.year>=1650&&p.age>=30&&chance(.01)){p.status='yangban';p.note='공명첩으로 양반이 됨'}
+    if(S.year===1801&&p.status==='cheonmin'&&p.sub.id==='gong'){p.status='sangmin';p.note='공노비 해방'}
+    if(S.year===1894&&p.status==='cheonmin'){p.status='sangmin';p.note='갑오개혁'}
+    if(p.age===24&&p.job==='official'&&p.status==='yangban'&&chance(.5)) p.note='과거 급제';
+    let h = baseHazard(p.age)*({yangban:.85,jungin:.9,sangmin:1,cheonmin:1.15}[p.status]) + S.extraHazard*.8;
+    if(chance(h)){p.alive=false;p.deathAge=p.age}
+  }
+}
+
+/* =========================================================
+   죽음
+   ========================================================= */
+function baseHazard(a){
+  let h = a<=1?.14:a<=5?.035:a<=15?.008:a<=40?.011:a<=55?.022:a<=65?.045:a<=75?.085:.15;
+  if(cfg.classMode&&a<=15) h*=.3;
+  return h;
+}
+function endOfYear(){
+  if(!S.alive) return;
+  let h = baseHazard(S.age)*({yangban:.85,jungin:.9,sangmin:1,cheonmin:1.15}[S.status]);
+  if(S.hp<25) h*=2.4; else if(S.hp<45) h*=1.4; else if(S.hp>80) h*=.8;
+  h += S.extraHazard;
+  if(S.forced) return die(S.forced+' 세상을 떠났다.');
+  if(S.hp<=0||chance(h)){
+    const a=S.age;
+    const cause = S.debt>=20&&S.hp<40?'빚과 굶주림에 시달리다 병을 얻어':S.extraHazard>.05?'굶주림과 돌림병 끝에':a<6?pick(['홍역을 앓다가','마마(천연두)를 앓다가','열병을 앓다가']):a>65?pick(['노환으로','가족들 곁에서 조용히 잠들 듯']):pick(['돌림병을 앓다가','열병을 앓다가','갑작스러운 병으로','일하다 다친 상처가 덧나']);
+    return die(cause+' 세상을 떠났다.');
+  }
+  if(S.year>=1910){ log('1910년, 나라가 일본에 국권을 빼앗겼다. 조선 왕조의 시대가 완전히 끝났다. 이 사람의 이야기는 여기까지 지켜봅니다.','nation',true); S.alive=false; S.endedBy='1910'; finish(); }
+}
+function die(text){
+  S.alive=false; S.deathText=text;
+  log(`${S.year}년, ${S.age}세. ${text}`,'death',true);
+  finish();
+}
+function finish(){running=false;skipping=false;renderBar();setTimeout(showEnding,1400)}
+
+/* =========================================================
+   진행
+   ========================================================= */
+function advance(){
+  S.year++; S.age++; S.extraHazard=0; S.forced=null;
+  if(S.age===8&&S.focus==='play') S.focus=S.status==='cheonmin'?'work':(S.status==='yangban'&&S.sex==='m'?'study':'work');
+  annual();
+  if(HISTORY[S.year]) HISTORY[S.year]();
+  if(S.year>=1592&&S.year<=1598&&S.year!==1592&&S.year!==1593&&S.year!==1597){ch('hp',-3);S.extraHazard+=.015}
+  lifeEvents();
+  debtEvents();
+  socialEvents();
+  smallEvent();
+  if([5,15,30,50,70].includes(S.age)) queue.push({type:'reflect'});
+  simPeers();
+  render();
+  next();
+}
+function next(){
+  if(!S.alive) return;
+  if(queue.length){const q=queue.shift(); if(q.type==='choice'&&auto&&!skipping){autoPick(q);return next()} return openModal(q)}
+  endOfYear(); render();
+}
+function autoPick(q){
+  const ok=q.opts.filter(o=>o.f&&(o.w??1)>0&&!optState(o).dis);
+  if(!ok.length) return;
+  const o=wpick(ok.map(x=>({...x,w:(x.w??1)*(optState(x).debt?.3:1)})));
+  if(o.cost) spend(o.cost);
+  const r=o.f(); log(`〔${q.title}〕 ${o.t}${r?' · '+r:''}`, q.tag||'life', q.tag==='war'||q.tag==='status');
+}
+function loop(t){
+  const dt = lastT? (t-lastT)/1000 : 0; lastT=t;
+  if(skipping&&!modalOpen&&S&&S.alive){
+    if(++skipTick%3===0){prog=0;advance()}
+    renderSeason();
+  } else if(running&&!modalOpen&&S&&S.alive&&speed>0){
+    prog += dt/(LENS[cfg.len].sec/speed);
+    if(prog>=1){prog=0;advance()}
+    renderSeason();
+  }
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   선택창
+   ========================================================= */
+function openModal(q){
+  modalOpen=true; if(skipping){skipping=false;renderBar()} const d=$('dlg'); $('veil').hidden=false;
+  if(q.type==='reflect'){
+    const qs = reflectQ();
+    d.innerHTML=`<div class="k">잠시 멈춤 · ${S.year}년 · ${S.age}세</div><h2>생각해 보기</h2><p class="txt">${esc(qs)}</p>
+      <label for="refl" class="k">한 줄 남기기 (선택)</label><textarea id="refl" placeholder="떠오르는 생각을 적어 보세요"></textarea>
+      <div class="row"><button class="btn pri" id="reflGo">계속 살아가기</button></div>`;
+    $('refl').focus();
+    $('reflGo').onclick=()=>{const v=$('refl').value.trim(); if(v){S.reflections.push({a:S.age,y:S.year,q:qs,v});log(`${S.age}세의 생각: "${v}"`,'reflect')} closeModal()};
+    return;
+  }
+  d.innerHTML=`<div class="k">${S.year}년 · ${reign(S.year)} · ${S.age}세</div><h2>${esc(q.title)}</h2>${q.fact?(()=>{const hist=q.tag==='war'||q.tag==='nation'||/정난|사화|반정|갑오|새 이름/.test(q.title);return `<div class="fact"><b>${hist?'실제 역사':'그때의 사실'}</b> ${esc(q.fact)}${hist?'<small>선택은 이 사람의 삶을 바꿀 뿐, 역사는 그대로 흘러가요.</small>':''}</div>`})():''}<p class="txt">${esc(q.text)}</p>${S.debt>0||q.opts.some(o=>o.cost)?`<p class="purse">지금 재산 쌀 ${Math.floor(S.wealth)}섬${S.debt>0?` · 빚 쌀 ${Math.round(S.debt)}섬`:''} · 학식 ${S.learn}</p>`:''}<div class="opts"></div>`;
+  const box=d.querySelector('.opts');
+  q.opts.forEach(o=>{
+    if(o.w===0&&!o.dis) return;
+    const stt=optState(o);
+    const b=document.createElement('button'); b.className='opt'+(stt.debt?' debt':'');
+    const hint=[o.h,o.cost?`쌀 ${o.cost}섬 듦`:'',o.needLearn?`학식 ${o.needLearn} 필요`:''].filter(Boolean).join(' · ');
+    b.innerHTML=`<span>${esc(o.t)}</span>${stt.dis?`<span class="h">🔒 ${esc(stt.dis)}</span>`:`${hint?`<span class="h">${esc(hint)}</span>`:''}${stt.debt?'<span class="h dw">⚠ 재산이 모자라 빚을 내야 해요 (해마다 이자 2할)</span>':''}`}`;
+    if(stt.dis) b.disabled=true;
+    else b.onclick=()=>{
+      if(o.cost) spend(o.cost);
+      const r=o.f()||'';
+      log(`〔${q.title}〕 ${o.t}${r?' · '+r:''}`, q.tag||'life', q.tag==='war'||q.tag==='status');
+      box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      const res=document.createElement('div'); res.className='result';
+      res.textContent = r || '선택의 결과가 삶의 기록에 남았습니다.';
+      d.appendChild(res);
+      const nf=document.createElement('div'); nf.className='notefield';
+      nf.innerHTML=`<label class="k" for="choiceNote">생각 노트 · 이렇게 선택하며 든 생각을 적어 보세요 (안 써도 돼요)</label><textarea id="choiceNote" maxlength="120" placeholder="예: 노비라서 고를 수 있는 게 너무 적다"></textarea>`;
+      d.appendChild(nf);
+      const row=document.createElement('div'); row.className='row';
+      row.innerHTML='<button class="btn pri">계속</button>'; d.appendChild(row);
+      const go=row.querySelector('button'); $('choiceNote').focus();
+      go.onclick=()=>{const v=$('choiceNote').value.trim(); if(v){S.reflections.push({a:S.age,y:S.year,t:q.title,v});log(`생각 노트 〔${q.title}〕 "${v}"`,'reflect')} closeModal()};
+      render();
+    };
+    box.appendChild(b);
+  });
+  const first=box.querySelector('button:not(:disabled)'); if(first) first.focus();
+}
+function closeModal(){$('veil').hidden=true;modalOpen=false;render();next()}
+function reflectQ(){
+  const n=dispName(S), j=JOBS[S.job].n;
+  return {5:`${n}${N(n).slice(-1)} 태어나자마자 '${ST[S.birthStatus]}'이었어요. 이 아이가 고른 것이 아닌데, 이 신분이 앞으로 무엇을 정하게 될까요?`,
+    15:`열다섯 살 ${n}${N(n).slice(-1)} 지금 ${S.flags.seodang||S.track?'공부를 하고':'일을 하고'} 있어요. 같은 나이의 나는 무엇을 하고 있을까요? 무엇이 같고 무엇이 다른가요?`,
+    30:`서른 살 ${n}의 일은 '${j}'${josa(j,'이에요','예요').slice(j.length)}. 이 일은 스스로 고른 것일까요, 신분이 정해 준 것일까요?`,
+    50:`쉰 살이 된 ${n}. 살아오면서 스스로 바꿀 수 있었던 것과 끝내 바꿀 수 없었던 것은 무엇이었을까요?`,
+    70:`일흔 살 ${n}. 이 사람이 손주에게 꼭 해 주고 싶은 말은 무엇일까요?`}[S.age];
+}
+
+/* =========================================================
+   화면 그리기
+   ========================================================= */
+function renderSeason(){
+  const si=Math.min(3,Math.floor(prog*4)), sn=['봄','여름','가을','겨울'][si];
+  if(si!==lastSeason&&S){lastSeason=si;renderScene()}
+  $('seasonFill').style.width=(prog*100)+'%'; $('seasonLab').textContent=skipping?'넘기는 중':(running&&speed>0?sn:'멈춤');
+}
+function renderBar(){
+  $('yr').textContent=S.year+'년'; $('reign').textContent=reign(S.year); $('age').textContent=S.age+'세';
+  const fb=$('focusBox'); fb.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===S.focus);b.disabled=S.age<8||!S.alive});
+  $('speedBox').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!skipping&&Number(b.dataset.s)===(running?speed:0)));
+  $('skipBtn').setAttribute('aria-pressed',skipping); $('skipBtn').disabled=!S.alive;
+
+  renderSeason();
+}
+function render(){
+  if(!S) return;
+  renderBar(); renderScene();
+  const n=dispName(S);
+  $('pname').textContent=n;
+  $('emb').textContent=ST_HZ[S.status]; $('emb').style.background=ST_COLOR[S.status];
+  $('psub').innerHTML=`<span class="badge b-${S.status}">${ST[S.status]}</span>${S.status!==S.birthStatus?`<span class="badge b-${S.birthStatus}" style="opacity:.55">태어날 때 ${ST[S.birthStatus]}</span>`:''}<br>${S.sex==='m'?'남자':'여자'} · ${S.region} · ${S.born}년생`;
+  const jobTxt = S.job==='child'?`어린아이 (집안: ${JOBS[S.familyJob].n})`:(S.job==='official'||S.job==='militaryOff'?`${gradeName()} ${JOBS[S.job].n}`:JOBS[S.job].n);
+  const alive=S.kids.filter(k=>k.alive);
+  $('facts').innerHTML=`<dt>집안</dt><dd>${esc(S.sub.n)}${S.flags.nominal?' → 공명첩 양반':''}</dd>
+    <dt>하는 일</dt><dd>${esc(jobTxt)}</dd>
+    <dt>재산</dt><dd>쌀 ${Math.round(S.wealth)}섬${S.debt>0?` · <span class="debtb">빚 ${Math.round(S.debt)}섬</span>`:''}</dd>
+    <dt>가족</dt><dd>${S.married?`배우자 ${esc(S.spouse.name)}${S.spouse.alive?'':' (세상을 떠남)'}`:'혼인 전'}${S.kids.length?` · 자녀 ${alive.length}명${alive.length?' ('+alive.map(k=>k.name+(k.status==='cheonmin'?'·노비':'')).join(', ')+')':''}`:''}</dd>`;
+  const sb=[['hp','건강',S.hp],['learn','학식',S.learn],['rep','평판',S.rep],['happy','행복',S.happy]];
+  $('stats').innerHTML=sb.map(([k,l,v])=>`<div class="stat ${k}"><span>${l}</span><div class="track"><i style="width:${v}%"></i></div><span class="v">${v}</span></div>`).join('')
+    +`<div class="stat money"><span>재산</span><div class="track"><i style="width:${clamp(Math.round(Math.sqrt(S.wealth)*7),0,100)}%"></i></div><span class="v">${Math.round(S.wealth)}섬</span></div>`
+    +(S.debt>0?`<div class="stat debt"><span>빚</span><div class="track"><i style="width:${clamp(Math.round(S.debt/Math.max(1,creditLimit())*100),0,100)}%"></i></div><span class="v">${Math.round(S.debt)}섬</span></div>`:'');
+  $('whyText').textContent=WHY[S.status];
+  // 사다리
+  const r = S.job==='child'?JOBS[S.familyJob].r:JOBS[S.job].r;
+  const rungs=[[4,'士','선비 · 학문과 벼슬'],[3.5,'','기술직 중인 (사농공상 밖)'],[3,'農','농민 · 나라의 근본'],[2,'工','장인 · 물건 만드는 사람'],[1,'商','상인 · 가장 낮게 본 직업'],[0,'賤','노비 · 백정 · 광대']];
+  $('rungs').innerHTML=rungs.map(([v,h,t])=>`<li class="rung${v===3.5?' mid':''}${r===v?' on':''}"><span class="hz">${h}</span><span>${t}</span>${r===v?'<span class="me">◀ 지금</span>':'<span></span>'}</li>`).join('');
+  // 동갑내기
+  $('peers').innerHTML=peers.map(p=>{
+    const st=`<span class="badge b-${p.status}">${ST[p.status]}</span>`;
+    const info = p.alive?`${p.age}세 · ${JOBS[p.job].n}${p.note?' · '+p.note:''}`:`${p.deathAge}세에 세상을 떠남`;
+    return `<li class="peer${p.alive?'':' dead'}"><span class="dot" style="background:${ST_COLOR[p.birthStatus]}"></span><div>${st}${esc(dispName(p))} <small>${esc(p.sub.n)}</small><small>${info}</small></div></li>`}).join('');
+}
+
+/* =========================================================
+   엔딩
+   ========================================================= */
+function showEnding(){
+  document.body.classList.remove('ingame'); $('game').hidden=true; const e=$('ending'); e.hidden=false; window.scrollTo(0,0);
+  const n=dispName(S), b=ST[S.birthStatus], f=ST[S.status];
+  const span = S.endedBy==='1910'?`${S.born} – (1910년까지 지켜봄)`:`${S.born} – ${S.year}`;
+  let sum;
+  if(S.birthStatus===S.status) sum=`${b}으로 태어나 ${f}으로 삶을 마쳤습니다. 평생 '${JOBS[S.job].n}'의 자리에서 살았습니다.`;
+  else { const rk={cheonmin:0,sangmin:1,jungin:2,yangban:3}; sum = rk[S.status]>rk[S.birthStatus]?`${b}으로 태어났지만 ${f}이 되었습니다. 신분의 벽을 넘은 드문 삶이었습니다.`:`${b}으로 태어났지만 ${f}이 되었습니다. 신분이 아래로 떨어진 삶이었습니다.` }
+  if(S.flags.nominal) sum+=' 다만 돈으로 산 양반이라는 꼬리표는 끝까지 따라다녔습니다.';
+  if(S.flags.selfSold) sum+=' 빚과 굶주림 때문에 스스로 노비가 되는 길을 택해야 했습니다.';
+  if(S.flags.wander) sum+=' 빚과 가난을 피해 고향을 떠나 떠돌기도 했습니다.';
+  if(S.flags.ruined) sum+=' 빚 때문에 집과 땅을 잃고 몰락 양반이 되었습니다.';
+  if(S.debt>0) sum+=` 세상을 떠날 때 쌀 ${Math.round(S.debt)}섬의 빚이 남아 있었고, 그 빚은 자식들에게 넘어갔습니다.`;
+  else if(S.maxDebt>=10) sum+=` 한때 빚이 쌀 ${Math.round(S.maxDebt)}섬까지 불어났지만 끝내 갚아 냈습니다.`;
+  sum+=` 마지막 재산은 쌀 ${Math.round(S.wealth)}섬이었습니다.`;
+  const kidsC=S.kids.filter(k=>k.status==='cheonmin').length;
+  const imp=S.imp.filter(x=>x.tag!=='death').slice(-10);
+  const alivePeers=peers.filter(p=>p.alive).length;
+  e.innerHTML=`<div class="epitaph">
+    <div class="k">${esc(ERAS[S.eraKey].n)} · ${esc(S.region)} · ${esc(S.sub.n)}</div>
+    <h1>${esc(n)}</h1>
+    <div class="life">${span} · ${S.endedBy==='1910'?S.age+'세':'향년 '+S.age+'세'} · <span class="badge b-${S.birthStatus}">${b}</span>${S.birthStatus!==S.status?` → <span class="badge b-${S.status}">${f}</span>`:''}</div>
+    <p class="sum">${esc(sum)} ${S.deathText?esc(S.year+'년, '+S.deathText):''}</p>
+    <h3>삶의 굵직한 순간</h3>
+    <ul>${imp.map(x=>`<li>${x.y}년 (${x.a}세) · ${esc(x.text)}</li>`).join('')||'<li>짧은 삶이었습니다.</li>'}</ul>
+    ${S.kids.length?`<p>자녀 ${S.kids.length}명을 두었습니다.${kidsC?` 그중 ${kidsC}명은 태어날 때부터 노비였습니다.`:''}</p>`:''}
+    <h3>같은 해에 태어난 사람들</h3>
+    <div class="compare">${peers.map(p=>`<div><b>${esc(dispName(p))}</b><span class="badge b-${p.birthStatus}">${ST[p.birthStatus]}</span>${p.status!==p.birthStatus?`→ <span class="badge b-${p.status}">${ST[p.status]}</span>`:''}<br>${p.alive?`지금 ${p.age}세, ${JOBS[p.job].n}`:`${p.deathAge}세에 세상을 떠남`}</div>`).join('')}</div>
+    <p style="color:var(--ink-soft);font-size:15px">${(()=>{const c=peers.filter(p=>p.status!==p.birthStatus).length+(S.status!==S.birthStatus?1:0);return c?`다섯 명 중 ${c}명만 태어난 신분이 바뀌었습니다.`:'다섯 명 모두 태어난 신분 그대로 살았습니다.'})()}${alivePeers?` ${alivePeers}명은 아직 살아 있습니다.`:''}</p>
+    ${S.reflections.length?`<h3>생각 노트</h3><ul>${S.reflections.map(r=>`<li>${r.a}세 · ${r.t?`〔${esc(r.t)}〕 `:''}${esc(r.v)}</li>`).join('')}</ul>`:''}
+    <div class="qs"><b>함께 이야기해 보기</b><ol>
+      <li>${esc(n)}의 삶을 가장 크게 정한 것은 무엇이었나요? 노력, 운, 신분 가운데 골라 이유를 말해 보세요.</li>
+      <li>사농공상의 생각 때문에 생긴 일이 있었나요? 오늘날 직업을 바라보는 생각과 비교해 보세요.</li>
+      <li>친구가 태어난 신분과 내 신분을 비교해 보세요. 같은 해에 태어났는데 무엇이 달랐나요?</li></ol></div>
+    <h3>나의 생각 카드</h3>
+    <div class="cardwrap">
+      <img id="cardImg" class="cardimg" alt="${esc(n)}의 삶과 내가 남긴 생각을 모은 카드">
+      <div>
+        <label for="lastWords" class="k">이 사람에게 한마디 (쓰면 카드에 바로 들어가요)</label>
+        <textarea id="lastWords" style="width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;padding:10px;margin-top:6px" maxlength="80" placeholder="${esc(n)}에게 건네고 싶은 말"></textarea>
+        <div class="end-row" style="margin-top:12px"><button class="btn pri" id="saveCard">카드 이미지 저장</button></div>
+        <p class="msg" id="cardMsg">이 카드는 추모관 · 생각 카드 모음에 자동으로 모였어요.</p>
+      </div>
+    </div>
+    <div class="end-row"><button class="btn pri" id="again">다시 태어나기</button><button class="btn" id="home">카드 모음 보기 · 처음으로</button></div>
+  </div>`;
+  curRec = makeRec('');
+  saveRec(curRec);
+  const paint=async()=>{const cv=await drawCard(curRec);$('cardImg').src=cv.toDataURL('image/png')};
+  paint();
+  let tm=null;
+  $('lastWords').oninput=e=>{curRec.words=e.target.value.trim();clearTimeout(tm);tm=setTimeout(()=>{saveRec(curRec);paint()},350)};
+  $('saveCard').onclick=async()=>{saveRec(curRec);const cv=await drawCard(curRec);saveCanvas(cv,`생각카드_${curRec.n}.png`,$('cardMsg'))};
+  $('again').onclick=start; $('home').onclick=goHome;
+}
+
+/* =========================================================
+   삶의 기록 창 (끌기 · 크기 · 제자리)
+   ========================================================= */
+const narrow=()=>matchMedia('(max-width:880px)').matches;
+function dock(){
+  if(narrow()||$('game').hidden) return;
+  const r=$('narrSlot').getBoundingClientRect(), n=$('narr');
+  Object.assign(n.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  docked=true; n.classList.remove('min'); $('narrMin').textContent='접기';
+}
+function setupNarr(){
+  const n=$('narr'), h=$('narrHead'); let sx,sy,ox,oy,drag=false;
+  h.addEventListener('pointerdown',e=>{if(narrow()||e.target.closest('button'))return;drag=true;h.setPointerCapture(e.pointerId);const r=n.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top});
+  h.addEventListener('pointermove',e=>{if(!drag)return;docked=false;
+    const x=clamp(ox+e.clientX-sx,-n.offsetWidth+80,innerWidth-80), y=clamp(oy+e.clientY-sy,0,innerHeight-40);
+    n.style.left=x+'px';n.style.top=y+'px'});
+  const end=()=>{drag=false}; h.addEventListener('pointerup',end); h.addEventListener('pointercancel',end);
+  $('narrDock').onclick=dock;
+  $('narrMin').onclick=()=>{n.classList.toggle('min');$('narrMin').textContent=n.classList.contains('min')?'펼치기':'접기'};
+  addEventListener('resize',()=>{if(docked)dock();if(S&&!$('game').hidden)renderScene()});
+  try{new ResizeObserver(()=>{if(!docked||narrow())return;const r=$('narrSlot').getBoundingClientRect();if(Math.abs(n.offsetWidth-r.width)>6||Math.abs(n.offsetHeight-r.height)>6)docked=false}).observe(n)}catch(e){}
+}
+
+/* =========================================================
+   가족 그림
+   ========================================================= */
+const SKIN='#f2d0ac', OUT='#3a3330', HAIR='#2b2522';
+const CLO={
+  m:{yangban:['#f6f3ec','#f6f3ec'],jungin:['#c7d5de','#c7d5de'],sangmin:['#efe9da','#e3dcc8'],cheonmin:['#8c6d4f','#77593f']},
+  f:{yangban:['#efc84a','#a8323e'],jungin:['#bcd6c0','#3b5f86'],sangmin:['#f3efe3','#d6cfbb'],cheonmin:['#a58462','#6f5a46']}
+};
+function stageOf(a){return a<=2?'baby':a<=14?'child':a>=60?'elder':'adult'}
+function face(y){return `<circle cx="-7" cy="${y}" r="2.3" fill="${OUT}"/><circle cx="7" cy="${y}" r="2.3" fill="${OUT}"/><ellipse cx="-12" cy="${y+7}" rx="4" ry="2.5" fill="#e88f86" opacity=".45"/><ellipse cx="12" cy="${y+7}" rx="4" ry="2.5" fill="#e88f86" opacity=".45"/><path d="M-4 ${y+9} Q0 ${y+12} 4 ${y+9}" stroke="${OUT}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}
+function arm(x1,y1,x2,y2,col){return `<path d="M${x1} ${y1} Q${x2*1.15} ${(y1+y2)/2} ${x2} ${y2}" stroke="${OUT}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M${x1} ${y1} Q${x2*1.15} ${(y1+y2)/2} ${x2} ${y2}" stroke="${col}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="${x2}" cy="${y2+3}" r="4.5" fill="${SKIN}" stroke="${OUT}" stroke-width="1.2"/>`}
+function personSVG(p){
+  const st=p.st, sx=p.sex, stg=stageOf(p.age), hair = stg==='elder'?'#dcd8cf':HAIR;
+  const [top,bot]=CLO[sx][st];
+  let g='';
+  if(stg==='baby'){
+    const sw = st==='yangban'?'#f4c9cf':st==='cheonmin'?'#cdb79a':'#f1e7d3';
+    return `<ellipse cx="0" cy="-22" rx="19" ry="22" fill="${sw}" stroke="${OUT}" stroke-width="1.5"/><path d="M-12 -30 Q0 -20 12 -30" stroke="${OUT}" stroke-width="1" fill="none" opacity=".5"/><circle cx="0" cy="-48" r="13" fill="${SKIN}" stroke="${OUT}" stroke-width="1.5"/><path d="M-13 -50 Q0 -66 13 -50 Q0 -57 -13 -50Z" fill="${sw}" stroke="${OUT}" stroke-width="1.2"/><circle cx="-4.5" cy="-47" r="1.6" fill="${OUT}"/><circle cx="4.5" cy="-47" r="1.6" fill="${OUT}"/><ellipse cx="0" cy="-42" rx="2.5" ry="1.4" fill="#e88f86"/>`;
+  }
+  const child = stg==='child';
+  // 몸
+  if(sx==='m'){
+    const robe = !child&&(st==='yangban'||st==='jungin');
+    const col = p.official? (p.grade<=3?'#b8433a':'#3d6aa3') : top;
+    if(!robe){ g+=`<rect x="-14" y="-44" width="12" height="42" rx="5" fill="${bot}" stroke="${OUT}" stroke-width="1.5"/><rect x="2" y="-44" width="12" height="42" rx="5" fill="${bot}" stroke="${OUT}" stroke-width="1.5"/>`;
+      g+=`<path d="M-20 -98 Q-29 -72 -26 -44 L26 -44 Q29 -72 20 -98Z" fill="${child&&st==='yangban'?'#9fc3e0':col}" stroke="${OUT}" stroke-width="1.6"/>`; }
+    else g+=`<path d="M-20 -98 Q-34 -50 -32 -4 L32 -4 Q34 -50 20 -98Z" fill="${col}" stroke="${OUT}" stroke-width="1.6"/><path d="M0 -94 L0 -6" stroke="${OUT}" stroke-width="1" opacity=".35"/>`;
+    g+=`<ellipse cx="-9" cy="-2" rx="9" ry="4" fill="${OUT}"/><ellipse cx="9" cy="-2" rx="9" ry="4" fill="${OUT}"/>`;
+    g+=`<path d="M-10 -98 L0 -82 L10 -98" stroke="#fff" stroke-width="3" fill="none"/><path d="M-10 -98 L0 -82 L10 -98" stroke="${OUT}" stroke-width="1" fill="none"/>`;
+    g+=arm(-18,-94,-30,-58,p.official?col:(robe?col:(child&&st==='yangban'?'#9fc3e0':col)))+arm(18,-94,30,-58,p.official?col:(robe?col:(child&&st==='yangban'?'#9fc3e0':col)));
+    if(robe&&!p.official) g+=`<path d="M3 -84 l9 14 M3 -84 l3 16" stroke="#7aa6c8" stroke-width="3" stroke-linecap="round"/>`;
+  } else {
+    const jg = child&&st==='yangban'?'#f4b8c6':top, cm = child&&st==='yangban'?'#e6bd4e':bot;
+    g+=`<path d="M-17 -80 Q-37 -32 -36 -2 L36 -2 Q37 -32 17 -80Z" fill="${cm}" stroke="${OUT}" stroke-width="1.6"/>`;
+    g+=`<path d="M-19 -98 Q-24 -88 -22 -76 L22 -76 Q24 -88 19 -98Z" fill="${jg}" stroke="${OUT}" stroke-width="1.6"/>`;
+    g+=arm(-17,-94,-27,-70,jg)+arm(17,-94,27,-70,jg);
+    g+=`<path d="M-9 -98 L0 -86 L9 -98" stroke="#fff" stroke-width="3" fill="none"/>`;
+    if(st!=='cheonmin') g+=`<path d="M2 -84 l10 16 M2 -84 l4 18" stroke="${st==='yangban'?'#a8323e':'#8b6b4a'}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  // 머리 뒤 (쪽머리·땋은 머리)
+  if(child) g+=`<path d="M8 -120 Q22 -100 16 -78" stroke="${HAIR}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M12 -80 l10 6 l-2 -10z" fill="#c8323a"/>`;
+  else if(sx==='f'&&(st==='yangban'||st==='jungin')) g+=`<circle cx="15" cy="-106" r="8" fill="${hair}" stroke="${OUT}" stroke-width="1"/><path d="M4 -106 L30 -103" stroke="#d6a83a" stroke-width="3" stroke-linecap="round"/>`;
+  // 얼굴
+  g+=`<circle cx="0" cy="-121" r="21" fill="${SKIN}" stroke="${OUT}" stroke-width="1.6"/>`;
+  g+=`<path d="M-21 -123 Q-21 -146 0 -146 Q21 -146 21 -123 Q12 -134 0 -133 Q-12 -134 -21 -123Z" fill="${hair}" stroke="${OUT}" stroke-width="1"/>`;
+  g+=face(-120);
+  if(stg==='elder'&&sx==='m') g+=`<path d="M-9 -106 Q0 -92 9 -106" fill="#eceae4" stroke="${OUT}" stroke-width="1"/>`;
+  // 모자
+  if(sx==='m'&&!child){
+    if(p.official) g+=`<path d="M-15 -138 Q-15 -160 0 -160 Q15 -160 15 -138Z" fill="#1f1c1b"/><ellipse cx="-24" cy="-141" rx="11" ry="4" fill="#1f1c1b"/><ellipse cx="24" cy="-141" rx="11" ry="4" fill="#1f1c1b"/>`;
+    else if(st==='yangban'||st==='jungin') g+=`<ellipse cx="0" cy="-138" rx="${st==='yangban'?40:33}" ry="6" fill="#1f1c1b" opacity=".85"/><rect x="-12" y="-165" width="24" height="29" rx="9" fill="#1f1c1b" opacity=".9"/><path d="M-17 -132 L-15 -104 M17 -132 L15 -104" stroke="#1f1c1b" stroke-width="1" opacity=".6"/>`;
+    else if(st==='cheonmin'||p.job==='bobusang') g+=`<path d="M-27 -136 L27 -136 L13 -158 L-13 -158Z" fill="#c9a25e" stroke="#8a6b38" stroke-width="1.4"/>${p.job==='bobusang'?'<circle cx="16" cy="-148" r="4" fill="#fff" stroke="#8a6b38"/>':''}`;
+    else g+=`<circle cx="0" cy="-149" r="7" fill="${hair}" stroke="${OUT}" stroke-width="1"/><rect x="-20" y="-139" width="40" height="5" rx="2" fill="#1f1c1b" opacity=".7"/>`;
+  }
+  if(sx==='f'&&!child&&(st==='sangmin'||st==='cheonmin')) g+=`<path d="M-23 -128 Q-22 -152 0 -152 Q22 -152 23 -128 Q12 -138 0 -138 Q-12 -138 -23 -128Z" fill="${st==='cheonmin'?'#d9ccb4':'#f8f6f0'}" stroke="${OUT}" stroke-width="1.2"/>`;
+  if(stg==='elder') g+=`<path d="M36 -70 L40 0" stroke="#7a5236" stroke-width="4" stroke-linecap="round"/>`;
+  return g;
+}
+function sceneEvent(){
+  const y=S.year, r=S.region, coast=['전라도','경상도'].includes(r);
+  if(y>=1592&&y<=1598) return coast?{k:'imjin_sea',sea:true,t:y>=1597?'정유재란':'임진왜란'}:{k:'imjin_land',t:y>=1597?'정유재란':'임진왜란'};
+  if(y===1627) return {k:'manchu',t:'정묘호란'};
+  if(y===1636||y===1637) return {k:'manchu',t:'병자호란',winter:true};
+  if(y===1510&&r==='경상도') return {k:'raid',sea:true,t:'삼포왜란'};
+  if(y===1555&&r==='전라도') return {k:'raid',sea:true,t:'을묘왜변'};
+  if(y===1811||y===1812) return {k:'revolt',t:'홍경래의 난'};
+  if(y===1862) return {k:'revolt',t:'임술 농민 봉기'};
+  if(y===1894) return {k:'revolt',t:'동학 농민 운동',banner:'보국안민'};
+  if(y===1866) return {k:'west',sea:true,t:'병인양요'};
+  if(y===1871) return {k:'west',sea:true,t:'신미양요'};
+  if(y===1895) return {k:'revolt',t:'을미의병',banner:'의병'};
+  if(inY(FAMY,y)) return {k:'famine',t:'대기근'};
+  return null;
+}
+const flame=(x,y,k=1)=>`<g transform="translate(${x},${y}) scale(${k})"><path d="M0 0 q-14 -16 -2 -36 q4 12 10 14 q6 -14 0 -24 q20 14 8 46z" fill="#ef7f36"/><path d="M2 0 q-6 -10 1 -20 q6 10 5 20z" fill="#ffd45c"/></g>`;
+const banner=(x,y,c,t='')=>`<path d="M${x} ${y} L${x} ${y-54}" stroke="#5b4630" stroke-width="3"/><path d="M${x} ${y-52} L${x+34} ${y-44} L${x} ${y-32}Z" fill="${c}" stroke="#5b4630" stroke-width="1"/>${t?`<text x="${x+4}" y="${y-38}" font-size="9" fill="#fff" font-family="Gowun Dodum,sans-serif">${t}</text>`:''}`;
+function japShip(x,y){return `<g transform="translate(${x},${y})"><path d="M-50 0 L50 0 L38 16 L-38 16Z" fill="#6b4a32" stroke="#3b2a1d" stroke-width="2"/><path d="M0 0 L0 -58" stroke="#3b2a1d" stroke-width="3"/><rect x="-26" y="-56" width="52" height="42" fill="#efe7d6" stroke="#3b2a1d" stroke-width="1.5"/>${[0,1,2,3].map(i=>`<line x1="-26" x2="26" y1="${-46+i*10}" y2="${-46+i*10}" stroke="#3b2a1d"/>`).join('')}</g>`}
+function turtleShip(x,y){return `<g transform="translate(${x},${y})"><path d="M-56 0 L56 0 L44 14 L-44 14Z" fill="#7a5236" stroke="#3b2a1d" stroke-width="2"/><path d="M-48 0 Q-46 -30 0 -32 Q46 -30 48 0Z" fill="#5f6e4c" stroke="#33402a" stroke-width="2"/>${[-34,-22,-10,2,14,26].map(o=>`<path d="M${o} ${-Math.round(Math.sqrt(Math.max(0,1-((o+3)/48)**2))*30)} l3 -7 l3 7" fill="#e6dfcc" stroke="#33402a" stroke-width=".8"/>`).join('')}<circle cx="56" cy="-10" r="9" fill="#8a5a3a" stroke="#3b2a1d" stroke-width="1.5"/><circle cx="59" cy="-12" r="1.8" fill="#1e2226"/><path d="M64 -8 q12 -2 16 -12" stroke="#9a9590" stroke-width="5" fill="none" opacity=".7" stroke-linecap="round"/>${[-30,-10,10,30].map(o=>`<line x1="${o}" y1="14" x2="${o-6}" y2="26" stroke="#3b2a1d" stroke-width="2.5"/>`).join('')}</g>`}
+function westShip(x,y){return `<g transform="translate(${x},${y})"><path d="M-70 0 L70 0 L58 18 L-58 18Z" fill="#2c2f35" stroke="#15171a" stroke-width="2"/><rect x="-60" y="-8" width="120" height="8" fill="#3c4048"/><path d="M-34 -8 L-34 -76 M30 -8 L30 -70" stroke="#2c2f35" stroke-width="3"/><path d="M-34 -70 L-12 -60 L-34 -50 M30 -64 L50 -56 L30 -48" fill="#d8d3c8" stroke="#2c2f35"/><rect x="-6" y="-36" width="12" height="28" fill="#5a5d63"/><circle cx="0" cy="-46" r="9" fill="#9a9590" opacity=".7"/><circle cx="8" cy="-60" r="12" fill="#9a9590" opacity=".55"/></g>`}
+function fortress(x1,x2,y){let d=`M${x1} ${y+44} L${x1} ${y}`;for(let x=x1;x<x2-1;x+=24)d+=` L${x+12} ${y} L${x+12} ${y+8} L${x+24} ${y+8} L${x+24} ${y}`;d+=` L${x2} ${y+44}Z`;
+  return `<path d="${d}" fill="#aaa59b" stroke="#6f6a62" stroke-width="2"/><path d="M${x1} ${y+22} L${x2} ${y+22}" stroke="#8d887f" stroke-width="1.5"/><path d="M${(x1+x2)/2-16} ${y+44} L${(x1+x2)/2-16} ${y+24} Q${(x1+x2)/2} ${y+10} ${(x1+x2)/2+16} ${y+24} L${(x1+x2)/2+16} ${y+44}Z" fill="#4a4440"/>`}
+function rider(x,y,k=.8){return `<g transform="translate(${x},${y}) scale(${k})" fill="#4a4440"><ellipse cx="0" cy="0" rx="16" ry="7"/><rect x="-13" y="4" width="3" height="12"/><rect x="9" y="4" width="3" height="12"/><path d="M13 -4 l10 -10 l4 3 l-8 10z"/><circle cx="-2" cy="-15" r="4.5"/><rect x="-5" y="-12" width="6" height="11"/><line x1="2" y1="-12" x2="10" y2="-32" stroke="#4a4440" stroke-width="2"/><path d="M10 -32 l8 3 l-8 4z" fill="#b8433a"/></g>`}
+function crowd(x0,n,torch){let g='';for(let i=0;i<n;i++){const x=x0+i*26+(i%2)*6, y=200-(i%3)*4;g+=`<g fill="#5b5046" opacity=".85"><circle cx="${x}" cy="${y-30}" r="7"/><path d="M${x-9} ${y} L${x-7} ${y-22} Q${x} ${y-26} ${x+7} ${y-22} L${x+9} ${y}Z"/><rect x="${x-8}" y="${y-34}" width="16" height="3" fill="#f4f1e8"/></g>`;
+  if(torch&&i%2===0) g+=`<line x1="${x+8}" y1="${y-14}" x2="${x+14}" y2="${y-44}" stroke="#5b4630" stroke-width="3"/>${flame(x+14,y-44,.45)}`;}return g}
+function burning(){return [[90,176],[230,180],[480,172]].map(([x,y])=>`<g><rect x="${x-30}" y="${y-20}" width="60" height="32" fill="#6b5a4f"/><path d="M${x-38} ${y-18} Q${x} ${y-52} ${x+38} ${y-18}Z" fill="#7b6650"/>${flame(x-8,y-30,.9)}${flame(x+14,y-26,.7)}</g>`).join('')}
+function warLayer(ev){
+  switch(ev.k){
+    case 'imjin_sea': return japShip(70,184)+japShip(190,190)+(S.region==='전라도'||S.flags.navy?turtleShip(530,192):japShip(530,190))+banner(20,208,'#c8323a');
+    case 'imjin_land': return burning()+banner(40,208,'#e8e2d0')+banner(560,208,'#c8323a')+banner(590,208,'#e8e2d0');
+    case 'raid': return japShip(110,184)+japShip(530,188)+flame(200,200,.9);
+    case 'manchu': return fortress(20,560,136)+banner(80,136,'#2f5d9a')+banner(200,136,'#e0b23a')+banner(380,136,'#c8323a')+banner(500,136,'#2f5d9a')+rider(640,160,.7)+rider(680,166,.7)+rider(720,158,.7);
+    case 'revolt': return crowd(14,8,true)+crowd(470,4,true)+(ev.banner?banner(120,180,'#c8323a',ev.banner):banner(120,180,'#f4f1e8'));
+    case 'west': return westShip(100,182)+westShip(530,178)+fortress(20,200,150)+banner(40,150,'#c8323a')+banner(150,150,'#2f5d9a');
+  }
+  return '';
+}
+const WARY=[[1592,1598],[1627,1627],[1636,1637],[1811,1812],[1862,1862],[1866,1866],[1871,1871],[1894,1894]];
+const FAMY=[[1670,1671],[1695,1696]];
+const inY=(arr,y)=>arr.some(([a,b])=>y>=a&&y<=b);
+function houseSVG(st,sid){
+  const giwa=(x,w,o=1)=>`<g opacity="${o}"><rect x="${x+12}" y="128" width="${w-24}" height="80" fill="#f4efe4" stroke="#6b4a32" stroke-width="2"/>${[0,1,2,3].map(i=>`<rect x="${x+12+(w-24)/4*i+8}" y="146" width="${(w-24)/4-16}" height="36" fill="#e6dcc7" stroke="#6b4a32" stroke-width="1.5"/>`).join('')}<path d="M${x-14} 132 Q${x+6} 122 ${x+24} 94 L${x+w-24} 94 Q${x+w-6} 122 ${x+w+14} 132 Q${x+w-20} 122 ${x+w/2} 122 Q${x+20} 122 ${x-14} 132Z" fill="#3e434b" stroke="#24272c" stroke-width="2"/><path d="M${x+24} 94 L${x+w-24} 94" stroke="#24272c" stroke-width="5"/><rect x="${x+6}" y="206" width="${w-12}" height="8" fill="#a8a59c"/></g>`;
+  const choga=(x,w)=>`<rect x="${x+12}" y="140" width="${w-24}" height="70" fill="#d8bf8f" stroke="#8a6b45" stroke-width="2"/><rect x="${x+w/2-14}" y="160" width="28" height="50" fill="#a07a4c" stroke="#6e5130" stroke-width="1.5"/><path d="M${x-6} 146 Q${x+4} 98 ${x+w/2} 92 Q${x+w-4} 98 ${x+w+6} 146 Q${x+w/2} 134 ${x-6} 146Z" fill="#d6b25b" stroke="#a8853b" stroke-width="2"/><path d="M${x+16} 120 Q${x+w/2} 104 ${x+w-16} 120" stroke="#a8853b" stroke-width="1.5" fill="none"/>`;
+  if(st==='yangban') return giwa(700,250);
+  if(st==='jungin') return giwa(730,200);
+  if(st==='sangmin') return choga(740,170);
+  if(sid==='baek') return `<g transform="translate(60,0)">${choga(760,130)}</g>`;
+  return giwa(720,240,.55)+`<g>${choga(780,120)}</g>`;
+}
+function renderScene(){
+  if(!S) return;
+  const y=S.year, ev=sceneEvent();
+  const si=ev&&ev.winter?3:Math.max(0,lastSeason);
+  const war=!!ev&&ev.k!=='famine', fam=!!ev&&ev.k==='famine';
+  const el=$('scene'), cw=el.clientWidth||1000, chh=el.clientHeight||256;
+  const VW=Math.max(1000,Math.round(256*cw/chh)), off=(VW-1000)/2;
+  const ground = fam?'#c4a77e':['#a9c98a','#86b46e','#cfa65e','#e4e9ec'][si];
+  const sky = war?'#e3c4b6':['#d6e9ef','#c6e2ef','#e9dcc4','#dfe6ec'][si];
+  const tree = ['#f3b8c8','#5f9a58','#d98a3e','#f4f6f7'][si];
+  // 사람들
+  const ppl=[];
+  const fam0 = S.birthStatus;
+  if(S.parents>0&&S.age<22){
+    if(!S.flags.dadGone) ppl.push({role:'아버지',sex:'m',age:S.age+28,st:fam0,official:S.familyJob==='official',grade:6,job:S.familyJob});
+    if(!S.flags.momGone) ppl.push({role:'어머니',sex:'f',age:S.age+24,st:fam0});
+  }
+  ppl.push({role:'나',me:true,sex:S.sex,age:S.age,st:S.status,official:S.job==='official',grade:S.grade,job:S.job,dead:!S.alive});
+  if(S.spouse) ppl.push({role:S.sex==='m'?'아내':'남편',sex:S.sex==='m'?'f':'m',age:S.age+(S.sex==='m'?-3:3),st:S.spouse.status==='cheonmin'?'cheonmin':(S.spouse.status||S.status),dead:!S.spouse.alive,name:S.spouse.name});
+  S.kids.slice().sort((a,b)=>a.born-b.born).forEach(k=>ppl.push({role:k.sex==='m'?'아들':'딸',sex:k.sex,age:y-k.born,st:k.status,dead:!k.alive,name:k.name}));
+  const show=ppl.slice(0,9);
+  const gap=Math.min(96,600/Math.max(1,show.length));
+  let x0 = 360-(show.length-1)*gap/2;
+  let people='', labels='';
+  show.forEach((p,i)=>{
+    const x=x0+i*gap, stg=stageOf(p.age), k = stg==='baby'?1:stg==='child'?.7:.92;
+    people+=`<g transform="translate(${x},212) scale(${k})" ${p.dead?'filter="url(#gray)" opacity=".35"':''}>${personSVG(p)}</g>`;
+    if(p.me) people+=`<path d="M${x-7} ${212-(stg==='baby'?70:stg==='child'?122:160)} l7 10 l7 -10z" fill="#b0362a"/>`;
+    const lab = p.me?`나 · ${p.age}세`:`${p.role}${p.name?' '+p.name:''}`;
+    labels+=`<text x="${x}" y="236" class="sc-lab${p.me?' me':''}">${esc(lab)}</text>`;
+    if(p.st==='cheonmin'&&!p.me&&!p.dead&&p.role!=='아버지'&&p.role!=='어머니') labels+=`<text x="${x}" y="249" class="sc-sub">노비</text>`;
+    if(p.dead&&!p.me) labels+=`<text x="${x}" y="249" class="sc-sub">세상을 떠남</text>`;
+  });
+  const smoke = ev&&['imjin_land','imjin_sea','raid'].includes(ev.k)?`<g opacity=".5">${[[760,70,26],[800,52,34],[850,66,24],[150,80,22],[180,60,28]].map(([cx,cy,r])=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#8f8a86"/>`).join('')}</g>`:'';
+  const famT = ev?`<g><rect x="14" y="14" width="${(ev.t+y).length*15+34}" height="30" rx="15" fill="#fffdf6" opacity=".85"/><text x="28" y="35" class="sc-tag">${esc(ev.t)} · ${y}년</text></g>`:'';
+  const seaBand = ev&&ev.sea?`<rect y="150" width="${VW}" height="60" fill="#7fb0c6"/>${[...Array(Math.ceil(VW/80))].map((_,i)=>`<path d="M${i*80} ${165+(i%3)*12} q10 -6 20 0 q10 6 20 0" stroke="#e9f3f7" stroke-width="2" fill="none" opacity=".8"/>`).join('')}`:'';
+  const cracks = fam?`<path d="M40 222 l30 8 l20 -6 l26 12 M300 230 l24 -6 l18 10 l30 -4 M560 220 l20 10 l28 -6 M820 232 l26 -8 l22 8" stroke="#8a6b45" stroke-width="2" fill="none"/>`:'';
+  const snow = si===3?[...Array(40)].map((_,i)=>`<circle cx="${(i*83)%1600}" cy="${(i*47)%200}" r="2.4" fill="#fff" opacity=".9"/>`).join(''):'';
+  el.style.background=sky;
+  el.innerHTML=`<svg viewBox="0 0 ${VW} 256" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <defs><filter id="gray"><feColorMatrix type="saturate" values="0"/></filter>
+    <style>.sc-lab{font:600 14px "Gowun Dodum",sans-serif;fill:#1e2226;text-anchor:middle;paint-order:stroke;stroke:#fffdf6;stroke-width:4px}.sc-lab.me{fill:#b0362a}.sc-sub{font:12px "Gowun Dodum",sans-serif;fill:#4a4d4c;text-anchor:middle;paint-order:stroke;stroke:#fffdf6;stroke-width:3px}.sc-tag{font:700 15px "Gowun Dodum",sans-serif;fill:#8a2a20}</style></defs>
+    <rect width="${VW}" height="256" fill="${sky}"/>
+    <g transform="scale(${VW/1000},1)">
+    <path d="M0 170 Q120 96 240 150 Q340 90 470 148 Q600 92 720 150 Q860 100 1000 140 L1000 256 L0 256Z" fill="#b8c9bd" opacity=".7"/>
+    <path d="M0 190 Q160 150 330 186 Q520 146 700 184 Q860 156 1000 178 L1000 256 L0 256Z" fill="#9db59c" opacity=".55"/></g>
+    ${seaBand}
+    <rect y="208" width="${VW}" height="48" fill="${ground}"/>${cracks}
+    <g transform="translate(${off},0)">
+    <circle cx="930" cy="48" r="24" fill="${war?'#d9734f':'#f6e3a1'}" opacity=".9"/>
+    ${ev?warLayer(ev):''}
+    ${houseSVG(S.status,S.sub.id)}
+    ${(war||fam)?`<g stroke="#6e5034" stroke-linecap="round" fill="none"><path d="M610 212 L610 150" stroke-width="8"/><path d="M610 172 L588 146 M610 160 L632 132 M610 150 L600 124 M598 158 L580 152 M624 146 L640 148" stroke-width="3"/></g>`:`<g><rect x="606" y="150" width="9" height="62" fill="#7a5236"/><circle cx="610" cy="140" r="28" fill="${tree}" stroke="#6b8f5a" stroke-width="1.5" opacity=".95"/></g>`}
+    ${smoke}${famT}
+    ${people}${labels}</g>${snow}
+  </svg>`;
+  $('scene').setAttribute('aria-label',`${dispName(S)}의 가족: `+show.map(p=>p.me?'나':p.role).join(', '));
+}
+
+/* =========================================================
+   생각 카드
+   ========================================================= */
+function makeRec(words){
+  return {id:Date.now()+''+Math.floor(Math.random()*1000),student:cfg.student,n:dispName(S),born:S.born,end:S.year,age:S.age,
+    b:S.birthStatus,f:S.status,job:JOBS[S.job].n,era:ERAS[S.eraKey].n,region:S.region,sub:S.sub.n,by1910:S.endedBy==='1910',
+    wealth:Math.round(S.wealth),debt:Math.round(S.debt),thoughts:S.reflections.map(r=>({a:r.a,v:(r.t?`〔${r.t}〕 `:'')+r.v})),words};
+}
+function saveRec(r){const m=store.get('mb_mem',[]);const k=m.findIndex(x=>x.id===r.id);if(k>=0)m[k]=r;else m.unshift(r);store.set('mb_mem',m.slice(0,40))}
+const CARD_C={paper:'#eeede4',paper2:'#e3e1d4',ink:'#1e2226',soft:'#585c5b',line:'#cdc9b8',seal:'#b0362a',sealSoft:'#f1dcd6',yangban:'#4a3d8c',jungin:'#23766a',sangmin:'#9a6b1f',cheonmin:'#6e625a'};
+function wrapText(ctx,text,maxW){
+  const out=[];let line='';
+  for(const ch of String(text)){
+    if(ch==='\n'){out.push(line);line='';continue}
+    const t=line+ch;
+    if(ctx.measureText(t).width>maxW&&line){
+      const sp=line.lastIndexOf(' ');
+      if(sp>line.length*.5){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch}else{out.push(line);line=ch}
+    } else line=t;
+  }
+  if(line) out.push(line); return out;
+}
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+async function drawCard(r){
+  try{await Promise.all(['110px "Song Myung"','32px "Gowun Batang"','bold 32px "Gowun Batang"','28px "Gowun Dodum"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');const C=CARD_C;
+  const DSP='"Song Myung","Gowun Batang",serif',BOD='"Gowun Batang",serif',UI='"Gowun Dodum",sans-serif';
+  c.fillStyle=C.paper;c.fillRect(0,0,W,H);
+  c.strokeStyle=C.line;c.lineWidth=3;c.strokeRect(36,36,W-72,H-72);
+  // 인장
+  c.save();c.translate(W-170,150);c.rotate(-.07);c.fillStyle=C.sealSoft;c.strokeStyle=C.seal;c.lineWidth=5;rrect(c,-62,-62,124,124,12);c.fill();c.stroke();
+  c.fillStyle=C.seal;c.font=`46px ${DSP}`;c.textAlign='center';c.textBaseline='middle';
+  [['百',-27,-27],['萬',27,-27],['分',-27,27],['一',27,27]].forEach(([t,x,y])=>c.fillText(t,x,y));c.restore();
+  c.textAlign='left';c.textBaseline='alphabetic';
+  c.fillStyle=C.soft;c.font=`28px ${UI}`;c.fillText('백만분의 1 · 생각 카드',90,120);
+  c.fillStyle=C.seal;c.font=`bold 34px ${BOD}`;c.fillText(r.student?`${r.student}의 생각`:'나의 생각',90,172);
+  c.fillStyle=C.ink;c.font=`104px ${DSP}`;c.fillText(r.n,86,300);
+  c.fillStyle=C.soft;c.font=`30px ${UI}`;c.fillText(`${r.born}–${r.end}${r.by1910?' (1910년까지)':''} · ${r.by1910?'':'향년 '}${r.age}세 · ${r.region}`,90,356);
+  // 신분 배지
+  let x=90;const badge=(st)=>{c.font=`28px ${UI}`;const t=ST[st],w=c.measureText(t).width+36;c.fillStyle=C[st];rrect(c,x,384,w,46,23);c.fill();c.fillStyle='#fff';c.fillText(t,x+18,417);x+=w+12};
+  badge(r.b); if(r.f!==r.b){c.fillStyle=C.soft;c.font=`30px ${UI}`;c.fillText('→',x,418);x+=44;badge(r.f)}
+  c.fillStyle=C.ink;c.font=`30px ${BOD}`;const jt=wrapText(c,r.job,W-90-x-60)[0]||'';c.fillText(jt,x+6,418);
+  c.strokeStyle=C.line;c.lineWidth=2;c.beginPath();c.moveTo(90,474);c.lineTo(W-90,474);c.stroke();
+  // 생각들
+  c.fillStyle=C.ink;c.font=`40px ${DSP}`;c.fillText('생각 노트',90,540);
+  const top=580,bottom=H-330,th=r.thoughts||[];
+  let fs=34,lines,total;
+  const layout=(size)=>{c.font=`${size}px ${BOD}`;const arr=th.map(t=>({a:t.a,ls:wrapText(c,t.v,W-90-200)}));const lh=size*1.5;const h=arr.reduce((s,t)=>s+t.ls.length*lh+size*.6,0);return {arr,lh,h}};
+  for(fs=34;fs>=24;fs-=2){const L=layout(fs);lines=L;if(L.h<=bottom-top)break}
+  let yy=top+fs, shown=0;
+  if(!th.length){c.fillStyle=C.soft;c.font=`30px ${BOD}`;c.fillText('남긴 생각이 없어요. 선택할 때 생각 노트에 적어 보세요.',90,yy)}
+  for(const t of lines.arr){
+    if(yy+lines.lh*(t.ls.length-1)>bottom){break}
+    c.fillStyle=C.seal;c.font=`${Math.min(30,fs)}px ${UI}`;c.fillText(`${t.a}세`,90,yy);
+    c.fillStyle=C.ink;c.font=`${fs}px ${BOD}`;
+    t.ls.forEach((l,k)=>c.fillText(l,190,yy+k*lines.lh));
+    yy+=t.ls.length*lines.lh+fs*.6;shown++;
+  }
+  if(shown<th.length){c.fillStyle=C.soft;c.font=`26px ${UI}`;c.fillText(`… 그리고 생각 ${th.length-shown}개 더`,190,Math.min(yy,bottom+30))}
+  // 한마디
+  c.fillStyle=C.paper2;rrect(c,90,H-290,W-180,170,16);c.fill();
+  c.fillStyle=C.soft;c.font=`26px ${UI}`;c.fillText(`${r.n}에게 한마디`,124,H-240);
+  c.fillStyle=C.ink;c.font=`34px ${BOD}`;(wrapText(c,r.words||'—',W-250).slice(0,2)).forEach((l,k)=>c.fillText(l,124,H-190+k*50));
+  c.fillStyle=C.soft;c.font=`24px ${UI}`;c.fillText(wrapText(c,`${r.era} · 마지막 재산 쌀 ${r.wealth??0}섬${r.debt?` · 남은 빚 ${r.debt}섬`:''} · ${r.sub}`,W-180)[0],90,H-72);
+  return cv;
+}
+async function saveCanvas(cv,fname,msgEl){
+  const say=t=>{if(msgEl)msgEl.textContent=t};
+  let dl=null; try{dl = window.claude&&window.claude.use ? await window.claude.use('downloads') : null}catch(e){dl=null}
+  if(!dl){say('여기서는 바로 저장할 수 없어요. 카드 이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.');return}
+  cv.toBlob(async b=>{
+    if(!b){say('카드를 만들지 못했어요. 이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.');return}
+    try{await dl.save({filename:fname,data:b});say('카드를 저장했어요.')}
+    catch(e){say(e&&e.code==='declined'?'저장을 취소했어요.':e&&e.code==='rate_limited'?'저장 창이 이미 열려 있어요. 잠시 뒤에 다시 눌러 주세요.':'저장하지 못했어요. 이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.')}
+  },'image/png');
+}
+
+/* =========================================================
+   시작
+   ========================================================= */
+function start(){
+  cfg.student=($('studentName').value||'').trim(); store.set('mb_student',cfg.student);
+  S=newLife(); skipping=false; notePaused=false; editPaused=false; lastSeason=-1;
+  document.body.classList.add('ingame'); $('narr').classList.remove('min'); $('narrMin').textContent='접기'; peers=[0,1,2,3].map(()=>newPeer(S.year,S.eraKey)); queue=[]; prog=0; ended=false;
+  $('start').hidden=true; $('ending').hidden=true; $('game').hidden=false; $('log').innerHTML=''; window.scrollTo(0,0);
+  const n=dispName(S);
+  log(`${S.year}년(${reign(S.year)}), ${S.region}의 ${S.sub.n}에서 ${S.sex==='m'?'사내아이':'계집아이'}로 태어났다. 이름은 ${n}.`,'life',true);
+  if(S.status==='cheonmin') log('태어나는 순간부터 주인의 노비 문서에 이름이 올랐다. 부모가 노비이면 자식도 노비가 된다.','status',true);
+  else if(S.status==='yangban'&&S.sex==='m') log('대를 이을 아들이라며 사랑방 어른들이 크게 기뻐했다.','family');
+  else if(S.sex==='f') log(S.status==='yangban'?'딸이라 족보에는 이름 대신 남편의 이름이 오르게 될 것이다.':'딸이 태어나자 어머니는 조용히 아이를 안았다.','family');
+  running=true; speed=1; auto=$('autoTg').checked;
+  render(); requestAnimationFrame(dock);
+}
+function goHome(){document.body.classList.remove('ingame');running=false;$('game').hidden=true;$('ending').hidden=true;$('start').hidden=false;renderMem();window.scrollTo(0,0)}
+let clearArm=false;
+function renderMem(){
+  const m=store.get('mb_mem',[]); $('memorialBox').hidden=!m.length;
+  const g=$('memList'); g.innerHTML='';
+  m.forEach(x=>{
+    x.thoughts=x.thoughts||[];
+    const fig=document.createElement('figure');
+    fig.innerHTML=`<img alt="${esc(x.n)}의 생각 카드"><figcaption>${x.student?esc(x.student)+' · ':''}<b>${esc(x.n)}</b> · ${ST[x.b]}${x.b!==x.f?'→'+ST[x.f]:''} · ${x.born}–${x.end}<br>생각 ${x.thoughts.length}개</figcaption><button class="btn">이 카드 저장</button><span class="msg"></span>`;
+    g.appendChild(fig);
+    drawCard(x).then(cv=>{fig.querySelector('img').src=cv.toDataURL('image/png');fig.querySelector('button').onclick=()=>saveCanvas(cv,`생각카드_${x.n}.png`,fig.querySelector('.msg'))});
+  });
+}
+function setupStart(){
+  const ec=$('eraChips');
+  Object.entries(ERAS).forEach(([k,v])=>{const b=document.createElement('button');b.className='chip';b.textContent=v.n+(v.range?` (${v.range[0]}~)`:'');b.onclick=()=>{cfg.era=k;syncStart()};b.dataset.k=k;ec.appendChild(b)});
+  const lc=$('lenChips');
+  Object.entries(LENS).forEach(([k,v])=>{const b=document.createElement('button');b.className='chip';b.textContent=v.n;b.dataset.k=k;b.onclick=()=>{cfg.len=k;syncStart()};lc.appendChild(b)});
+  $('classMode').onchange=e=>cfg.classMode=e.target.checked;
+  $('bornBtn').onclick=start;
+  $('studentName').value=store.get('mb_student','');
+  $('clearCards').onclick=()=>{
+    if(!clearArm){clearArm=true;$('clearCards').textContent='정말 지울까요? 한 번 더 누르세요';setTimeout(()=>{clearArm=false;$('clearCards').textContent='카드 모두 지우기'},4000);return}
+    store.set('mb_mem',[]);clearArm=false;$('clearCards').textContent='카드 모두 지우기';renderMem();
+  };
+  setupNarr();
+  $('skipBtn').onclick=()=>{if(!S||!S.alive||modalOpen)return;skipping=!skipping;if(skipping)running=true;renderBar()};
+  // 게임 막대
+  const fb=$('focusBox');
+  [['work','일'],['study','공부'],['family','가족'],['rest','쉬기']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.f=k;b.onclick=()=>{S.focus=k;renderBar()};fb.appendChild(b)});
+  const sp=$('speedBox');
+  [[0,'❚❚'],[1,'1×'],[2,'2×'],[4,'4×'],[8,'8×']].forEach(([s,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.s=s;b.setAttribute('aria-label',s?`${s}배 빨리감기`:'멈춤');b.onclick=()=>{if(!S||!S.alive)return;skipping=false;if(s===0){running=false}else{running=true;speed=s}renderBar()};sp.appendChild(b)});
+  $('autoTg').onchange=e=>auto=e.target.checked;
+  document.addEventListener('keydown',e=>{if(e.code==='Space'&&S&&S.alive&&!modalOpen&&!$('game').hidden&&e.target.tagName!=='TEXTAREA'&&!e.target.isContentEditable&&e.target.tagName!=='INPUT'){e.preventDefault();running=!running;renderBar()}});
+  syncStart(); renderMem();
+}
+function syncStart(){
+  $('eraChips').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cfg.era));
+  $('lenChips').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cfg.len));
+  $('eraNote').textContent=ERAS[cfg.era].note;
+  let w=ERAS[cfg.era].w;
+  if(!w){w={yangban:0,jungin:0,sangmin:0,cheonmin:0};['early','war','late','open'].forEach(k=>Object.keys(w).forEach(s=>w[s]+=ERAS[k].w[s]/4))}
+  const tot=Object.values(w).reduce((a,b)=>a+b,0);
+  $('ratioBar').innerHTML=['yangban','jungin','sangmin','cheonmin'].map(s=>{const p=Math.round(w[s]/tot*100);return `<div class="r-${s==='yangban'?'yb':s==='jungin'?'jm':s==='sangmin'?'sm':'cm'}" style="flex-basis:${p}%" title="${ST[s]} ${p}%">${p>=6?ST[s]+' '+p+'%':''}</div>`}).join('');
+}
+setupStart();
+requestAnimationFrame(loop);
+</script>
+
+</body></html>

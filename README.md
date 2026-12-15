@@ -38,3 +38,12 @@
 | 수학 | 직사각형의 넓이 | [직사각형 넓이 구하기](https://jang51053-lgtm.github.io/5gradegame/square1.html) |
 | 사회 | 우리나라의 지형 | [3D 도마뱀 어드벤처](https://jang51053-lgtm.github.io/5gradegame/lizard.html) |
 | 쉬는 시간 | 점프 | [슈퍼 페어리 점프](https://jang51053-lgtm.github.io/5gradegame/jumpjump.html) |
+| 사회 | 한국사 종합, 선사 시대부터 고려까지 | [역사테일](https://jang51053-lgtm.github.io/5gradegame/history-tale.html) |
+| 사회 | 선사 시대부터 고려까지 | [한국사 밈 피하기](https://jang51053-lgtm.github.io/5gradegame/history-meme.html) |
+| 사회 | 조선의 신분제 | [백만분의 1](https://jang51053-lgtm.github.io/5gradegame/one-in-a-million.html) |
+| 사회 | 동학 농민 운동 | [1894 봉기의 길](https://jang51053-lgtm.github.io/5gradegame/uprising-1894.html) |
+| 사회 | 일제 강점기의 생활 | [경성의 달걀 도둑](https://jang51053-lgtm.github.io/5gradegame/gyeongseong.html) |
+| 사회 | 3·1 운동 | [그날의 함성 · 아우내 장터](https://jang51053-lgtm.github.io/5gradegame/aunae.html) |
+| 수학 | 소수의 사칙연산 | [소수 전선 · AFTERIMAGE](https://jang51053-lgtm.github.io/5gradegame/afterimage.html) |
+| 쉬는 시간 | 런앤건 | [호랑이 돌격대](https://jang51053-lgtm.github.io/5gradegame/tiger-squad.html) |
+| 미술 | 그리기와 전시 | [모퉁이 화실](https://jang51053-lgtm.github.io/5gradegame/corner-studio.html) |

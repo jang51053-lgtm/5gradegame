@@ -1,0 +1,1890 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>그날의 함성 · 아우내 장터</title>
+<style>
+:root{color-scheme:dark;--ink:#231a14;--paper:#f5e5c8;--muted:#d7bea0;--edge:#a38365;--panel:#2e241ce9;--red:#923f32}
+*{box-sizing:border-box}html,body,main{width:100%;height:100%;margin:0;overflow:hidden}body{background:#39372c;color:var(--paper);font:15px/1.44 system-ui,"Malgun Gothic",sans-serif}main{position:relative;height:100dvh;isolation:isolate}canvas{position:absolute;inset:0;display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+[hidden]{display:none!important}h1,h2,p{margin:0}h1,h2{font-family:"Batang",Georgia,serif;line-height:1.1}button,select,input{font:inherit}button{min-height:40px;padding:8px 12px;color:var(--paper);background:#362b22;border:1px solid #8f7054;border-radius:5px;font-weight:700;cursor:pointer}button:hover{background:#4e392c}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #ffda91;outline-offset:2px}button.primary{background:var(--red);border-color:#c98a71}button:disabled{opacity:.52;cursor:default}a{color:#f5cb91}
+#settingsButton{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));background:var(--panel)}
+.hud{position:absolute;z-index:2;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));width:min(390px,calc(100vw - 102px));padding:8px 11px;background:var(--panel);border-left:2px solid #a4805c;pointer-events:none;font-variant-numeric:tabular-nums}
+.headline{display:flex;gap:4px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.hud p{margin-top:4px;color:var(--muted);font-size:13px}.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}.gauge{padding:3px 5px;background:#503e2e;font-size:11px;white-space:nowrap}.gauge.danger{box-shadow:inset 0 0 0 1px #ef947a}.gauge.near{color:#ffe09a}.bar{display:block;margin-top:3px;height:5px;background:#221910;overflow:hidden}.bar i{display:block;height:100%;width:var(--value,0%);background:#d6a15e}.danger .bar i{background:#e59172}
+#controls{position:absolute;z-index:2;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:10px;pointer-events:none}#controls.reverse{flex-direction:row-reverse}.controls-actions{display:flex;align-items:center;gap:6px;margin-left:auto}.reverse .controls-actions{margin-left:0;margin-right:auto}#controls button,#stick{pointer-events:auto;touch-action:none}#controls kbd{background:#211b15bd;border:1px solid #997b59;padding:3px 6px;border-radius:3px;font:12px system-ui,sans-serif}#dpad{display:grid;grid-template-columns:repeat(3,43px);gap:3px}#dpad button{padding:0;font-size:18px}#dpad button:first-child{grid-column:2}#dpad button:nth-child(2){grid-column:1;grid-row:2}#dpad button:nth-child(3){grid-column:2;grid-row:2}#dpad button:last-child{grid-column:3;grid-row:2}#stick{position:relative;width:108px;height:108px;border:1px solid var(--edge);background:#32291dc9;border-radius:50%}#knob{position:absolute;top:50%;left:50%;width:42px;height:42px;margin:-21px;border:1px solid #e1c1a1;background:#a17955;border-radius:50%;pointer-events:none}
+#tools{position:absolute;z-index:2;left:50%;bottom:calc(63px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:var(--panel);border:1px solid #816344;border-radius:5px}#tools button{display:grid;place-items:center;gap:3px;min-width:42px;padding:4px 5px;font-size:13px;line-height:1}#tools button[aria-pressed=true]{border-color:#ffce90;background:#684936}#tools b{font:20px/15px monospace}.swatch{width:17px;height:12px;border:1px solid #ebd0a7;border-radius:2px}
+.shade{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:12px;background:#231a13ae;overflow:auto}.card{width:min(540px,100%);max-height:100%;overflow:auto;padding:clamp(15px,4vw,30px);background:#2c221bed;border:1px solid var(--edge);box-shadow:0 10px 42px #1a160e90;border-radius:7px}.card h2{font-size:clamp(25px,5vw,42px)}.card p{margin:10px 0;color:var(--muted)}.caption{color:#e5be99;font-size:13px;letter-spacing:.04em}.row{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.field{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;margin-top:10px}.field select,.field input[type=number]{min-width:0;background:#392b20;color:var(--paper);border:1px solid #86674c;padding:5px;border-radius:4px}.field input[type=checkbox]{justify-self:start}.result{padding:7px 9px;border-left:2px solid #d6a06f;background:#483222}
+#title{z-index:1;display:flex;align-items:flex-end;justify-content:flex-start;padding:clamp(14px,5vw,64px);background:linear-gradient(12deg,#23190fd9 0%,transparent 66%)}.title-copy h1{font-size:clamp(38px,8vw,86px);text-shadow:2px 4px 0 #292017}.title-copy .caption,.title-copy p{text-shadow:0 1px 3px #1c130c,0 0 8px #1c130c}.title-copy .caption{font-size:14px;color:#f3d6b0}.title-copy p{margin:7px 0 14px;color:#f9e3be}.title-copy .caption{display:block;margin-bottom:5px}
+.modal #controls,.modal #tools,.modal .hud,.modal #settingsButton,.modal #rallyCall{visibility:hidden}
+@media(max-width:600px){.hud{font-size:13px;padding:6px 7px}.hud p{font-size:11px}#controls kbd{display:none}.title-copy p{max-width:280px}}
+@media(max-height:450px) and (min-width:560px){.hud p{font-size:11px}#stick{width:87px;height:87px}#dpad button{min-height:32px}}
+#tools{top:calc(10px + env(safe-area-inset-top));bottom:auto;gap:8px;padding:5px 8px 3px;z-index:4}
+#tools button{display:grid;place-items:center;gap:4px;min-width:48px;padding:0 2px 3px;background:none;border:0;touch-action:manipulation}
+#tools button[aria-pressed=true]{color:#ffe1a7;background:none}
+#tools .swatch{display:block;width:41px;height:41px;border:4px solid #a68967;border-radius:50%;background:radial-gradient(ellipse at 29% 24%,#ffffff64 0 8%,transparent 13%),var(--paint);box-shadow:0 2px 0 #1c130c,inset 0 0 0 2px #25160e70}
+#tools button[aria-pressed=true] .swatch{border-color:#f5d497;outline:2px solid #f1c786;outline-offset:1px}
+@media(max-width:900px) and (min-width:561px){.drawing .hud{width:min(250px,calc((100vw - 190px)/2 - 16px))}}
+@media(max-width:560px){.drawing .hud{top:calc(86px + env(safe-area-inset-top))}}
+@media(max-width:600px){.controls-actions{gap:4px;flex-wrap:wrap;justify-content:flex-end}#controls .controls-actions button{padding:6px 8px;font-size:13px}.reverse .controls-actions{justify-content:flex-start}}
+.gauge[data-group]{color:var(--paper);min-height:0;pointer-events:auto;text-align:left}
+.gauge[data-group][aria-pressed=true]{outline:1px solid #f6ce88;background:#79543a}
+#rallyMap{pointer-events:auto}
+#gauges{grid-template-columns:max-content}
+#rallyGuide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0 0;padding:0;list-style:none}
+#rallyGuide li{padding:3px 5px;border-bottom:2px solid #765b45;color:var(--muted);font-size:11px;text-align:center}
+#rallyGuide li[aria-current=step]{border-color:#ffda91;background:#61432c;color:#fff0d2;font-weight:700}
+#rallyGuide li[data-done=true]{border-color:#aebb96;color:#e0e8cb}
+#rallyScore{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin-top:6px;padding:4px 8px;border:1px solid #ba9668;background:#241b15;color:#fae2b2}
+#rallyScore strong{font-size:clamp(20px,3vw,29px);line-height:1.1;white-space:nowrap}
+#rallyScore span{font-size:11px;color:#e2cbab}
+#rallyCall{position:absolute;z-index:2;top:clamp(147px,25%,240px);left:50%;width:max-content;max-width:92%;transform:translateX(-50%);pointer-events:none;text-align:center;color:#fff0c8;text-shadow:0 2px 0 #281811,0 0 10px #332118;animation:rally-call 1.15s ease-out both}
+#rallyCall strong{display:block;padding:2px 14px 4px;border-block:1px solid #d0a771;background:#483021e8;font-family:"Batang",Georgia,serif;font-size:clamp(23px,4.6vw,48px);line-height:1.12}
+#rallyCall span{display:block;font-size:clamp(12px,2vw,16px);font-weight:700}
+@keyframes rally-call{0%{opacity:0;transform:translate(-50%,7px) scale(.94)}15%,65%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-8px) scale(1)}}
+@media(prefers-reduced-motion:reduce){#rallyCall{animation:none}}
+#record{background:#231a13c4}
+#recordTitle:focus,#phaseName:focus{outline:none}
+@media(max-height:450px){#rallyScore{margin-top:3px;padding:2px 8px}#rallyScore strong{font-size:18px}#rallyGuide{margin-top:4px}#rallyGuide li{padding:1px 4px;font-size:10px}#gauges{margin-top:3px}#gauges .gauge{padding:2px 6px}}
+.gauge[data-group]{font-size:12px}
+@media(pointer:coarse){.gauge[data-group]{min-height:36px;padding:7px 8px}#controls button{min-height:44px}}
+#record .card{width:min(600px,100%)}
+#recordTitle{margin-top:5px}
+#result{margin:15px 0;background:#3b2b21}
+#result h3,#historyTitle{margin:0;color:#f4d9ac;font-size:15px}
+#resultStory{margin:5px 0 10px}
+#result .result-score{padding:6px 8px;background:#5e412b;color:#ffe2ad;font-weight:700}
+#resultStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}
+#resultStats div{padding:5px 8px;background:#2f241c}
+#resultStats dt{color:var(--muted);font-size:11px}
+#resultStats dd{margin:0;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+#record .history-note{font-size:12px}
+#record .row button{flex:1 1 auto}
+@media(max-width:400px){#record .row button{font-size:13px}}
+@media(max-width:460px){#tools{left:calc(10px + env(safe-area-inset-left));transform:none}}
+</style>
+</head>
+<body><main id="game">
+<canvas id="screen" aria-label="픽셀 아트로 그린 아우내 장터"></canvas>
+<button id="settingsButton" type="button" aria-label="설정 열기">⚙ 설정</button>
+<section class="hud" id="hud" hidden aria-label="게임 상태">
+<div class="headline"><strong id="phaseName" tabindex="-1"></strong><strong id="clock"></strong><span id="stock"></span></div>
+<div id="rallyScore" hidden><strong>총점 <output id="liveScore" aria-live="off">0</output></strong><span id="scoreBreakdown"></span></div>
+<div id="gauges" class="gauges" hidden>
+<button class="gauge" data-group="0" aria-pressed="false"><span>골목</span><span class="bar"><i></i></span></button>
+<button class="gauge" data-group="1" aria-pressed="false"><span>장터</span><span class="bar"><i></i></span></button>
+<button class="gauge" data-group="2" aria-pressed="false"><span>나루</span><span class="bar"><i></i></span></button>
+</div><ol id="rallyGuide" aria-label="만세 시위 진행 순서" hidden><li>주민 합류</li><li>만세 외치기</li><li>피신하기</li></ol>
+<p id="prompt"></p><span id="rallyAnnouncement" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span></section>
+<div id="rallyCall" aria-hidden="true" hidden><strong>대한 독립 만세!</strong><span id="rallyCallDetails"></span></div>
+<section id="controls" hidden aria-label="조작">
+<div id="stick" hidden aria-label="터치 조이스틱"><div id="knob"></div></div>
+<div id="dpad" hidden aria-label="방향 버튼"><button data-dir="up" aria-label="위">▲</button><button data-dir="left" aria-label="왼쪽">◀</button><button data-dir="down" aria-label="아래">▼</button><button data-dir="right" aria-label="오른쪽">▶</button></div>
+<div class="controls-actions"><kbd id="keyboardHint" hidden>이동 WASD · 행동 E</kbd><button id="rallyMap" type="button" hidden>전체 지도</button><button id="retreat" type="button" aria-keyshortcuts="R" hidden>피신하기</button><button id="action" class="primary" aria-keyshortcuts="E"></button><button id="pauseButton" aria-label="일시정지">Ⅱ</button></div>
+</section>
+<section id="tools" hidden aria-label="태극기 그리기 도구">
+<button data-tool="red" aria-pressed="false"><span class="swatch" style="--paint:#ab433c" aria-hidden="true"></span>빨강</button>
+<button data-tool="blue" aria-pressed="false"><span class="swatch" style="--paint:#355989" aria-hidden="true"></span>파랑</button>
+<button data-tool="black" aria-pressed="false"><span class="swatch" style="--paint:#282420" aria-hidden="true"></span>검정</button>
+</section>
+<div id="title" class="shade"><div class="title-copy"><span class="caption">1919년 4월 1일 · 천안 아우내</span><h1>그날의 함성</h1><p>장을 찾은 사람들과 함께 만세를 외치세요.</p><button class="primary" id="start">이야기 시작</button></div></div>
+<div id="pause" class="shade" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden><div class="card"><h2 id="pauseTitle">일시정지</h2><div class="row"><button class="primary" id="resume">계속하기</button><button id="pauseSettings">설정</button></div></div></div>
+<div id="settings" class="shade" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden><form id="settingsForm" class="card"><h2 id="settingsTitle">설정</h2>
+<label class="field">장터 화면<select id="cameraMode"><option value="auto">자동</option><option value="follow">인물 따라가기</option><option value="wide">장터 전체</option></select></label>
+<label class="field">화면 조작<select id="touchMode"><option value="auto">자동</option><option value="stick">조이스틱</option><option value="dpad">방향 버튼</option><option value="none">숨기기</option></select></label>
+<label class="field">이동 버튼 위치<select id="hand"><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label>
+<div class="row"><button id="sound" type="button">소리 켜짐</button><button id="full" type="button" hidden>전체 화면</button><button id="adminButton" type="button" hidden>관리자 모드</button><button class="primary" type="submit">닫기</button></div></form></div>
+<div id="admin" class="shade" role="dialog" aria-modal="true" aria-labelledby="adminTitle" hidden><form id="adminForm" class="card"><h2 id="adminTitle">관리자 모드</h2>
+<label class="field">시작 장면<select id="adminPhase"><option value="draw">태극기 그리기</option><option value="market">태극기 배부</option><option value="rally" selected>만세 시위</option><option value="record">역사 기록</option></select></label>
+<label class="field">태극기 수<input id="adminFlags" type="number" min="0" max="36" value="6" required></label>
+<label class="field">배부 제한 시간(초)<input id="adminTime" type="number" min="1" max="600" value="75" required></label>
+<label class="field">배부 단계 헌병 감시<input id="adminGuards" type="checkbox" checked></label>
+<div class="row"><button id="adminBack" type="button">설정으로</button><button class="primary" type="submit">이 장면 테스트</button></div></form></div>
+<div id="record" class="shade" role="dialog" aria-modal="true" aria-labelledby="recordTitle" hidden>
+<div class="card"><span class="caption">1919년 4월 1일 · 천안 아우내 장터</span><h2 id="recordTitle" tabindex="-1">그날의 기록</h2>
+<section id="result" class="result" aria-labelledby="resultTitle" hidden>
+<h3 id="resultTitle">이번 시위</h3><p id="resultStory"></p>
+<p id="scoreResult" class="result-score"></p>
+<dl id="resultStats">
+<div><dt>태극기를 받은 주민 중 합류</dt><dd id="resultJoined"></dd></div>
+<div><dt>현장에서 새로 합류</dt><dd id="resultVolunteers"></dd></div>
+<div><dt>만세를 외친 횟수</dt><dd id="resultChants"></dd></div>
+<div><dt>피신로에 도착한 일행</dt><dd id="resultEscaped"></dd></div>
+<div><dt>연행된 주민</dt><dd id="resultCaptured"></dd></div>
+</dl>
+</section>
+<h3 id="historyTitle">아우내 장터의 역사 기록</h3><p id="history">조인원이 독립선언서를 읽고 대한 독립 만세를 선창하자, 장터에 모인 사람들이 태극기를 흔들며 함께 만세를 외쳤습니다. 일제 헌병의 발포로 희생자가 나왔고, 일부 참가자들은 헌병주재소로 가서 항의했습니다.</p>
+<p class="history-note">배부 구역, 주민 캐릭터, 플레이 결과는 게임을 위해 각색했습니다.</p>
+<a href="https://hgis.history.go.kr/samil/IDS/DEMONS/a_00351" target="_blank" rel="noopener noreferrer">국사편찬위원회 아우내 장터 시위 기록</a>
+<div class="row"><button id="retryRally" class="primary" type="button" hidden>만세 시위 다시 하기</button><button id="again" type="button">처음부터 다시</button></div>
+</div></div>
+<script>
+"use strict";
+const ENABLE_ADMIN_MODE = true; // 설정 창의 "관리자 모드" 버튼으로 장면을 골라 시작합니다.
+const $ = id => document.getElementById(id);
+const hide = (id,value) => {$(id).hidden=value;};
+const screen = $("screen"), surface=screen.getContext("2d");
+const sceneWidth=760, sceneHeight=386;
+const sceneryScale=2;
+const marketOffset=420, marketWidth=sceneWidth+marketOffset*2;
+const districts=[
+  {name:"포목 골목",from:0,to:marketOffset},
+  {name:"아우내 장터",from:marketOffset,to:marketOffset+sceneWidth},
+  {name:"나루터 길",from:marketOffset+sceneWidth,to:marketWidth}
+];
+const districtAt=x=>districts.find(zone=>x<zone.to)||districts[2];
+const flagPaper={x:76,y:54,w:328,h:218};
+const flagMarks=[
+  {key:"geon",x:.25,y:.25,tilt:-1,lines:[0,0,0]},
+  {key:"gam",x:.75,y:.25,tilt:1,lines:[1,0,1]},
+  {key:"ri",x:.25,y:.75,tilt:1,lines:[0,1,0]},
+  {key:"gon",x:.75,y:.75,tilt:-1,lines:[1,1,1]}
+];
+const toolNames={red:"빨강",blue:"파랑",geon:"건",gon:"곤",gam:"감",ri:"리"};
+const colors={red:"#ab433c",blue:"#355989"};
+const civilianCoats=["#d4c4a3","#babb9e","#968477","#a49a77","#727a63","#9a8c87","#c69e79","#777a7b","#8d7d66","#beaa85"];
+const pedestrians=[
+  [marketOffset+253,226,"포목점 주인","vendor"], [marketOffset+300,206,"나물 장수","basket"],
+  [marketOffset+325,239,"옹기 장수","potter"], [marketOffset+357,199,"쌀 짐꾼","porter"],
+  [marketOffset+403,233,"장날 손님","elder"], [marketOffset+444,212,"곡식 장수","vendor"],
+  [marketOffset+487,245,"수레꾼","porter"], [marketOffset+530,202,"기름집 단골","basket"],
+  [marketOffset+210,257,"보부상","porter"], [marketOffset+579,247,"주막 일꾼","vendor"],
+  [marketOffset+388,270,"나무 장수","porter"], [marketOffset+468,278,"심부름꾼","runner"],
+  [85,257,"바느질하는 주민","vendor"], [161,205,"청년 연락원","runner"],
+  [237,265,"빨래하던 주민","basket"], [333,217,"노인 장꾼","elder"],
+  [marketWidth-365,230,"나룻배 사공","fisher"], [marketWidth-285,278,"갈대 엮는 주민","vendor"],
+  [marketWidth-185,206,"나루터 짐꾼","porter"], [marketWidth-83,253,"장을 보러 온 주민","elder"]
+];
+const rallyNames=["골목","장터","나루"];
+const rallyMap=[
+  "...................",
+  ".###..##..##..###..",
+  ".###..##..##..###..",
+  ".............###...",
+  "..##..###..........",
+  "..##..###..###..##.",
+  "...........###..##.",
+  ".###..##...........",
+  ".###..##..##..###..",
+  "..................."
+];
+const alleyWidth=56,alleyHeight=33,alleyTop=36;
+const rallyWidth=rallyMap[0].length*alleyWidth;
+const alleyNodes=rallyMap.flatMap((row,y)=>[...row].map((tile,x)=>tile==="."?{
+  x:(x+.5)*alleyWidth,y:alleyTop+(y+.5)*alleyHeight,col:x,row:y
+}:null));
+const nodeAt=(col,row)=>col>=0&&col<rallyMap[0].length?alleyNodes[row*rallyMap[0].length+col]??null:null;
+const nodeFor=point=>nodeAt(Math.floor(point.x/alleyWidth),Math.floor((point.y-alleyTop)/alleyHeight));
+const walkableAlley=alleyNodes.filter(Boolean);
+for(const node of walkableAlley){
+  node.links=[[1,0],[0,1],[-1,0],[0,-1]].map(([x,y])=>nodeAt(node.col+x,node.row+y)).filter(Boolean);
+}
+const exits=[[0,0],[0,9],[18,0],[18,9]].map(([x,y])=>nodeAt(x,y));
+const shelters=[[4,2],[9,5],[14,6],[8,8]].map(([x,y])=>nodeAt(x,y));
+const rallySites=[
+  [4,4,2,"포목 골목"],[9,2,3,"중앙 마당"],[10,7,2,"남쪽 골목"],[17,3,3,"동쪽 어귀"],
+  [2,6,2,"서쪽 골목"],[6,9,2,"남쪽 어귀"],[13,0,2,"북쪽 길"],[15,7,2,"나루터 길"]
+];
+function underCover(group){
+  return !group.exit&&group.wave<=0&&shelters.some(site=>length(group,site)<16);
+}
+const whispers=[
+  "여기선 티 내지 마세요.", "나물 바구니에 넣어 둘게요.", "옹기 뒤에 잘 챙기겠습니다.",
+  "짐을 내려놓고 가겠습니다.", "알겠습니다. 장을 좀 더 볼게요.", "장부 사이에 넣어 두죠.",
+  "수레는 그대로 끌고 갈게요.", "기름을 사고 나서 가겠습니다.", "제가 잘 가지고 있겠습니다.",
+  "주막 일을 마치고 뵙지요.", "나무를 내려놓고 가겠습니다.", "심부름부터 마치겠습니다.",
+  "천 접는 척할게요.", "알겠습니다. 저는 조금 더 돌게요.", "빨랫감 사이에 넣어 둘게요.",
+  "고맙습니다. 천천히 걸어가죠.", "배를 매어 두고 가겠습니다.", "갈대 묶음에 잘 챙길게요.",
+  "이 짐만 마저 나르겠습니다.", "네. 아는 척하지 않고 갈게요."
+];
+const introSeconds=2.8, chantDelay=2, rallySpeed=111, rallyResolve=1;
+const survivalPointLimit=60;
+const reinforcementInterval=3,maxRallyOfficers=12,residentReturn=9,chantWave=1.15;
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const length=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function rect(c,x,y,w,h,color){
+  c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+}
+function shape(c,points,color){
+  c.beginPath();c.moveTo(points[0][0],points[0][1]);
+  for(const [x,y] of points.slice(1))c.lineTo(x,y);
+  c.closePath();c.fillStyle=color;c.fill();
+}
+function words(c,text,x,y,color="#f3deaf",size=10,outline=false){
+  c.font="700 "+size+"px system-ui, sans-serif";c.textAlign="center";
+  if(outline){c.lineJoin="round";c.lineWidth=Math.max(2,size*.28);c.strokeStyle="#2a1d14";c.strokeText(text,Math.round(x),Math.round(y));}
+  c.fillStyle=color;c.fillText(text,Math.round(x),Math.round(y));
+}
+function pixels(w,h){
+  const canvas=document.createElement("canvas");
+  canvas.width=w;canvas.height=h;return canvas;
+}
+function random(seed){
+  return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+}
+function rgbaTexture(c,random,count,x,y,w,h,tones){
+  for(let i=0;i<count;i++){
+    const px=x+random()*w,py=y+random()*h;
+    rect(c,px,py,1+random()*4,random()<.84?1:2,tones[Math.floor(random()*tones.length)]);
+  }
+}
+function hut(c,x,y,w,h,type,tone){
+  const tile=type==="tile";
+  shape(c,[[x-8,y+3],[x+w+8,y+3],[x+w+20,y+h+13],[x-1,y+h+13]],"#25231943");
+  rect(c,x+3,y+2,w-6,h,"#8f7655");
+  rect(c,x+4,y+2,w-8,h-3,tone);
+  rect(c,x+5,y+h-5,w-10,2,"#635340");
+  for(let i=6;i<w-4;i+=13){
+    rect(c,x+i,y+2,2,h-2,"#6a5140");
+    if(i%3!==0){
+      rect(c,x+i+3,y+5,7,h-9,"#5d5242");rect(c,x+i+4,y+5,1,h-9,"#aa8a63");
+      rect(c,x+i+3,y+9,7,1,"#9b8059");
+    }
+  }
+  const upper=tile?"#514e46":"#786448",edge=tile?"#35362e":"#504231";
+  shape(c,[[x-7,y+2],[x+6,y-17],[x+w-5,y-17],[x+w+7,y+2],[x+w+4,y+6],[x-5,y+6]],upper);
+  for(let j=0;j<6;j++){
+    const left=x+5-j*2,yy=y-16+j*3;
+    rect(c,left,yy,w-9+j*4,1,tile?"#373a34":"#645239");
+  }
+  if(tile)for(let k=6;k<w-3;k+=4){
+    for(let j=0;j<5;j++)rect(c,x+k+Math.round((k-w/2)*j*.025),y-14+j*4,1,2,"#716858");
+  }
+  rect(c,x-7,y+3,w+14,3,edge);
+  rect(c,x+7,y-18,w-12,2,tile?"#6b6254":"#9d8056");
+  rect(c,x+Math.floor(w*.48),y+h-11,8,11,"#413628");
+}
+function fence(c,x,y,w){
+  rect(c,x,y,w,1,"#4a4532");rect(c,x,y+5,w,1,"#62533c");
+  for(let i=0;i<w;i+=12){
+    rect(c,x+i,y-3,2,13,"#5c4b35");rect(c,x+i,y-3,1,5,"#8a7351");
+  }
+}
+function tree(c,x,y,size,seed){
+  const r=random(seed);
+  rect(c,x-1,y-size*.7,3,size*.74,"#564432");
+  for(let i=0;i<Math.floor(size*1.9);i++){
+    const a=r()*6.283, d=Math.sqrt(r())*size*.55, xx=x+Math.cos(a)*d, yy=y-size*.75+Math.sin(a)*d*.72;
+    rect(c,xx,yy,2+r()*6,2+r()*4,["#626647","#69704a","#777955","#575e40"][Math.floor(r()*4)]);
+  }
+}
+function stall(c,x,y,w,cloth){
+  shape(c,[[x-2,y],[x+w,y],[x+w+10,y+13],[x+8,y+12]],"#322b2570");
+  rect(c,x,y-13,2,17,"#57402e");rect(c,x+w-1,y-13,2,17,"#57402e");
+  rect(c,x+1,y-4,w-2,5,"#79604a");
+  shape(c,[[x-3,y-12],[x+3,y-24],[x+w-4,y-24],[x+w+4,y-12]],cloth);
+  for(let i=3;i<w;i+=7)rect(c,x+i,y-21,2,8,"#dcc5a45b");
+  rect(c,x-3,y-12,w+7,2,"#5f4738");
+  for(let i=5;i<w-2;i+=8)rect(c,x+i,y-5,4,3,"#bb9968");
+}
+function buildMarket(){
+  const canvas=pixels(sceneWidth*sceneryScale,sceneHeight*sceneryScale),c=canvas.getContext("2d"),r=random(1919);
+  c.setTransform(sceneryScale,0,0,sceneryScale,0,0);
+  rect(c,0,0,760,386,"#878067");
+  rect(c,0,0,760,83,"#b5a789");
+  shape(c,[[0,71],[124,36],[215,59],[300,44],[412,60],[505,25],[611,56],[700,43],[760,58],[760,101],[0,101]],"#84806a");
+  shape(c,[[0,87],[83,65],[144,79],[235,57],[308,84],[443,66],[529,91],[645,63],[760,82],[760,119],[0,119]],"#74755c");
+  rect(c,0,101,760,62,"#7b785c");
+  for(let i=0;i<90;i++){
+    const x=r()*760,y=84+r()*77;
+    rect(c,x,y,2+r()*8,1+r()*2,["#686b50","#8f8769","#777c56"][i%3]);
+  }
+  shape(c,[[0,195],[92,176],[214,176],[310,166],[451,160],[543,170],[674,160],[760,179],[760,303],[647,310],[543,308],[407,326],[263,312],[151,315],[0,342]],"#a08a68");
+  shape(c,[[0,213],[148,182],[277,184],[492,176],[649,178],[760,195],[760,274],[652,285],[546,277],[396,301],[203,288],[0,315]],"#b29a77");
+  shape(c,[[0,229],[173,195],[299,201],[455,188],[639,192],[760,210],[760,253],[637,274],[469,266],[284,278],[143,275],[0,289]],"#bda481");
+  for(let i=0;i<46;i++){
+    const x=r()*760,y=200+r()*103;
+    rect(c,x,y,5+r()*40,1,i%3?"#a88d7046":"#dbc19a58");
+  }
+  for(let i=0;i<38;i++){
+    const x=20+r()*720,y=181+r()*133,wide=4+Math.floor(r()*12);
+    rect(c,x,y,wide,1,"#8f78594c");rect(c,x+2,y+1,wide-2,1,"#9e866958");
+  }
+  rgbaTexture(c,r,3100,0,0,760,386,["#33291a22","#d8c49b27","#73614420","#e4d1a024"]);
+  shape(c,[[0,357],[126,327],[268,341],[388,335],[453,328],[579,334],[714,318],[760,320],[760,386],[0,386]],"#747354");
+  rgbaTexture(c,r,780,0,347,760,39,["#b39d6755","#302c2140","#87865d65"]);
+  for(const item of [[24,141,39],[125,158,30],[680,124,37],[736,146,44],[79,323,29],[665,346,38],[721,336,31]])tree(c,...item,Math.floor(r()*9999));
+  for(const [x,y,w,h,type,clay] of [
+    [27,161,64,16,"straw","#ae9370"],[105,151,73,23,"tile","#b09774"],[194,144,75,21,"tile","#baa080"],
+    [283,139,61,20,"straw","#b29970"],[357,132,90,26,"tile","#b7a080"],[477,140,67,23,"straw","#bb9d75"],[557,142,73,22,"tile","#b39876"],
+    [651,149,72,20,"straw","#b19b76"]
+  ])hut(c,x,y,w,h,type,clay);
+  for(const [x,y,w] of [[7,183,68],[107,174,49],[287,167,42],[431,163,72],[537,168,27],[630,175,71],[30,344,140],[549,343,110]])fence(c,x,y,w);
+  stall(c,139,293,48,"#866958");stall(c,229,308,55,"#8c7655");stall(c,546,303,57,"#927661");stall(c,617,291,44,"#7e785a");
+  for(const [x,y] of [[106,283],[193,293],[536,307],[603,310],[690,305],[168,177],[497,174]]){
+    rect(c,x,y,7,2,"#3c33295a");rect(c,x+1,y-5,5,6,"#805e49");
+    rect(c,x+1,y-6,4,1,"#5b4336");rect(c,x+2,y-4,1,3,"#a37a5d");
+  }
+  for(const [x,y] of [[208,310],[219,313],[286,311],[532,301],[597,312],[608,316],[108,304],[686,322]]){
+    rect(c,x,y,9,3,"#45392c68");rect(c,x+1,y-6,7,7,"#795b44");
+    rect(c,x,y-7,8,2,"#a07f59");rect(c,x+2,y-4,4,1,"#bd986b");
+  }
+  return canvas;
+}
+function buildOutskirts(east){
+  const width=marketOffset,canvas=pixels(width*sceneryScale,sceneHeight*sceneryScale);
+  const c=canvas.getContext("2d"),r=random(east?1401:903);
+  c.setTransform(sceneryScale,0,0,sceneryScale,0,0);
+  rect(c,0,0,width,sceneHeight,"#878067");
+  rect(c,0,0,width,89,"#b5a789");
+  shape(c,[[0,east?58:70],[85,49],[173,78],[279,42],[420,71],[420,105],[0,105]],"#84806a");
+  shape(c,[[0,east?82:79],[94,73],[185,87],[315,72],[420,87],[420,112],[0,112]],"#74755c");
+  rect(c,0,101,width,62,"#7b785c");
+  if(east){
+    shape(c,[[0,131],[93,99],[179,118],[278,91],[420,89],[420,173],[306,155],[177,170],[45,149]],"#65736c");
+    rgbaTexture(c,r,330,68,119,350,33,["#86918470","#b5ad8950","#4458516a"]);
+    shape(c,[[216,165],[233,140],[263,140],[250,167]],"#9f815b");
+    for(let i=0;i<6;i++)rect(c,225+i*5,147-i,2,16,"#73583d");
+    shape(c,[[307,137],[311,129],[350,124],[344,134],[320,141]],"#544536");
+    shape(c,[[310,134],[320,130],[348,125],[338,132]],"#9d7b54");
+    for(let i=0;i<23;i++)rect(c,33+i*16,148+r()*17,1,3+r()*11,"#77754a");
+  }else{
+    [[12,146,65,19],[103,146,74,26],[209,138,97,28],[345,157,66,21]].forEach(([x,y,w,h],i)=>{
+      hut(c,x,y,w,h,i===2?"tile":"straw","#b59b73");
+    });
+    fence(c,20,179,107);fence(c,180,177,74);fence(c,277,173,96);
+    rect(c,42,183,66,1,"#4f4939");
+    ["#8d5a49","#aa9571","#6e7b68","#bca882"].forEach((color,i)=>{
+      rect(c,46+i*14,183,11,9-i%2*3,color);
+    });
+  }
+  shape(c,[[0,east?179:192],[106,179],[229,190],[337,171],[420,east?191:195],[420,east?328:342],[268,309],[123,330],[0,east?303:326]],"#a08a68");
+  shape(c,[[0,east?195:213],[117,200],[233,208],[334,190],[420,east?211:213],[420,east?298:315],[290,285],[122,308],[0,east?274:299]],"#b29a77");
+  shape(c,[[0,east?210:224],[111,210],[236,216],[333,202],[420,east?221:229],[420,east?278:289],[300,272],[143,286],[0,east?253:284]],"#bda481");
+  rgbaTexture(c,r,1020,0,194,width,130,["#a58a6a48","#d6b68f53","#80694c25"]);
+  shape(c,[[0,east?320:341],[116,343],[214,332],[304,343],[420,east?336:357],[420,386],[0,386]],"#747354");
+  rgbaTexture(c,r,365,0,358,width,28,["#b39d6755","#302c2140","#87865d65"]);
+  [[35,343,31],[125,359,25],[313,353,30],[389,343,25]].forEach(([x,y,size],i)=>tree(c,x,y,size,(east?77:8)+i));
+  if(east){
+    for(const [x,y] of [[61,322],[80,327],[202,337],[283,319]]){
+      rect(c,x,y,23,8,"#77613f");rect(c,x+2,y-1,19,3,"#9a8150");
+      for(let i=2;i<21;i+=5)rect(c,x+i,y,1,7,"#a28a51");
+    }
+    fence(c,43,180,67);fence(c,286,170,92);
+    stall(c,134,323,47,"#887a61");
+  }else{
+    stall(c,146,326,53,"#8d6460");stall(c,252,324,57,"#857652");
+    fence(c,31,340,75);fence(c,320,328,66);
+  }
+  return canvas;
+}
+function buildRallyGround(){
+  const canvas=pixels(rallyWidth*sceneryScale,sceneHeight*sceneryScale);
+  const c=canvas.getContext("2d"),r=random(1919);
+  c.scale(sceneryScale,sceneryScale);
+  rect(c,0,0,rallyWidth,sceneHeight,"#777b5a");
+  for(const node of walkableAlley){
+    const x=node.col*alleyWidth,y=alleyTop+node.row*alleyHeight;
+    rect(c,x,y,alleyWidth,alleyHeight,"#ab936e");
+    rect(c,node.x-12,node.y-9,24,18,"#c5ac84");
+    for(const link of node.links){
+      const dx=link.x-node.x,dy=link.y-node.y;
+      rect(c,Math.min(node.x,node.x+dx/2)-12,Math.min(node.y,node.y+dy/2)-9,
+        24+Math.abs(dx/2),18+Math.abs(dy/2),"#c5ac84");
+    }
+  }
+  rgbaTexture(c,r,5100,0,0,rallyWidth,sceneHeight,["#48433133","#efe2ab3d","#73674a40"]);
+  rallyMap.forEach((row,y)=>[...row].forEach((tile,x)=>{
+    if(tile!=="#")return;
+    const px=x*alleyWidth,py=alleyTop+y*alleyHeight;
+    rect(c,px,py,alleyWidth,alleyHeight,"#71634e");
+    rect(c,px+2,py+1,alleyWidth-4,alleyHeight-2,"#89735b");
+    hut(c,px+10,py+19,36,11,(x+y)%3?"tile":"straw","#b59b75");
+  }));
+  for(let x=12;x<rallyWidth;x+=53){
+    tree(c,x,25,21,x+31);tree(c,x+18,sceneHeight-2,20,x+192);
+  }
+  return canvas;
+}
+function human(c,person,t,mode){
+  const x=Math.round(person.x),y=Math.round(person.y);
+  const hero=person.hero,guard=person.guard;
+  const dir=person.dir===-1?-1:1,shift=person.walk?Math.floor(t*9+person.i)%4:0;
+  const rhythm=[0,2,0,-2][shift], dy=person.walk&&shift%2?1:0;
+  const police=person.police;
+  const cap=guard?(police?"#69503b":"#494435"):"#302923";
+  const shirt=guard?(police?"#906641":"#5b5c46"):hero?"#f2e4c2":person.role==="fisher"?"#6f8781":person.role==="runner"?"#a76d56":civilianCoats[person.i%civilianCoats.length];
+  const trim=guard?(police?"#704b34":"#595440"):hero?"#9e4235":"#75644d";
+  const scale=hero?1.28:mode==="title"?1:1.12;
+  c.save();c.translate(x,y);c.scale(scale,scale);
+  if(person.down){const fall=clamp((person.downAge??0)/.3,0,1);c.rotate((person.dir===-1?1:-1)*fall*Math.PI/2.1);c.translate(0,fall*2);}
+  c.translate(-x,-y);
+  rect(c,x-5,y-1,12,2,"#3d332977");rect(c,x-2,y+1,6,1,"#48372742");
+  if(person.windup?.kind==="grab"){
+    const lunge=clamp(1-person.windup.time/.32,0,1);
+    c.translate(dir*Math.sin(lunge*Math.PI/2)*6,-Math.sin(lunge*Math.PI)*10);
+  }
+  if(hero&&!person.down){
+    c.beginPath();c.ellipse(x,y,8,3,0,0,Math.PI*2);
+    c.strokeStyle="#443124";c.lineWidth=2.8;c.stroke();
+    c.strokeStyle="#f9d987";c.lineWidth=1.1;c.stroke();
+  }
+  const edge=guard?"#322e26":"#42342a";
+  rect(c,x-3,y-18-dy,6,2,edge);rect(c,x-3,y-16-dy,6,6,edge);
+  rect(c,x-4,y-13-dy,8,8,edge);rect(c,x-5,y-11-dy,10,4,edge);
+  rect(c,x-4,y-6,8,2,edge);
+  rect(c,x-3,y-5,2,4,trim);rect(c,x,y-5,2,4,"#514b40");
+  rect(c,x-3-rhythm,y-2,3,2,"#332f29");rect(c,x+rhythm,y-2,3,2,"#373027");
+  rect(c,x-3,y-12-dy,6,7,shirt);rect(c,x-3,y-8-dy,6,1,trim);
+  rect(c,x-dir*4,y-11-dy,2,4,trim);rect(c,x+dir*3,y-11-dy,2,4,shirt);
+  rect(c,x+dir*3,y-7-dy,1,1,"#d2a685");
+  rect(c,x-2,y-16-dy,4,5,"#cfa37c");rect(c,x+dir,y-14-dy,1,1,"#efc69b");
+  rect(c,x-3,y-17-dy,6,2,cap);
+  if(guard){
+    rect(c,x-4,y-19-dy,8,3,police?"#775537":"#424936");rect(c,x-4,y-17-dy,8,1,police?"#af8b61":"#8f7953");
+    rect(c,x+(dir<0?-6:0),y-16-dy,6,1,"#272c24");rect(c,x+dir*2,y-18-dy,1,1,"#e5c681");
+    rect(c,x-4,y-12-dy,8,1,"#a39468");rect(c,x-3,y-11-dy,2,2,"#705440");
+    rect(c,x-1,y-10-dy,2,2,"#705440");rect(c,x+1,y-9-dy,2,2,"#705440");
+    rect(c,x-4,y-7,8,2,"#463a2c");rect(c,x,y-7,2,1,"#ceb583");
+    rect(c,x-3-rhythm,y-4,2,4,police?"#4c3628":"#34362c");rect(c,x+rhythm,y-4,2,4,police?"#4c3628":"#34362c");
+  }
+  else if(person.i%3===0&&!hero){rect(c,x-4,y-16-dy,8,1,"#4a3b2b");}
+  if(!guard&&!hero){
+    if(person.role==="elder"){
+      rect(c,x-3,y-17-dy,6,2,"#b9ad93");rect(c,x+dir*5,y-8,1,8,"#604833");
+    }else if(person.role==="porter"){
+      rect(c,x-6,y-13-dy,4,8,"#856747");rect(c,x-6,y-12-dy,3,1,"#c8a366");
+    }else if(person.role==="basket"||person.role==="potter"){
+      rect(c,x+dir*5-1,y-7,5,5,person.role==="basket"?"#98754e":"#9b5e47");
+      rect(c,x+dir*5-1,y-8,5,1,"#bd9766");
+    }else if(person.role==="fisher"){
+      rect(c,x-5,y-17,10,2,"#9b8251");rect(c,x-3,y-18,6,1,"#c0a679");
+    }else if(person.role==="vendor"){
+      rect(c,x-2,y-9-dy,4,5,"#b59c84");rect(c,x-2,y-10-dy,4,1,"#76604c");
+    }
+  }
+  if(hero){
+    shape(c,[[x-4,y-27],[x+4,y-27],[x,y-21]],"#462e20");
+    shape(c,[[x-2.8,y-26],[x+2.8,y-26],[x,y-22]],"#ffe29d");
+    if(mode==="market"&&state.stock&&!person.flag){rect(c,x-5,y-8,4,5,"#977951");rect(c,x-5,y-8,4,1,"#ceb07b");}
+  }
+  if(person.flag&&(mode==="rally"||person.pulse)){
+    const fx=x+(dir===1?5:-6),height=person.pulse?31:24;
+    const left=dir===1?fx+1:fx-12;
+    rect(c,fx,y-height,1,height-5,"#5e3e2b");
+    rect(c,left-1,y-height-1,14,10,"#574031");
+    const flutter=person.pulse&&!reducedMotion.matches?Math.round(Math.sin(t*18+person.i)):0;
+    c.drawImage(flagSprite,left,y-height+flutter,12,8);
+  }
+  c.restore();
+  const firing=person.firing,aim=person.windup?.kind==="shot"?person.windup:firing?.shot;
+  if(aim)drawRallyWeapon(c,aim,shirt,firing?.time??0);
+}
+
+const angle=Math.atan2(2,3);
+const strokeBins=12, neededBins=8, flightDuration=.85;
+function markSegments(mark,h){
+  const span=h/8,segments=[];
+  mark.lines.forEach((broken,row)=>{
+    const y=(row-1)*h/18;
+    const parts=broken?[[-span,-span*.09],[span*.09,span]]:[[-span,span]];
+    parts.forEach(([left,right])=>segments.push({left,right,y,id:mark.key+"-"+segments.length}));
+  });
+  return segments;
+}
+const drawingMarks=flagMarks.map(mark=>({
+  ...mark,x:flagPaper.x+mark.x*flagPaper.w,y:flagPaper.y+mark.y*flagPaper.h,
+  angle:mark.tilt*Math.atan2(3,2),segments:markSegments(mark,flagPaper.h)
+}));
+const blackStrokeCount=drawingMarks.reduce((sum,mark)=>sum+mark.segments.length,0);
+function paintFlag(c,paper,painted,guide=false){
+  const {x,y,w,h}=paper,r=h/4,cx=x+w/2,cy=y+h/2;
+  c.fillStyle="#f0e4c8";c.fillRect(x,y,w,h);
+  for(const key of ["red","blue"]){
+    c.save();c.translate(cx,cy);c.rotate(angle);
+    c.beginPath();
+    c.arc(0,0,r,Math.PI,0,key==="blue");
+    c.arc(r/2,0,r/2,0,Math.PI,true);
+    c.arc(-r/2,0,r/2,0,Math.PI);
+    c.closePath();c.fillStyle=painted.has(key)?colors[key]:"#dfd2b5";c.fill();
+    if(guide){c.strokeStyle="#9c835d";c.lineWidth=h/140;c.stroke();}
+    c.restore();
+  }
+  for(const mark of flagMarks){
+    const mx=x+mark.x*w,my=y+mark.y*h;
+    c.save();c.translate(mx,my);c.rotate(mark.tilt*Math.atan2(3,2));
+    for(const part of markSegments(mark,h)){
+      const width=part.right-part.left, thickness=h/36;
+      if(painted.has(mark.key)||(guide&&state.inked.has(part.id))){
+        c.fillStyle="#282420";c.fillRect(part.left,part.y-thickness/2,width,thickness);
+      }else if(guide){
+        const selected=state.tool==="black";
+        c.fillStyle=selected?"#ddc5a0":"#e4d4b8";
+        c.fillRect(part.left,part.y-thickness/2,width,thickness);
+        c.beginPath();c.moveTo(part.left,part.y);c.lineTo(part.right,part.y);
+        c.setLineDash([3,3]);c.lineWidth=selected?1.5:1;
+        c.strokeStyle=selected?"#89623f":"#aa9374";c.stroke();c.setLineDash([]);
+        const ink=state.stroke;
+        if(ink?.part?.id===part.id){
+          c.fillStyle="#504237";
+          ink.coverage.forEach((hit,i)=>{
+            if(hit)c.fillRect(part.left+i*width/strokeBins,part.y-thickness/2,width/strokeBins+.25,thickness);
+          });
+        }
+      }
+    }
+    c.restore();
+  }
+}
+function flagPart(x,y){
+  const {x:px,y:py,w,h}=flagPaper,dx=x-px-w/2,dy=y-py-h/2,r=h/4;
+  if(Math.hypot(dx,dy)<=r){
+    const xx=dx*Math.cos(angle)+dy*Math.sin(angle),yy=dy*Math.cos(angle)-dx*Math.sin(angle);
+    const curve=Math.sqrt(Math.max(0,r*r/4-(Math.abs(xx)-r/2)**2));
+    return yy<=(xx<0?curve:-curve)?"red":"blue";
+  }
+  return flagMarks.find(mark=>Math.hypot(px+w*mark.x-x,py+h*mark.y-y)<=h*.14)?.key;
+}
+const flagSprite=pixels(30,20);
+paintFlag(flagSprite.getContext("2d"),{x:0,y:0,w:30,h:20},new Set(Object.keys(toolNames)));
+const finishedFlag=pixels(flagPaper.w,flagPaper.h);
+paintFlag(finishedFlag.getContext("2d"),{x:0,y:0,w:flagPaper.w,h:flagPaper.h},new Set(Object.keys(toolNames)));
+const backdrop=buildMarket();
+const outskirts=[buildOutskirts(false),buildOutskirts(true)];
+const rallyGround=buildRallyGround();
+const drawingBoard=pixels(480*sceneryScale,304*sceneryScale);
+{
+  const c=drawingBoard.getContext("2d"),r=random(623);
+  c.setTransform(sceneryScale,0,0,sceneryScale,0,0);
+  rect(c,0,0,480,304,"#644733");
+  for(let y=0;y<304;y+=28){rect(c,0,y,480,2,"#493224");rect(c,0,y+2,480,1,"#8c6242");}
+  rgbaTexture(c,r,2000,0,0,480,304,["#261b1630","#bc855240","#43281e59"]);
+  rect(c,flagPaper.x+5,flagPaper.y+6,flagPaper.w,flagPaper.h,"#38271b");
+  rect(c,417,61,29,31,"#322821");rect(c,420,62,22,27,"#845a46");
+  rect(c,424,65,14,13,"#262225");rect(c,433,81,3,41,"#b49159");
+  rect(c,38,90,15,30,"#322821");rect(c,40,90,12,28,"#355989");
+  rect(c,38,132,15,30,"#322821");rect(c,40,132,12,28,"#ab433c");
+}
+const prefs={camera:"auto",touch:"auto",hand:"left",audio:true};
+try{
+  const saved=JSON.parse(localStorage.getItem("aunae.settings")||"{}")||{};
+  if(["auto","follow","wide"].includes(saved.camera))prefs.camera=saved.camera;
+  if(["auto","stick","dpad","none"].includes(saved.touch))prefs.touch=saved.touch;
+  if(saved.hand==="right")prefs.hand="right";
+  if(typeof saved.audio==="boolean")prefs.audio=saved.audio;
+}catch{}
+const coarse=matchMedia("(any-pointer: coarse)");
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+const keyMap={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right"};
+const keys=new Set(),stick={id:null,x:0,y:0};
+const tools=[...document.querySelectorAll("[data-tool]")];
+const gauges=[...document.querySelectorAll(".gauge")];
+const rallyGuide=[...$("rallyGuide").children];
+const clock={now:0,previous:undefined};
+const view={x:0,y:0,scale:1};
+const player={x:376,y:272,i:0,dir:1,hero:true,walk:false};
+const state={
+  phase:"title",age:0,remaining:0,stock:0,made:0,painted:new Set(),inked:new Set(),tool:null,stroke:null,flight:0,
+  townsfolk:[],patrol:[],guarding:true,wait:0,handed:0,
+  groups:[],waiting:[],departures:[],reservists:[],selected:-1,rallyWide:null,rallyTime:0,original:0,result:null,chants:0,peakVoices:0,
+  chantPoints:0,shots:[],reinforcements:[],captured:0,mobilized:0,ending:0,dispersed:0,volunteers:0,
+  message:"",messageTime:0,modal:null
+};
+let audio;
+function tone(hz,duration=.16){
+  if(!prefs.audio||!audio)return;
+  const oscillator=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
+  oscillator.type="triangle";oscillator.frequency.setValueAtTime(hz,now);
+  gain.gain.setValueAtTime(.065,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+  oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(now);oscillator.stop(now+duration);
+}
+function wakeAudio(){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio||!prefs.audio)return;
+  try{audio??=new Audio();audio.resume().catch(()=>{});}catch{}
+}
+function notify(message,seconds=1.8){state.message=message;state.messageTime=seconds;}
+function setTool(key){
+  state.tool=key;
+  tools.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.tool===key)));
+}
+function newRun(){
+  state.stock=0;state.made=0;state.guarding=true;state.result=null;
+  setupMarket();
+}
+function setupMarket(){
+  state.townsfolk=pedestrians.map(([x,y,name,role],i)=>({
+    x,y,homeX:x,homeY:y,name,role,i:i+1,flag:false,dir:1
+  }));
+  state.patrol=[
+    {x:101,y:220,i:0,dir:1,facing:0,guard:true,range:87,half:.34,index:1,pause:0,dwell:1.4,route:[[101,220],[330,220]]},
+    {x:marketOffset+233,y:202,i:1,dir:1,facing:0,guard:true,range:76,half:.52,index:1,pause:0,dwell:0,route:[
+      [marketOffset+233,202],[marketOffset+510,222],[marketOffset+524,266],[marketOffset+278,254]
+    ]},
+    {x:marketOffset+sceneWidth+231,y:190,i:2,dir:-1,facing:1.7,guard:true,range:102,half:.48,post:true}
+  ];
+  state.handed=0;state.wait=0;
+  player.x=marketOffset+376;player.y=277;player.walk=false;
+}
+function setupRally(){
+  const start=nodeAt(1,3);
+  const leader={x:start.x,y:start.y,i:0,hero:true,flag:true,dir:1,walk:false};
+  state.groups=[{x:leader.x,y:leader.y,index:0,name:"시위대",cohesion:90,resolve:rallyResolve,immune:0,
+    target:null,route:[],trail:[start],exit:null,cooldown:0,wave:0,people:[leader]}];
+  state.officers=[[5,2],[8,6],[12,0],[16,7]].map(([x,y],i)=>rallyOfficer(nodeAt(x,y),i,1.5+i*.7));
+  state.reinforcements=[];
+  state.waiting=[];state.departures=[];state.result=null;
+  state.reservists=rallySites.map(([col,row,helpers,name])=>{
+    const node=nodeAt(col,row);
+    const site={x:node.x,y:node.y,name,helpers,returnAt:0,people:[]};
+    restoreResidents(site);
+    return site;
+  });
+  state.chants=0;state.chantPoints=0;state.peakVoices=0;state.rallyTime=0;state.shots=[];state.captured=0;state.fallen=0;state.ending=0;state.dispersed=0;state.volunteers=0;
+  const participants=state.townsfolk.filter(person=>person.flag);
+  const meetingPoints=[[2,3],[4,3],[4,6],[7,3],[9,3],[10,5],[14,4]].map(([x,y])=>nodeAt(x,y));
+  const withLeader=Math.min(participants.length,Math.ceil(participants.length/2));
+  const lead=state.groups[0];
+  participants.slice(0,withLeader).forEach(p=>{
+    lead.people.push({...p,x:lead.x,y:lead.y,walk:false,dir:1,flag:false});
+  });
+  participants.slice(withLeader).forEach((p,i)=>{
+    const node=meetingPoints[Math.floor(i/3)];
+    state.waiting.push({...p,x:node.x+(i%3-1)*12,y:node.y,walk:false,dir:1,flag:false});
+  });
+  state.original=participants.length;state.mobilized=withLeader;state.selected=0;
+  state.rallyWide=null;
+  notify(withLeader?"시장에서 모은 시민 "+withLeader+"명이 함께합니다. 남은 "+(participants.length-withLeader)+"명은 골목에서 기다려요.":"함께할 시민이 없습니다. 골목의 시민을 찾아가세요.",4);
+}
+function stage(phase,options={}){
+  state.phase=phase;state.age=0;state.messageTime=0;clearMovement();
+  $("rallyAnnouncement").textContent="";
+  hide("rallyGuide",phase!=="rally");
+  hide("rallyScore",phase!=="rally");
+  hide("rallyCall",true);
+  $("game").classList.toggle("drawing",phase==="draw");
+  if(phase==="title")newRun();
+  if(phase==="draw"){
+    state.painted.clear();state.inked.clear();state.flight=0;setTool(null);
+  }
+  if(phase==="market"){setupMarket();state.remaining=options.time??75;}
+  if(phase==="rally")setupRally();
+  if(phase==="record"){
+    const result=state.result;
+    hide("result",!result);
+    hide("retryRally",!result);
+    $("again").classList.toggle("primary",!result);
+    if(result)showRallyResult(result);
+  }
+  hide("title",phase!=="title");hide("record",phase!=="record");hide("tools",phase!=="draw");
+  showControls();refresh();
+  if(phase==="record"){
+    $("record").querySelector(".card").scrollTop=0;
+    $("recordTitle").focus();
+  }
+}
+function showRallyResult(result){
+  const voices=result.peakVoices>1?"한때 "+result.peakVoices+"명이 함께 만세를 외쳤습니다.":
+    result.chants?"주동자가 만세를 외쳤습니다.":"만세를 외치기 전에 시위가 끝났습니다.";
+  const ending=result.arrested?(result.fell?"주동자가 총격에 쓰러져 체포됐습니다.":"주동자가 체포됐습니다."):
+    result.escaped>1?"주동자와 일행이 피신로에 도착했습니다.":"주동자가 피신로에 도착했습니다.";
+  const dispersed=(result.dispersed?" 일행 중 "+result.dispersed+"명은 흩어졌습니다.":"")+
+    (result.fallen?" 총격에 쓰러진 주민은 "+result.fallen+"명입니다.":"");
+  $("resultStory").textContent=voices+" "+ending+dispersed;
+  $("resultJoined").textContent=result.original?result.mobilized+" / "+result.original+"명":"0명";
+  $("resultVolunteers").textContent=result.volunteers+"명";
+  $("resultChants").textContent=result.chants+"회";
+  $("resultEscaped").textContent=result.escaped+"명";
+  $("resultCaptured").textContent=result.captured+"명";
+  $("scoreResult").textContent="총 "+(result.chantPoints+result.survivalPoints)+"점 · 만세 "+result.chantPoints+
+    "점 · 생존 "+result.seconds+"초 (+"+result.survivalPoints+"점)";
+}
+function survivalScore(seconds){
+  return Math.min(survivalPointLimit,Math.floor(seconds));
+}
+function copyPrefs(){try{localStorage.setItem("aunae.settings",JSON.stringify(prefs));}catch{}}
+function resetModal(name){
+  state.modal=name;clearMovement();
+  $("game").classList.toggle("modal",Boolean(name));
+  for(const id of ["pause","settings","admin"])hide(id,name!==id);
+  if(name)$(name==="pause"?"resume":name==="admin"?"adminPhase":"cameraMode").focus();
+}
+function clearMovement(){
+  keys.clear();stick.x=0;stick.y=0;stick.id=null;state.stroke=null;
+  $("knob").style.transform="";
+}
+function mode(){
+  return prefs.touch==="auto"?(coarse.matches?"stick":"none"):prefs.touch;
+}
+function showControls(){
+  const phase=state.phase,moving=phase==="market",rally=phase==="rally",touch=mode();
+  hide("hud",["title","record"].includes(phase));hide("controls",["title","record"].includes(phase));
+  hide("stick",!moving||touch!=="stick");hide("dpad",!moving||touch!=="dpad");
+  hide("keyboardHint",!(moving||rally)||touch!=="none");
+  $("keyboardHint").textContent=rally?"이동 WASD · 만세 E · 피신 R":"이동 WASD · 배부 E";
+  hide("rallyMap",phase!=="rally");
+  hide("retreat",phase!=="rally");
+  $("controls").classList.toggle("reverse",prefs.hand==="right");
+}
+function paused(){
+  if(["title","record"].includes(state.phase))return;
+  if(state.modal==="pause"){resetModal(null);$("pauseButton").focus();}
+  else if(!state.modal)resetModal("pause");
+}
+function nearestTownsperson(){
+  return state.townsfolk.reduce((nearest,p)=>!p.flag&&length(p,player)<(nearest?length(nearest,player):28)?p:nearest,null);
+}
+function selectedGroup(){return state.groups[state.selected];}
+function countCrowd(){
+  return state.groups.reduce((sum,g)=>sum+g.people.length,0);
+}
+function watched(person){
+  return state.guarding&&state.patrol.some(g=>{
+    const dx=person.x-g.x,dy=person.y-g.y,distance=Math.hypot(dx,dy);
+    return distance<14||distance<g.range&&(dx*Math.cos(g.facing)+dy*Math.sin(g.facing))>distance*Math.cos(g.half);
+  });
+}
+function doAction(){
+  if(state.modal)return;
+  wakeAudio();
+  if(state.phase==="draw"&&state.stock>0&&state.flight===0)stage("market");
+  else if(state.phase==="market"){
+    if(!state.stock){state.remaining=Math.min(3,state.remaining);return;}
+    const person=nearestTownsperson();
+    if(!person||state.wait>0)return;
+    if(watched(player)||watched(person)){
+      state.wait=.65;state.remaining=Math.max(0,state.remaining-6);
+      notify("건네려는 순간 발각됐습니다 · 6초 차감",2.5);return;
+    }
+    person.flag=true;person.whisper=2.75;
+    state.stock--;state.handed++;tone(523);
+    notify(person.name+"에게 몰래 건넸습니다.");
+    if(state.handed===state.townsfolk.length)state.remaining=Math.min(state.remaining,3);
+  }else if(state.phase==="rally"){
+    const group=selectedGroup();
+    if(state.result||state.age<introSeconds||!group?.people.length||group.cooldown>0||group.exit||group.stun>0)return;
+    group.cooldown=chantDelay;group.wave=chantWave;
+    group.cohesion=Math.min(100,group.cohesion+5);
+    const voices=group.people.length;
+    state.chants++;
+    const points=10+Math.min(10,voices-1);
+    state.chantPoints+=points;
+    state.peakVoices=Math.max(state.peakVoices,voices);
+    $("rallyCallDetails").textContent=(voices>1?voices+"명의 목소리 · ":"")+"+"+points+"점";
+    hide("rallyCall",false);
+    const chant=voices+"명이 대한 독립 만세를 외쳤습니다. +"+points+"점";
+    $("rallyAnnouncement").textContent=chant;
+    notify(chant,1.8);tone(446,.30);
+    if(state.chants%reinforcementInterval===0)queueRallyReinforcement(group);
+    const station=state.reservists.find(site=>site.people.length&&length(site,group)<110&&alleyVisible(site,group));
+    if(station)gatherVolunteers(group,station);
+  }
+}
+function localPoint(mark,p){
+  const dx=p.x-mark.x,dy=p.y-mark.y,cs=Math.cos(mark.angle),sn=Math.sin(mark.angle);
+  return {x:dx*cs+dy*sn,y:dy*cs-dx*sn};
+}
+function onSegment(p,part){
+  return Math.abs(p.y-part.y)<=7&&p.x>=part.left-4&&p.x<=part.right+4;
+}
+function startStroke(point,id){
+  const key=state.tool;
+  if(state.flight||state.stroke)return false;
+  if(!key){notify("위에서 물감을 먼저 고르세요.");return false;}
+  if(state.painted.has(key))return false;
+  if(colors[key]){
+    if(flagPart(point.x,point.y)!==key){notify(toolNames[key]+"이 들어가는 태극 영역에 칠하세요.");return false;}
+    state.stroke={id,key,last:point,points:[point],distance:0};
+  }else{
+    if(state.inked.size===blackStrokeCount)return false;
+    let target=null;
+    for(const mark of drawingMarks){
+      const local=localPoint(mark,point);
+      for(const part of mark.segments){
+        if(state.inked.has(part.id)||!onSegment(local,part))continue;
+        const distance=Math.hypot(local.y-part.y,local.x-clamp(local.x,part.left,part.right));
+        if(!target||distance<target.distance)target={mark,part,distance};
+      }
+    }
+    if(!target){notify("네 모서리의 남은 점선 중 하나에서 시작하세요.");return false;}
+    if(state.made>0){
+      for(const mark of drawingMarks){
+        mark.segments.forEach(part=>state.inked.add(part.id));
+        state.painted.add(mark.key);
+      }
+      if(!completeFlag())notify("네 괘를 한 번에 찍었습니다.");
+      tone(502,.14);
+      return false;
+    }
+    const {mark,part}=target;
+    state.stroke={id,key:mark.key,mark,part,last:point,coverage:Array(strokeBins).fill(false)};
+    sampleStroke(point);
+  }
+  state.messageTime=0;
+  return true;
+}
+function sampleStroke(point){
+  const stroke=state.stroke,last=stroke.last;
+  const distance=length(point,last),samples=Math.max(1,Math.ceil(distance/1.25));
+  for(let i=1;i<=samples;i++){
+    const t=i/samples,p={x:last.x+(point.x-last.x)*t,y:last.y+(point.y-last.y)*t};
+    if(stroke.part){
+      const local=localPoint(stroke.mark,p),part=stroke.part;
+      if(!onSegment(local,part))continue;
+      const fraction=(local.x-part.left)/(part.right-part.left);
+      stroke.coverage[clamp(Math.floor(fraction*strokeBins),0,strokeBins-1)]=true;
+    }else if(flagPart(p.x,p.y)===stroke.key){
+      stroke.distance+=distance/samples;
+      if(stroke.points.length<36)stroke.points.push(p);
+    }
+  }
+  stroke.last=point;
+}
+function finishStroke(){
+  const stroke=state.stroke;
+  state.stroke=null;
+  if(stroke.part){
+    const covered=stroke.coverage.filter(Boolean).length;
+    if(covered<neededBins){notify("점선을 따라 획의 3분의 2 이상을 이어 그리세요.");return;}
+    state.inked.add(stroke.part.id);
+    tone(390,.10);
+    if(!stroke.mark.segments.every(part=>state.inked.has(part.id)))return;
+  }else if(stroke.distance<3){
+    notify("영역 안에서 손가락이나 마우스를 조금만 움직여 칠하세요.");
+    return;
+  }
+  state.painted.add(stroke.key);state.messageTime=0;tone(310+state.painted.size*49);
+  completeFlag();
+}
+function completeFlag(){
+  if(state.painted.size!==6)return false;
+  state.stock++;state.made++;state.flight=flightDuration;
+  state.painted.clear();state.inked.clear();setTool(null);
+  notify("태극기 한 장을 완성했습니다!",1.15);
+  return true;
+}
+function approach(person,x,y,speed,dt){
+  const dx=x-person.x,dy=y-person.y,distance=Math.hypot(dx,dy);
+  person.walk=distance>.8;
+  if(!person.walk)return;
+  if(Math.abs(dx)>.4)person.dir=dx<0?-1:1;
+  const rate=Math.min(1,speed*dt/distance);
+  person.x+=dx*rate;person.y+=dy*rate;
+}
+function move(dt,speed,xMin,xMax,yMin,yMax){
+  const x=Number(keys.has("right"))-Number(keys.has("left"))+stick.x;
+  const y=Number(keys.has("down"))-Number(keys.has("up"))+stick.y;
+  const s=speed*dt/Math.max(1,Math.hypot(x,y));
+  const nx=clamp(player.x+x*s,xMin,xMax),ny=clamp(player.y+y*s,yMin,yMax);
+  player.walk=nx!==player.x||ny!==player.y;
+  player.x=nx;player.y=ny;
+  if(x!==0)player.dir=x<0?-1:1;
+}
+function stepMarket(dt){
+  state.remaining=Math.max(0,state.remaining-dt);state.wait=Math.max(0,state.wait-dt);
+  move(dt,state.wait?0:120,32,marketWidth-32,184,298);
+  state.townsfolk.forEach(person=>{
+    if(person.whisper>0)person.whisper=Math.max(0,person.whisper-dt);
+    const t=state.age*.66+person.i*1.62;
+    const walk=person.role==="runner"?38:person.role==="elder"?9:person.role==="porter"?23:12;
+    const stride=person.role==="runner"?36:person.role==="porter"?19:person.role==="elder"?9:12;
+    const pulse=person.role==="vendor"?Math.sin(t*.4):Math.sin(t);
+    approach(person,person.homeX+pulse*stride,person.homeY+Math.sin(t*1.16)*7,walk,dt);
+  });
+  for(const guard of state.patrol){
+    if(guard.post){
+      guard.facing=1.58+Math.sin(state.age*.88)*1.02;
+      guard.dir=Math.cos(guard.facing)<0?-1:1;
+      continue;
+    }
+    if(guard.pause>0){
+      guard.pause=Math.max(0,guard.pause-dt);
+      guard.facing=guard.turn+(1-guard.pause/guard.dwell)*Math.PI;
+      guard.dir=Math.cos(guard.facing)<0?-1:1;guard.walk=false;
+      continue;
+    }
+    const [x,y]=guard.route[guard.index];
+    guard.facing=Math.atan2(y-guard.y,x-guard.x);
+    approach(guard,x,y,guard.dwell?41:49,dt);
+    if(Math.hypot(guard.x-x,guard.y-y)<1){
+      guard.index=(guard.index+1)%guard.route.length;
+      guard.pause=guard.dwell;guard.turn=guard.facing;
+    }
+  }
+  if(!state.remaining)stage("rally");
+}
+function selectGroup(index){
+  if(state.phase!=="rally"||state.modal||!state.groups[index]?.people.length)return;
+  state.selected=index;state.messageTime=0;refresh();
+}
+function rallyMarkerScale(){
+  const cssScale=view.scale*screen.getBoundingClientRect().width/Math.max(1,screen.width);
+  return Math.max(1,Math.min(2.2,1.2/Math.max(.1,cssScale)));
+}
+function alleyRoute(person,goal){
+  const start=nodeFor(person);
+  if(!start||!goal)return [];
+  const trail=new Map([[start,null]]);
+  const queue=[start];
+  for(let i=0;i<queue.length&&!trail.has(goal);i++){
+    for(const next of queue[i].links){
+      if(trail.has(next))continue;
+      trail.set(next,queue[i]);queue.push(next);
+    }
+  }
+  if(!trail.has(goal))return [];
+  const route=[];
+  for(let node=goal;node;node=trail.get(node))route.push(node);
+  route.reverse();
+  const next=route[1];
+  const onNextStretch=next&&Math.abs(length(person,start)+length(person,next)-length(start,next))<.01;
+  if(onNextStretch||length(person,start)<.1)route.shift();
+  return route;
+}
+function walkAlley(person,speed,dt){
+  const route=person.route;
+  if(!route?.length){person.walk=false;person.vx=0;person.vy=0;return;}
+  while(route.length>1&&length(person,route[1])<105&&alleyVisible(person,route[1],5))route.shift();
+  if(route.length>1&&length(person,route[0])<4)route.shift();
+  const next=route[0],distance=length(person,next);
+  if(distance<1.5){
+    route.shift();
+    if(!route.length){person.vx=0;person.vy=0;person.walk=false;}
+    return;
+  }
+  const pace=route.length===1?Math.min(speed,22+distance*7):speed;
+  steerAlley(person,(next.x-person.x)/distance*pace,(next.y-person.y)/distance*pace,dt,distance);
+}
+function alleyClear(x,y,margin=0){
+  if(!nodeFor({x,y}))return false;
+  return !margin||Boolean(nodeFor({x:x-margin,y:y-margin})&&nodeFor({x:x+margin,y:y-margin})&&
+    nodeFor({x:x-margin,y:y+margin})&&nodeFor({x:x+margin,y:y+margin}));
+}
+function alleyVisible(from,to,margin=0){
+  const pieces=Math.max(1,Math.ceil(length(from,to)/7));
+  for(let i=1;i<=pieces;i++){
+    const t=i/pieces;
+    if(!alleyClear(from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t,margin))return false;
+  }
+  return true;
+}
+function steerAlley(person,vx,vy,dt,maxStep=Infinity){
+  const weight=1-Math.exp(-19*dt);
+  person.vx=(person.vx??0)+(vx-(person.vx??0))*weight;
+  person.vy=(person.vy??0)+(vy-(person.vy??0))*weight;
+  const factor=Math.min(dt,maxStep/Math.max(1,Math.hypot(person.vx,person.vy)));
+  const dx=person.vx*factor,dy=person.vy*factor;
+  const x=person.x,y=person.y;
+  if(alleyVisible(person,{x:x+dx,y:y+dy},5)){person.x+=dx;person.y+=dy;}
+  else{
+    if(alleyClear(x+dx,y,5))person.x+=dx;else person.vx=0;
+    if(alleyClear(person.x,y+dy,5))person.y+=dy;else person.vy=0;
+  }
+  person.walk=Math.hypot(person.x-x,person.y-y)>.08;
+  if(Math.abs(person.x-x)>.12)person.dir=person.x<x?-1:1;
+}
+function rallyRouteTo(person,point){
+  if(alleyVisible(person,point,5))return [point];
+  const node=nodeFor(point);
+  const route=alleyRoute(person,node);
+  if(node&&length(node,point)>2)route.push(point);
+  return route;
+}
+function nearestRallyExit(group){
+  let nearest=exits[0],distance=Infinity;
+  for(const exit of exits){
+    let earlier=group,total=0;
+    for(const next of alleyRoute(group,exit)){total+=length(earlier,next);earlier=next;}
+    if(total<distance){nearest=exit;distance=total;}
+  }
+  return nearest;
+}
+function setAlleyDestination(group,point,exit=null){
+  group.target=point;group.route=rallyRouteTo(group,point);group.exit=exit;
+}
+function beginRetreat(group,exit){
+  setAlleyDestination(group,exit,exit);
+  const message="시위대가 피신로로 향합니다.";
+  $("rallyAnnouncement").textContent=message;
+  notify(message,2);
+}
+function retreatSelected(){
+  const group=selectedGroup();
+  if(state.phase!=="rally"||state.modal||state.result||state.age<introSeconds||!group?.people.length||group.exit)return;
+  beginRetreat(group,nearestRallyExit(group));
+}
+function commandRally(point){
+  const scale=rallyMarkerScale();
+  const nearest=(items,radius)=>items.reduce((best,item)=>length(item,point)<(best?length(best,point):radius)?item:best,null);
+  const exit=nearest(exits,19*scale);
+  const waiting=nearest(state.waiting,24*scale);
+  const reserve=nearest(state.reservists.filter(site=>site.people.length),24*scale);
+  const marker=nearest([exit,waiting,reserve].filter(Boolean),Infinity);
+  const group=selectedGroup();
+  if(!group?.people.length)return;
+  if(marker&&marker===exit){beginRetreat(group,exit);return;}
+  const target=marker||point;
+  if(alleyClear(target.x,target.y,6)){setAlleyDestination(group,target);return;}
+  const road=nearest(walkableAlley,55);
+  if(road)setAlleyDestination(group,road);
+}
+function advanceRallyGroup(group,dt){
+  const dx=Number(keys.has("right"))-Number(keys.has("left"));
+  const dy=Number(keys.has("down"))-Number(keys.has("up"));
+  const magnitude=Math.hypot(dx,dy);
+  if(magnitude){
+    group.route=[];group.target=null;group.exit=null;
+    steerAlley(group,dx/magnitude*rallySpeed,dy/magnitude*rallySpeed,dt);
+  }else if(group.route.length){
+    walkAlley(group,group.exit?rallySpeed*1.14:rallySpeed,dt);
+  }else if(Math.hypot(group.vx??0,group.vy??0)>3){
+    steerAlley(group,0,0,dt);
+  }else group.walk=false;
+}
+function gatherVolunteers(group,station){
+  const recruited=station.people;
+  if(!recruited.length)return;
+  recruited.forEach((person,i)=>{person.i=24+state.volunteers+i;});
+  group.people.push(...recruited);
+  station.people=[];station.returnAt=state.rallyTime+residentReturn;
+  state.volunteers+=recruited.length;
+  group.cohesion=Math.min(100,group.cohesion+10);
+  notify(station.name+"에서 주민 "+recruited.length+"명이 합류했습니다.",2);
+}
+function restoreResidents(site,count=site.helpers){
+  site.people=Array.from({length:count},(_,i)=>{
+    const x=site.x+(i-(count-1)/2)*12,y=site.y+i%2*8;
+    return {x,y,homeX:x,homeY:y,i:24+i,role:i%2?"vendor":"runner",dir:i%2?-1:1,flag:false,walk:false};
+  });
+}
+function stepRallyResidents(group,dt){
+  const pressure=Math.floor(state.chants/reinforcementInterval);
+  const delay=Math.min(10,pressure*1.3);
+  for(const site of state.reservists){
+    const distance=length(group,site);
+    if(!site.people.length){
+      if(state.rallyTime>=site.returnAt+delay&&distance>67){
+        restoreResidents(site,Math.max(1,site.helpers-Math.floor(pressure/2)));
+      }
+      continue;
+    }
+    if(distance<29&&alleyVisible(group,site)){gatherVolunteers(group,site);continue;}
+    if(distance>240)continue;
+    for(const person of site.people){
+      const cycle=state.rallyTime*.75+person.i*1.8+site.x*.02;
+      approach(person,person.homeX+Math.sin(cycle)*4,person.homeY+Math.cos(cycle)*3,10,dt);
+    }
+  }
+}
+function finishRally(group,arrested,fell=false){
+  state.result={
+    arrested,escaped:arrested?0:group.people.length,
+    chants:state.chants,peakVoices:state.peakVoices,original:state.original,
+    chantPoints:state.chantPoints,seconds:Math.floor(state.rallyTime),
+    survivalPoints:survivalScore(state.rallyTime),
+    mobilized:state.mobilized,volunteers:state.volunteers,
+    captured:state.captured,dispersed:state.dispersed+(arrested?group.people.length-1:0),x:group.x,y:group.y,
+    fell,fallen:state.fallen||0
+  };
+  if(!arrested)for(const person of group.people)departRally(person,2.2);
+  else{
+    group.people.slice(1).forEach(person=>departRally(person,1.9));
+    const leader=group.people[0];
+    if(leader)state.departures.push({...leader,flag:false,pulse:false,walk:false,route:[],time:1.9,down:fell,downAge:0});
+  }
+  for(const officer of state.officers){officer.walk=false;officer.windup=null;officer.firing=null;}
+  state.shots=[];
+  group.people=[];group.target=null;group.exit=null;
+  state.waiting=[];
+  state.ending=arrested?1.9:2.2;
+  state.messageTime=0;
+  $("rallyAnnouncement").textContent=arrested?"주동자가 체포됐습니다.":"시위대가 피신로에 도착했습니다.";
+}
+function soundShot(){
+  if(!prefs.audio||!audio)return;
+  const sample=audio.createBuffer(1,Math.floor(audio.sampleRate*.14),audio.sampleRate);
+  const data=sample.getChannelData(0),rng=random(19190401+Math.round(state.rallyTime));
+  for(let i=0;i<data.length;i++)data[i]=(rng()*2-1)*Math.pow(1-i/data.length,5)*.27;
+  const sound=audio.createBufferSource();sound.buffer=sample;sound.connect(audio.destination);sound.start();
+}
+function departRally(person,time){
+  const start=nodeFor(person);
+  const links=start?.links??[];
+  const next=links[person.i%links.length];
+  const onward=next?.links.find(link=>link!==start);
+  const route=next?rallyRouteTo(person,onward??next):[];
+  state.departures.push({...person,flag:false,pulse:false,time,route});
+}
+function stepDepartures(dt){
+  for(const person of state.departures){
+    person.time-=dt;walkAlley(person,60,dt);
+    if(person.down)person.downAge=(person.downAge??0)+dt;
+  }
+  state.departures=state.departures.filter(p=>p.time>0);
+}
+function takeRallyHit(group,message){
+  if(group.immune>0)return false;
+  group.immune=1.25;
+  group.resolve--;
+  group.cohesion=Math.max(0,group.cohesion-13);
+  if(group.resolve<=0){finishRally(group,true,true);return true;}
+  group.stun=1.2;group.vx=0;group.vy=0;
+  const lead=group.people[0];lead.down=true;lead.downAge=0;
+  $("rallyAnnouncement").textContent=message;
+  notify(message,1.8);
+  return false;
+}
+function aimRallyShot(officer,group){
+  const origin={x:officer.x,y:officer.y};
+  const distance=length(origin,group),dx=(group.x-origin.x)/distance,dy=(group.y-origin.y)/distance;
+  let end=origin;
+  for(let step=5;step<=170;step+=5){
+    const next={x:origin.x+dx*step,y:origin.y+dy*step};
+    if(!nodeFor(next))break;
+    end=next;
+  }
+  return {kind:"shot",time:.72,origin,end};
+}
+function shotVisualPoint(shot,distance){
+  const range=length(shot.origin,shot.end)||1;
+  const t=distance/range;
+  return {x:shot.origin.x+(shot.end.x-shot.origin.x)*t,y:shot.origin.y-12+(shot.end.y-shot.origin.y)*t};
+}
+function drawRallyWeapon(c,shot,sleeve,fireTime){
+  const shoulder=shotVisualPoint(shot,0);
+  const angle=Math.atan2(shot.end.y-shot.origin.y,shot.end.x-shot.origin.x);
+  const flash=fireTime>.15,recoil=flash?2:0;
+  c.save();c.translate(shoulder.x,shoulder.y);c.rotate(angle);
+  rect(c,1,0,6,3,sleeve);
+  rect(c,4-recoil,-2,9,3,"#563c28");
+  rect(c,9-recoil,-2,5,2,"#2b2c23");
+  rect(c,7-recoil,0,2,2,"#c49b71");
+  if(flash){
+    shape(c,[[13,-1],[17,-4],[16,-2],[22,-1],[16,1],[16,3]],"#ffd18a");
+    rect(c,14,-1,4,1,"#fff4cc");
+  }else if(fireTime>0){
+    c.globalAlpha=fireTime/.21;
+    rect(c,17+(1-fireTime/.21)*5,-3,4,2,"#c4b8a2");
+    rect(c,20+(1-fireTime/.21)*6,-6,3,2,"#c4b8a2");
+  }
+  c.restore();
+}
+function rallyOfficer(home,i,delay){
+  const patrol=home.links[i%home.links.length];
+  return {x:home.x,y:home.y,previousPatrol:home,patrolTarget:patrol,
+    i,guard:true,police:i%2===1,dir:patrol.x<home.x?-1:1,walk:false,route:[],plan:0,delay,lastSeen:null,windup:null};
+}
+function reinforcementGate(group){
+  const gates=exits.filter(gate=>length(gate,group)>165);
+  const choices=gates.length?gates:exits;
+  const spread=gate=>state.officers.reduce((nearest,officer)=>Math.min(nearest,length(officer,gate)),Infinity);
+  return choices.reduce((a,b)=>spread(a)>spread(b)?a:b);
+}
+function queueRallyReinforcement(group){
+  if(state.officers.length+state.reinforcements.length>=maxRallyOfficers)return;
+  const gate=reinforcementGate(group);
+  state.reinforcements.push({gate,time:state.rallyTime+1.6});
+  $("rallyAnnouncement").textContent="마을 어귀로 헌병 증원이 다가옵니다.";
+}
+function stepRallyReinforcements(group){
+  state.reinforcements=state.reinforcements.filter(entry=>{
+    if(state.rallyTime<entry.time)return true;
+    if(length(entry.gate,group)<125){
+      entry.gate=reinforcementGate(group);entry.time=state.rallyTime+.9;
+      return true;
+    }
+    const officer=rallyOfficer(entry.gate,state.officers.length,1.2);
+    officer.lastSeen=nodeFor(group);
+    state.officers.push(officer);
+    return false;
+  });
+}
+function nearbyRallyResident(officer,group){
+  let nearest=null,distance=53;
+  for(let i=1;i<group.people.length;i++){
+    const person=group.people[i],gap=length(officer,person);
+    if(gap>=distance||!alleyVisible(officer,person))continue;
+    if(state.officers.some(other=>other!==officer&&other.windup?.resident===person))continue;
+    nearest=person;distance=gap;
+  }
+  return nearest;
+}
+function escortRallyResident(officer,group,resident){
+  const index=group.people.indexOf(resident);
+  if(index<1||length(officer,resident)>23||!alleyVisible(officer,resident))return;
+  group.people.splice(index,1);
+  state.captured++;
+  group.cohesion=Math.max(0,group.cohesion-8);
+  resident.flag=false;resident.pulse=false;resident.route=[];
+  const gate=nearestRallyExit(officer);
+  officer.escort={resident,gate,returnPost:nodeFor(officer),steps:[{x:officer.x,y:officer.y}],hold:.4};
+  officer.route=rallyRouteTo(officer,gate);
+  officer.target=null;officer.lastSeen=null;
+  const unit=officer.police?"순사":"헌병";
+  const message=unit+"가 시위에 합류한 주민 한 명을 연행합니다.";
+  $("rallyAnnouncement").textContent=message;
+  notify(message,2);
+}
+function stepRallyEscort(officer,dt){
+  if(officer.returnPost){
+    walkAlley(officer,86,dt);
+    if(!officer.route.length){
+      officer.returnPost=null;
+      officer.delay=Math.max(officer.delay,.7);
+    }
+    return;
+  }
+  const escort=officer.escort;
+  walkAlley(officer,74,dt);
+  if(length(officer,escort.steps.at(-1))>=5){
+    escort.steps.push({x:officer.x,y:officer.y});
+    if(escort.steps.length>4)escort.steps.shift();
+  }
+  const target=officer.route.length?escort.steps[0]:escort.gate;
+  if(target!==escort.followTarget){
+    escort.followTarget=target;
+    escort.resident.route=rallyRouteTo(escort.resident,target);
+  }
+  walkAlley(escort.resident,86,dt);
+  if(officer.route.length||length(escort.resident,escort.gate)>8)return;
+  escort.hold-=dt;
+  if(escort.hold>0)return;
+  officer.returnPost=escort.returnPost;
+  officer.route=rallyRouteTo(officer,officer.returnPost);
+  officer.escort=null;
+}
+function stepRallyOfficer(officer,group,dt){
+  officer.delay=Math.max(0,officer.delay-dt);
+  if(officer.firing){
+    officer.firing.time-=dt;
+    if(officer.firing.time<=0)officer.firing=null;
+    else return false;
+  }
+  if(officer.escort||officer.returnPost){stepRallyEscort(officer,dt);return false;}
+  if(officer.windup){
+    officer.windup.time-=dt;
+    if(officer.windup.time>0)return false;
+    const attack=officer.windup;
+    officer.windup=null;
+    if(attack.kind==="grab"){
+      officer.delay=1.45;
+      if(attack.resident){escortRallyResident(officer,group,attack.resident);return false;}
+      if(length(officer,group)<30&&alleyVisible(officer,group)){
+        finishRally(group,true);return true;
+      }
+      return false;
+    }
+    officer.delay=3.8;
+    officer.firing={shot:attack,time:.21};
+    state.shots.push({...attack,age:0,range:length(attack.origin,attack.end)});
+    soundShot();
+    return false;
+  }
+  const near=length(officer,group);
+  const seen=near<230&&!underCover(group)&&alleyVisible(officer,group);
+  const heard=group.wave>0&&near<250;
+  const resident=near>20?nearbyRallyResident(officer,group):null;
+  if(seen||heard)officer.lastSeen={x:group.x,y:group.y};
+  const alert=Boolean(officer.lastSeen||resident);
+  const canGrab=resident&&length(officer,resident)<20;
+  const canShoot=seen&&!resident&&near>55&&near<151;
+  if(officer.delay===0&&(canGrab||canShoot||(seen&&near<24))){
+    officer.walk=false;
+    officer.vx=0;officer.vy=0;
+    officer.dir=(resident??group).x<officer.x?-1:1;
+    officer.windup=canShoot?aimRallyShot(officer,group):{kind:"grab",time:.32,resident};
+    if(!canShoot&&!resident)group.held=.4;
+    return false;
+  }
+  if(officer.lastSeen&&!seen&&!heard&&length(officer,officer.lastSeen)<3)officer.lastSeen=null;
+  if(!officer.lastSeen&&length(officer,officer.patrolTarget)<3){
+    const position=officer.patrolTarget;
+    const next=position.links.filter(node=>node!==officer.previousPatrol);
+    officer.patrolTarget=next.length?next[(officer.i+position.row+position.col)%next.length]:officer.previousPatrol;
+    officer.previousPatrol=position;
+  }
+  const target=resident?{x:resident.x,y:resident.y}:officer.lastSeen??officer.patrolTarget;
+  officer.plan-=dt;
+  if(officer.plan<=0&&(!officer.target||length(target,officer.target)>6)){
+    officer.route=rallyRouteTo(officer,target);
+    officer.target=target;
+    officer.plan=.14;
+  }
+  walkAlley(officer,alert?Math.min(112,90+state.rallyTime/4):44,dt);
+  return false;
+}
+function dropFallen(group,person){
+  const index=group.people.indexOf(person);
+  if(index<1)return;
+  group.people.splice(index,1);
+  state.fallen=(state.fallen||0)+1;
+  group.cohesion=Math.max(0,group.cohesion-6);
+  state.departures.push({...person,flag:false,pulse:false,walk:false,route:[],time:2.6,down:true,downAge:0});
+  const message="총에 맞은 주민이 쓰러졌습니다. 조준선에서 벗어나세요.";
+  $("rallyAnnouncement").textContent=message;
+  notify(message,2);
+}
+function stepRallyShots(group,dt){
+  for(const shot of state.shots){
+    const previous=Math.min(shot.range,shot.age*490);
+    shot.age+=dt;
+    const current=Math.min(shot.range,shot.age*490);
+    if(shot.range<=0||shot.spent||current<=previous)continue;
+    const dx=(shot.end.x-shot.origin.x)/shot.range,dy=(shot.end.y-shot.origin.y)/shot.range;
+    let best=null;
+    group.people.forEach((person,index)=>{
+      const x=person.x-shot.origin.x,y=person.y-shot.origin.y;
+      const along=x*dx+y*dy;
+      if(along<previous-7||along>current+7||Math.abs(x*dy-y*dx)>8||!alleyVisible(shot.origin,person))return;
+      if(!best||along<best.along)best={person,index,along};
+    });
+    if(!best)continue;
+    shot.spent=true;
+    if(best.index>0){dropFallen(group,best.person);continue;}
+    if(takeRallyHit(group,"총성이 시위대를 흩뜨렸습니다. 조준선에서 벗어나세요."))return true;
+  }
+  state.shots=state.shots.filter(shot=>shot.age<shot.range/490+.12);
+  return false;
+}
+function stepRally(dt){
+  if(state.age<introSeconds)return;
+  if(state.result){
+    state.ending-=dt;stepDepartures(dt);
+    if(state.ending<=0)stage("record");
+    return;
+  }
+  state.rallyTime=state.age-introSeconds;
+  for(const group of state.groups){
+    if(!group.people.length)continue;
+    group.wave=Math.max(0,group.wave-dt);group.cooldown=Math.max(0,group.cooldown-dt);
+    group.immune=Math.max(0,group.immune-dt);
+    if(group.stun>0||group.held>0){
+      const lead=group.people[0];
+      if(group.stun>0){group.stun=Math.max(0,group.stun-dt);lead.downAge=(lead.downAge??0)+dt;if(!group.stun)lead.down=false;}
+      group.held=Math.max(0,(group.held||0)-dt);
+      group.vx=0;group.vy=0;group.walk=false;
+    }else advanceRallyGroup(group,dt);
+    if(length(group,group.trail.at(-1))>=8){
+      group.trail.push({x:group.x,y:group.y});
+      if(group.trail.length>20)group.trail.shift();
+    }
+    if(!group.route.length)group.target=null;
+    const leader=group.people[0];
+    leader.dir=group.dir??1;leader.x=group.x;leader.y=group.y;leader.walk=group.walk;leader.pulse=group.wave>0;
+    if(group.exit&&length(group,group.exit)<13){
+      finishRally(group,false);return;
+    }
+    if(state.reinforcements.length)stepRallyReinforcements(group);
+    for(const officer of state.officers)if(stepRallyOfficer(officer,group,dt))return;
+    if(stepRallyShots(group,dt))return;
+    stepRallyResidents(group,dt);
+    const arriving=state.waiting.filter(person=>length(group,person)<(group.wave>0?125:34)&&alleyVisible(group,person));
+    if(arriving.length){
+      const joins=new Set(arriving);
+      state.waiting=state.waiting.filter(person=>!joins.has(person));
+      arriving.forEach(person=>group.people.push(person));
+      state.mobilized+=arriving.length;
+      group.cohesion=Math.min(100,group.cohesion+8);
+      notify("태극기를 받은 주민 "+arriving.length+"명이 합류했습니다.",1.5);
+    }
+    group.cohesion=Math.max(0,group.cohesion-dt*(underCover(group)?0.8:1.6+Math.min(3,state.rallyTime*.034)));
+    if(group.cohesion<=0&&group.people.length>1){
+      const person=group.people.pop();
+      state.dispersed++;
+      departRally(person,2);
+      group.cohesion=34;
+    }
+    group.people.slice(1).forEach((person,i)=>{
+      const row=Math.floor(i/4),col=i%4;
+      person.flag=i===0||i%4===3;person.pulse=group.wave>0;
+      const track=group.trail[Math.max(0,group.trail.length-3-row)];
+      const offset={x:track.x+(col%2-.5)*8,y:track.y+(Math.floor(col/2)-.5)*8};
+      const spot=alleyClear(offset.x,offset.y,5)?offset:track;
+      if(alleyVisible(person,spot,5)){
+        person.alleyGoal=null;
+        const distance=length(person,spot);
+        const speed=distance>1.5?Math.min(148,22+distance*6)/distance:0;
+        steerAlley(person,(spot.x-person.x)*speed,(spot.y-person.y)*speed,dt,distance);
+      }else{
+        const goal=nodeFor(track);
+        if(goal!==person.alleyGoal){
+          person.alleyGoal=goal;
+          person.route=alleyRoute(person,goal);
+        }
+        walkAlley(person,145,dt);
+      }
+    });
+  }
+  stepDepartures(dt);
+}
+function logic(dt){
+  if(state.modal)return;
+  state.age+=dt;clock.now+=dt;state.messageTime=Math.max(0,state.messageTime-dt);
+  switch(state.phase){
+    case "draw":
+      state.flight=Math.max(0,state.flight-dt);
+      break;
+    case "market":stepMarket(dt);break;
+    case "rally":stepRally(dt);break;
+  }
+}
+function updateRallyGuide(group,live){
+  const joined=state.mobilized+state.volunteers>0;
+  const retreating=Boolean(group?.exit);
+  const current=!live||state.result?-1:retreating?2:joined||state.chants?1:0;
+  const done=[joined,state.chants>0,Boolean(state.result?.escaped)];
+  rallyGuide.forEach((step,i)=>{
+    const status=String(done[i]);
+    if(step.dataset.done!==status)step.dataset.done=status;
+    if(i===current){
+      if(!step.hasAttribute("aria-current"))step.setAttribute("aria-current","step");
+    }else if(step.hasAttribute("aria-current"))step.removeAttribute("aria-current");
+  });
+}
+function refresh(){
+  const phase=state.phase;
+  if(phase==="title"||phase==="record")return;
+  const labels={draw:"전날 밤 · 태극기 그리기",market:districtAt(player.x).name+" · 태극기 배부",rally:"아우내 장터 · 만세"};
+  $("phaseName").textContent=labels[phase];
+  $("clock").textContent=phase==="draw"?"시간 제한 없음":phase==="rally"?Math.floor(state.rallyTime)+"초":
+    Math.ceil(state.remaining)+"초";
+  $("stock").textContent=phase==="draw"?"완성 "+state.stock+"장 · "+state.painted.size+"/6":
+    phase==="market"?"태극기 "+state.stock+"장 · 전달 "+state.handed+"명":
+    phase==="rally"?"헌병·순사 "+state.officers.length+"명":"";
+  hide("gauges",phase!=="rally");gauges.slice(1).forEach(node=>node.hidden=true);
+  let tip="", action="", disabled=false;
+  if(phase==="draw"){
+    tip=state.tool==="black"
+      ?state.inked.size===blackStrokeCount?"네 괘 완성 · 빨강과 파랑을 칠하세요."
+        :state.made>0?"점선 하나를 터치하면 네 괘가 함께 찍힙니다."
+        :state.inked.size+"/"+blackStrokeCount+"획 · 네 모서리의 점선을 따라 그리세요."
+      :state.tool?toolNames[state.tool]+" 영역 안에서 짧게 드래그해 칠하세요."
+      :"위에서 물감을 고른 뒤 종이 위에 그리세요.";
+    action="장터로 가기";disabled=!state.stock||state.flight>0;
+  }
+  if(phase==="market"){
+    const person=nearestTownsperson();
+    tip=!state.stock?"태극기를 모두 건넸습니다.":person?
+      person.name+((watched(player)||watched(person))?" · 헌병 시야에 있습니다.":" · 가까이에서 몰래 건네세요."):
+      "포목 골목과 나루터 길에도 주민이 있습니다. 배부한 인원이 시위 준비에 합류합니다.";
+    action=state.stock?"태극기 건네기":"선창 기다리기";
+    disabled=state.wait>0||(state.stock?!person:state.remaining<=3);
+  }
+  if(phase==="rally"){
+    const group=selectedGroup(),live=state.age>=introSeconds;
+    const survival=survivalScore(state.rallyTime),score=String(state.chantPoints+survival);
+    const breakdown="만세 "+state.chants+"회 · "+state.chantPoints+"점  /  생존 "+survival+"점";
+    if($("liveScore").textContent!==score)$("liveScore").textContent=score;
+    if($("scoreBreakdown").textContent!==breakdown)$("scoreBreakdown").textContent=breakdown;
+    if(!group?.wave||state.result)hide("rallyCall",true);
+    updateRallyGuide(group,live);
+    for(const [i,item] of state.groups.entries()){
+      const node=gauges[i];
+      node.disabled=!item.people.length;
+      node.classList.toggle("danger",item.people.length>0&&item.cohesion<30);
+      node.style.setProperty("--value",(item.people.length?item.cohesion:0)+"%");
+      node.setAttribute("aria-pressed",String(group===item));
+      node.firstElementChild.textContent=item.people.length+"명 · 결집력";
+    }
+    const station=group&&state.reservists.find(site=>site.people.length&&length(site,group)<110&&alleyVisible(site,group));
+    if(state.result)tip=state.result.arrested?"주동자가 체포됐습니다.":"시위대가 피신로에 도착했습니다.";
+    else if(!live)tip="조인원이 독립선언서를 낭독합니다.";
+    else if(group?.stun>0)tip="총에 맞아 쓰러졌습니다. 잠시 뒤 일어납니다.";
+    else if(group?.exit)tip="표시된 피신로로 일행이 이동합니다.";
+    else if(state.officers.some(officer=>officer.windup?.kind==="grab"&&!officer.windup.resident))tip="주동자가 붙잡히면 시위가 끝납니다. 옆 골목으로 피하세요.";
+    else if(state.officers.some(officer=>officer.windup?.kind==="shot"))tip="붉은 조준선에서 벗어나세요. 집과 담장이 발포를 막습니다.";
+    else if(state.reinforcements.length)tip="지도에 표시된 어귀로 헌병이 더 들어옵니다.";
+    else if(underCover(group))tip="은신 중입니다. 만세를 외치면 잠시 모습을 드러냅니다.";
+    else if(!state.chants&&countCrowd()>1)tip="주민이 합류했습니다. 만세 외치기를 눌러 함께 외치세요.";
+    else if(!state.chants&&state.waiting.length)tip="태극기 표식을 누르면 앞서 태극기를 받은 주민에게 다가갑니다.";
+    else if(station)tip=station.name+"에서 만세를 외치면 주민이 합류합니다.";
+    else if(state.chants)tip="골목을 돌며 만세를 외치세요. 지나온 골목에도 주민이 다시 나타납니다.";
+    else tip="길을 누르면 이동합니다. +표식에서 주민을 모으거나 지금 만세를 외치세요.";
+    action=group?.cooldown>0?"만세 "+Math.ceil(group.cooldown)+"초":"만세 외치기";
+    disabled=!live||!group?.people.length||group.cooldown>0||Boolean(group.exit)||group.stun>0;
+    $("rallyMap").textContent=rallyOverview()?"시위대 보기":"전체 지도";
+    $("retreat").textContent=group?.exit?"피신 중":"피신하기";
+    $("retreat").disabled=!live||!group?.people.length||Boolean(group.exit);
+  }
+  $("prompt").textContent=state.messageTime?state.message:tip;
+  $("action").textContent=action;$("action").disabled=disabled;
+}
+function rallyOverview(){
+  const box=screen.getBoundingClientRect();
+  return state.rallyWide??(prefs.camera==="wide"||(prefs.camera==="auto"&&box.width>=820&&box.width/Math.max(1,box.height)>=1.1));
+}
+function pixelView(width,height){
+  const phase=state.phase;
+  if(phase==="draw"){
+    const size=Math.min(width/370,height/304);
+    return {scale:size,x:Math.round((width-480*size)/2),y:Math.round((height-304*size)/2)};
+  }
+  const portrait=width/height<1.1;
+  const wide=prefs.camera==="wide";
+  const expanded=phase==="market"||phase==="rally"||(phase==="record"&&state.result);
+  const worldWidth=phase==="rally"||(phase==="record"&&state.result)?rallyWidth:expanded?marketWidth:sceneWidth;
+  let scale,xCenter,yCenter;
+  if(phase==="title"){
+    scale=Math.min(width/(portrait?390:760),height/(portrait?386:365));xCenter=380;yCenter=197;
+  }else if(phase==="rally"||(phase==="record"&&state.result)){
+    const group=selectedGroup(),overview=rallyOverview();
+    scale=overview?Math.min(width/worldWidth,height/sceneHeight):Math.min(width/(portrait?320:660),height/300);
+    xCenter=overview?worldWidth/2:state.result?.x??group?.x??worldWidth/2;
+    yCenter=overview?193:state.result?.y??group?.y??193;
+  }else if(wide){
+    scale=Math.min(width/worldWidth,height/sceneHeight);xCenter=worldWidth/2;yCenter=193;
+  }else{
+    const closer=portrait||prefs.camera==="follow";
+    scale=Math.min(width/(closer?285:604),height/(portrait?318:320));
+    xCenter=player.x;yCenter=portrait?231:214;
+  }
+  function offset(size,extent,center){
+    return size>=extent?Math.round((size-extent)/2):Math.round(clamp(size/2-center*scale,size-extent,0));
+  }
+  return {scale,x:offset(width,worldWidth*scale,xCenter),y:offset(height,sceneHeight*scale,yCenter)};
+}
+function drawDesk(c){
+  c.drawImage(drawingBoard,0,0,480,304);paintFlag(c,flagPaper,state.painted,true);
+  const stroke=state.stroke;
+  if(stroke?.points){
+    c.fillStyle=colors[stroke.key];
+    for(const p of stroke.points){c.beginPath();c.arc(p.x,p.y,1.9,0,Math.PI*2);c.fill();}
+  }
+  drawFlagStack(c);
+  words(c,"오늘날의 태극기 도안",240,287,"#e5c396",11);
+}
+function drawFlagStack(c){
+  const x=342,y=18,w=44,h=29;
+  const arrived=state.stock-(state.flight>0?1:0);
+  rect(c,x-6,y-6,64,40,"#39291e");rect(c,x-4,y-4,60,36,"#917451");
+  rect(c,x-2,y-2,56,32,"#70553b");
+  for(let i=0;i<Math.min(5,arrived);i++){
+    rect(c,x+i*3.5,y-i*2+1,45,30,"#634732");
+    c.drawImage(finishedFlag,Math.round(x+i*3.5),y-i*2,w,h);
+  }
+  words(c,"완성 "+Math.max(0,arrived)+"장",x+28,y-8,"#f1cea0",10,true);
+  if(!state.flight)return;
+  const t=1-state.flight/flightDuration,ease=t*t*(3-2*t),hop=Math.sin(Math.PI*t)*18;
+  const layers=Math.min(4,arrived);
+  const width=flagPaper.w+(w-flagPaper.w)*ease,height=flagPaper.h+(h-flagPaper.h)*ease;
+  const px=flagPaper.x+(x+layers*3.5-flagPaper.x)*ease, py=flagPaper.y+(y-layers*2-flagPaper.y)*ease-hop;
+  rect(c,px+3,py+4,width,height,"#55382685");
+  c.drawImage(finishedFlag,Math.round(px),Math.round(py),Math.round(width),Math.round(height));
+  if(t>.58)words(c,"+1",x+51,y+4-(t-.58)*22,"#ffda92",15);
+}
+function drawRallyChant(c,group){
+  if(reducedMotion.matches)return;
+  const progress=1-group.wave/chantWave;
+  const spread=18+progress*54,voices=Math.min(7,group.people.length+1);
+  c.save();
+  c.globalAlpha=.75*group.wave/chantWave;
+  c.strokeStyle="#ffdf9a";
+  c.lineWidth=1.5;
+  c.beginPath();c.ellipse(group.x,group.y+3,spread,spread*.29,0,0,Math.PI*2);c.stroke();
+  for(let i=0;i<voices;i++){
+    const angle=Math.PI+(i+1)*Math.PI/(voices+1);
+    const x=group.x+Math.cos(angle)*spread,y=group.y-16+Math.sin(angle)*spread*.57;
+    rect(c,x-1,y-4,2,8,"#ffe5a7");
+    rect(c,x-4,y-1,8,2,"#ffe5a7");
+  }
+  c.restore();
+}
+function drawMarket(c){
+  const phase=state.phase, actors=[];
+  const cues=[];
+  if(phase==="market"){
+    c.drawImage(outskirts[0],0,0,marketOffset,sceneHeight);
+    c.drawImage(backdrop,marketOffset,0,sceneWidth,sceneHeight);
+    c.drawImage(outskirts[1],marketOffset+sceneWidth,0,marketOffset,sceneHeight);
+    for(const zone of districts){
+      const x=(zone.from+zone.to)/2;
+      rect(c,x-39,151,78,15,"#4c392adf");
+      words(c,zone.name,x,162,"#f4d9b5",9);
+    }
+  }else if(phase==="rally"||(phase==="record"&&state.result)){
+    c.drawImage(rallyGround,0,0,rallyWidth,sceneHeight);
+    for(const site of shelters){
+      stall(c,site.x-16,site.y-8,32,"#576c60");
+      words(c,"은신처",site.x,site.y+15,"#fff2c8",9);
+    }
+  }else c.drawImage(backdrop,0,0,sceneWidth,sceneHeight);
+  if(phase==="rally"||(phase==="record"&&state.result)){
+    const live=state.age>=introSeconds||phase==="record";
+    const marker=rallyMarkerScale();
+    const groupOnScreen=selectedGroup();
+    actors.push(...state.officers);
+    for(const officer of state.officers){
+      if(!officer.escort)continue;
+      const resident=officer.escort.resident;
+      actors.push(resident);
+      cues.push(()=>{
+        rect(c,resident.x-14,resident.y-32,28,11,"#624439");
+        words(c,"연행",resident.x,resident.y-24,"#ffdbb7",8);
+      });
+    }
+    for(const group of state.groups){
+      if(phase==="rally"&&group.people.length){
+        const active=selectedGroup()===group;
+        const yy=group.y+(2+Math.floor((group.people.length-1)/4))*13;
+        if(group.route.length&&active){
+          c.beginPath();c.moveTo(group.x,group.y);
+          for(const step of group.route)c.lineTo(step.x,step.y);
+          c.setLineDash([5,4]);c.lineWidth=group.exit?2.5:1.6;c.strokeStyle=group.exit?"#f1d591":"#fff2c1b9";c.stroke();c.setLineDash([]);
+          rect(c,group.target.x-3,group.target.y-1,7,2,"#ffe7a8");
+          rect(c,group.target.x-1,group.target.y-3,2,7,"#ffe7a8");
+        }
+        cues.push(()=>{
+          const color=group.cohesion<30?"#e89477":active?"#ffe192":"#c5aa7b";
+          rect(c,group.x-26*marker,yy,52*marker,13*marker,"#3d2c22ef");
+          rect(c,group.x-26*marker,yy+12*marker,52*marker*group.cohesion/100,2*marker,color);
+          words(c,(underCover(group)?"은신":group.name)+" "+group.people.length,group.x,yy+9*marker,color,Math.round(9*marker));
+        });
+        if(group.wave>0)drawRallyChant(c,group);
+      }
+      actors.push(...group.people);
+    }
+    for(const person of state.waiting){
+      actors.push(person);
+      cues.push(()=>{
+        rect(c,person.x-7*marker,person.y-22-9*marker,14*marker,10*marker,"#3d2c22");
+        c.drawImage(flagSprite,person.x-6*marker,person.y-22-8*marker,12*marker,8*marker);
+      });
+    }
+    actors.push(...state.departures);
+    if(state.result?.arrested&&state.ending>0){
+      const r=state.result;
+      const lift=r.fell?22:42;
+      cues.push(()=>{rect(c,r.x-18,r.y-lift,36,12,"#5a352c");words(c,r.fell?"쓰러짐":"체포!",r.x,r.y-lift+9,"#ffe0bd",10);});
+    }
+    if(phase==="rally"&&!state.result){
+      for(const officer of state.officers){
+        const attack=officer.windup;
+        if(!attack)continue;
+        cues.push(()=>{
+          if(attack.kind==="shot"){
+            const muzzle=shotVisualPoint(attack,14),end=shotVisualPoint(attack,length(attack.origin,attack.end));
+            c.save();
+            c.globalAlpha=clamp(1-attack.time/.9,.6,1);
+            c.beginPath();c.moveTo(muzzle.x,muzzle.y);c.lineTo(end.x,end.y);
+            c.setLineDash([5,4]);c.lineWidth=3.4;c.strokeStyle="#2a1510";c.stroke();
+            c.lineWidth=1.9;c.strokeStyle="#e8573f";c.stroke();
+            c.restore();
+          }else{
+            words(c,"붙잡는다!",officer.x,officer.y-26,"#ffe4b4",12,true);
+          }
+        });
+      }
+      for(const shot of state.shots){
+        if(!shot.range)continue;
+        const distance=clamp(shot.age*490,0,shot.range);
+        if(distance<14||shot.age>shot.range/490+.025)continue;
+        cues.push(()=>{
+          const front=shotVisualPoint(shot,distance),back=shotVisualPoint(shot,Math.max(14,distance-16));
+          c.beginPath();c.moveTo(back.x,back.y);c.lineTo(front.x,front.y);
+          c.lineWidth=1.5;c.strokeStyle="#ffdf9b";c.stroke();
+          rect(c,front.x,front.y,2,2,"#fff4cf");
+        });
+      }
+      for(const site of state.reservists.filter(site=>site.people.length)){
+        actors.push(...site.people);
+        cues.push(()=>{
+          rect(c,site.x-22*marker,site.y-36*marker,44*marker,14*marker,"#47513bed");
+          words(c,"+ "+site.people.length+"명",site.x,site.y-25*marker,"#f5e3b4",Math.round(10*marker));
+        });
+      }
+      const suggested=groupOnScreen?.exit;
+      for(const exit of exits){
+        const yy=exit.y+11*marker;
+        const highlighted=exit===suggested;
+        rect(c,exit.x-24*marker,yy,48*marker,14*marker,highlighted?"#e7c47e":"#5a472ecf");
+        words(c,"피신로",exit.x,yy+11*marker,highlighted?"#2d231b":"#f0d29c",Math.round(10*marker));
+      }
+      for(const {gate} of state.reinforcements){
+        const x=clamp(gate.x,33*marker,rallyWidth-33*marker),y=gate.y-17*marker;
+        cues.push(()=>{
+          rect(c,x-29*marker,y-12*marker,58*marker,14*marker,"#743e35");
+          words(c,"헌병 증원",x,y-2*marker,"#fff0cb",Math.round(10*marker));
+        });
+      }
+    }
+    if(!live){
+      const x=selectedGroup()?.x??marketWidth/2;
+      const y=(selectedGroup()?.y??193)-60;
+      rect(c,x-75,y,150,23,"#352d22df");
+      words(c,"조인원 · 독립선언서 낭독",x,y+15);
+    }
+  }else if(phase==="title"){
+    for(let i=0;i<29;i++){
+      const row=Math.floor(i/10),x=171+(i%10)*43+row*11;
+      actors.push({x:x+Math.sin(clock.now*.52+i)*8,y:203+row*27+(i%3)*7,i,dir:i%3?1:-1,walk:i%3!==0});
+    }
+  }else if(phase==="market"){
+    actors.push(...state.townsfolk);
+    for(const person of state.townsfolk.filter(p=>p.whisper>0)){
+      cues.push(()=>{
+        const line=whispers[person.i-1],width=[...line].length*9+13;
+        const x=clamp(person.x,width/2+4,marketWidth-width/2-4);
+        rect(c,x-width/2,person.y-52,width,16,"#423127ed");
+        words(c,line,x,person.y-40,"#f7e5ba",9);
+        rect(c,person.x-6,person.y-35,12,12,"#e8c387");
+        words(c,"!",person.x,person.y-25,"#523526",10);
+      });
+    }
+    if(state.guarding){
+      for(const g of state.patrol){
+        c.beginPath();c.moveTo(g.x,g.y);c.arc(g.x,g.y,g.range,g.facing-g.half,g.facing+g.half);c.closePath();
+        c.fillStyle="#ad69403b";c.fill();
+        actors.push(g);
+      }
+    }
+    const nearest=nearestTownsperson();
+    if(nearest&&state.stock){
+      cues.push(()=>{
+        const {x,y}=nearest;
+        rect(c,x-10,y-43,20,13,"#3a2920");rect(c,x-9,y-42,18,1,"#f6d18b");
+        shape(c,[[x-4,y-30],[x+4,y-30],[x,y-26]],"#3a2920");
+        words(c,mode()==="none"?"E":"●",x,y-32,"#ffe9ad",10);
+      });
+    }
+  }
+  if(phase==="market")actors.push(player);
+  actors.sort((a,b)=>a.y-b.y).forEach(person=>human(c,person,clock.now,phase));
+  cues.forEach(draw=>draw());
+}
+function paint(){
+  const bounds=screen.getBoundingClientRect();
+  const w=Math.max(1,bounds.width),h=Math.max(1,bounds.height);
+  const density=Math.min(window.devicePixelRatio||1,2,2560/w,1600/h);
+  const width=Math.max(1,Math.round(w*density)),height=Math.max(1,Math.round(h*density));
+  if(screen.width!==width||screen.height!==height){screen.width=width;screen.height=height;}
+  Object.assign(view,pixelView(width,height));
+  surface.setTransform(1,0,0,1,0,0);surface.imageSmoothingEnabled=false;
+  rect(surface,0,0,width,height,state.phase==="draw"?"#4c3729":"#747354");
+  surface.setTransform(view.scale,0,0,view.scale,view.x,view.y);
+  if(state.phase==="draw")drawDesk(surface);else drawMarket(surface);
+}
+function drawingPoint(event){
+  const box=screen.getBoundingClientRect();
+  return {x:((event.clientX-box.left)*screen.width/box.width-view.x)/view.scale,
+    y:((event.clientY-box.top)*screen.height/box.height-view.y)/view.scale};
+}
+screen.addEventListener("pointerdown",event=>{
+  if(state.modal||event.button>0)return;
+  if(state.phase==="rally"&&state.age>=introSeconds&&!state.result){
+    wakeAudio();commandRally(drawingPoint(event));return;
+  }
+  if(state.phase!=="draw")return;
+  wakeAudio();
+  if(startStroke(drawingPoint(event),event.pointerId))screen.setPointerCapture(event.pointerId);
+  refresh();
+});
+screen.addEventListener("pointermove",event=>{
+  if(state.stroke?.id===event.pointerId)sampleStroke(drawingPoint(event));
+});
+screen.addEventListener("pointerup",event=>{
+  if(state.stroke?.id!==event.pointerId)return;
+  sampleStroke(drawingPoint(event));finishStroke();refresh();
+});
+for(const type of ["pointercancel","lostpointercapture"]){
+  screen.addEventListener(type,event=>{if(state.stroke?.id===event.pointerId)state.stroke=null;});
+}
+for(const button of tools){
+  const choosePaint=()=>{
+    if(state.stroke||state.flight||state.tool===button.dataset.tool)return;
+    setTool(button.dataset.tool);refresh();
+  };
+  button.addEventListener("pointerdown",event=>{if(event.button<=0)choosePaint();});
+  button.onclick=choosePaint;
+}
+$("start").onclick=()=>{wakeAudio();newRun();stage("draw");};
+$("again").onclick=()=>{stage("title");$("start").focus();};
+$("retryRally").onclick=()=>{
+  if(state.phase!=="record"||!state.result)return;
+  wakeAudio();stage("rally");$("phaseName").focus();
+};
+$("action").onclick=doAction;$("pauseButton").onclick=paused;$("resume").onclick=paused;
+$("rallyMap").onclick=()=>{state.rallyWide=!rallyOverview();refresh();paint();};
+$("retreat").onclick=retreatSelected;
+gauges.forEach((button,index)=>{button.onclick=()=>selectGroup(index);});
+$("pauseSettings").onclick=$("settingsButton").onclick=()=>resetModal("settings");
+$("settingsForm").onsubmit=event=>{event.preventDefault();resetModal(null);$("settingsButton").focus();};
+hide("adminButton",!ENABLE_ADMIN_MODE);
+$("adminButton").onclick=()=>{if(ENABLE_ADMIN_MODE)resetModal("admin");};
+$("adminBack").onclick=()=>resetModal("settings");
+$("adminForm").onsubmit=event=>{
+  event.preventDefault();
+  if(!ENABLE_ADMIN_MODE||state.modal!=="admin")return;
+  const phase=$("adminPhase").value;
+  if(!["draw","market","rally","record"].includes(phase))return;
+  wakeAudio();newRun();
+  const count=clamp(Math.trunc(Number($("adminFlags").value)||0),0,36);
+  const time=clamp(Math.trunc(Number($("adminTime").value)||1),1,600);
+  state.stock=count;state.guarding=$("adminGuards").checked;
+  if(phase==="rally"){
+    const candidates=[districts[1],districts[0],districts[2]].map(zone=>state.townsfolk.filter(p=>districtAt(p.x)===zone));
+    candidates[0].flatMap((_,i)=>candidates.map(group=>group[i]).filter(Boolean)).slice(0,count).forEach(p=>{p.flag=true;});
+    state.handed=Math.min(count,state.townsfolk.length);
+  }
+  resetModal(null);stage(phase,{time});
+};
+for(const [id,key] of [["cameraMode","camera"],["touchMode","touch"],["hand","hand"]]){
+  $(id).value=prefs[key];
+  $(id).onchange=()=>{prefs[key]=$(id).value;clearMovement();showControls();copyPrefs();};
+}
+function audioLabel(){
+  $("sound").textContent=prefs.audio?"소리 켜짐":"소리 꺼짐";
+  $("sound").setAttribute("aria-pressed",String(prefs.audio));
+}
+$("sound").onclick=()=>{
+  prefs.audio=!prefs.audio;audioLabel();copyPrefs();
+  if(prefs.audio)wakeAudio();
+};
+audioLabel();coarse.addEventListener("change",()=>{clearMovement();showControls();});
+hide("full",!document.fullscreenEnabled);
+$("full").onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await $("game").requestFullscreen();
+  }catch{ $("full").textContent="전체 화면 사용 불가"; }
+};
+document.addEventListener("fullscreenchange",()=>{
+  $("full").textContent=document.fullscreenElement?"전체 화면 끄기":"전체 화면";
+});
+window.addEventListener("keydown",event=>{
+  if(event.ctrlKey||event.metaKey||event.altKey)return;
+  const key=event.key.length===1?event.key.toLowerCase():event.key;
+  if(state.modal){
+    if(key==="Escape")resetModal(state.modal==="admin"?"settings":null);
+    return;
+  }
+  if(keyMap[key]&&state.phase==="market"){
+    event.preventDefault();keys.add(keyMap[key]);
+  }
+  if(keyMap[key]&&state.phase==="rally"){
+    event.preventDefault();keys.add(keyMap[key]);
+  }
+  if(!event.repeat&&key==="e")doAction();
+  if(!event.repeat&&key==="r"&&state.phase==="rally")retreatSelected();
+  if(!event.repeat&&state.phase==="rally"&&["1","2","3"].includes(key))selectGroup(Number(key)-1);
+  if(!event.repeat&&(key==="p"||key==="Escape"))paused();
+});
+window.addEventListener("keyup",event=>keys.delete(keyMap[event.key.length===1?event.key.toLowerCase():event.key]));
+window.addEventListener("blur",()=>{
+  clearMovement();if(!state.modal&&!["title","record"].includes(state.phase))paused();
+});
+for(const button of document.querySelectorAll("[data-dir]")){
+  const dir=button.dataset.dir;
+  button.addEventListener("pointerdown",event=>{event.preventDefault();button.setPointerCapture(event.pointerId);keys.add(dir);});
+  for(const type of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(type,()=>keys.delete(dir));
+}
+const stickPad=$("stick");
+function joystick(event){
+  if(stick.id!==event.pointerId)return;
+  const box=stickPad.getBoundingClientRect(),r=box.width*.31;
+  const x=event.clientX-box.left-box.width/2,y=event.clientY-box.top-box.height/2,d=Math.hypot(x,y);
+  stick.x=d<7?0:x/Math.max(r,d);stick.y=d<7?0:y/Math.max(r,d);
+  $("knob").style.transform="translate("+stick.x*r+"px,"+stick.y*r+"px)";
+}
+stickPad.addEventListener("pointerdown",event=>{
+  if(stick.id!==null)return;
+  event.preventDefault();stick.id=event.pointerId;stickPad.setPointerCapture(stick.id);joystick(event);
+});
+stickPad.addEventListener("pointermove",joystick);
+for(const type of ["pointerup","pointercancel","lostpointercapture"]){
+  stickPad.addEventListener(type,event=>{if(stick.id===event.pointerId){stick.id=null;stick.x=0;stick.y=0;$("knob").style.transform="";}});
+}
+function frame(timestamp){
+  const dt=clock.previous===undefined?0:Math.min(.04,(timestamp-clock.previous)/1000);
+  clock.previous=timestamp;logic(dt);paint();refresh();requestAnimationFrame(frame);
+}
+stage("title");requestAnimationFrame(frame);
+</script></main></body></html>
