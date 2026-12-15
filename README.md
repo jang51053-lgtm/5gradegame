@@ -47,3 +47,8 @@
 | 수학 | 소수의 사칙연산 | [소수 전선 · AFTERIMAGE](https://jang51053-lgtm.github.io/5gradegame/afterimage.html) |
 | 쉬는 시간 | 런앤건 | [호랑이 돌격대](https://jang51053-lgtm.github.io/5gradegame/tiger-squad.html) |
 | 미술 | 그리기와 전시 | [모퉁이 화실](https://jang51053-lgtm.github.io/5gradegame/corner-studio.html) |
+| 수학 | 약수와 배수 | [수학 연애 시뮬레이션](https://jang51053-lgtm.github.io/5gradegame/love-math.html) |
+| 사회 | 도시와 생활 | [도시 만들기 · CivicCanvas](https://jang51053-lgtm.github.io/5gradegame/citysim.html) |
+| 사회 | 우리 영토 독도 | [독도 수호 항해기](https://jang51053-lgtm.github.io/5gradegame/social-dokdo.html) |
+
+[기존 kuka 버전](https://jang51053-lgtm.github.io/5gradegame/kuka.html)은 수학 연애 시뮬레이션과 내용이 같아 선택 화면에서는 하나로 표시합니다.
