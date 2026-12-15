@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>엄마 몰래 라면 (프로토타입)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            overflow: hidden;
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+        }
+        
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .ui-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; 
+        }
+
+        #inventory {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid white;
+            pointer-events: auto;
+        }
+
+        #messageBox {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 80, 80, 0.95);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            display: none;
+            z-index: 50;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            white-space: nowrap;
+        }
+
+        /* Controls */
+        .ctrl-btn {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.3);
+            border: 3px solid rgba(255,255,255,0.7);
+            border-radius: 40px;
+            font-size: 30px;
+            color: white;
+            pointer-events: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+        }
+        .ctrl-btn:active { background: rgba(255, 255, 255, 0.6); }
+        
+        #btnLeft { left: 30px; bottom: 30px; }
+        #btnRight { left: 130px; bottom: 30px; }
+        
+        #btnUp { right: 30px; bottom: 130px; display: none; background: rgba(100, 255, 100, 0.3); border-color: rgba(100,255,100,0.7); }
+        #btnDown { right: 30px; bottom: 30px; display: none; background: rgba(100, 255, 100, 0.3); border-color: rgba(100,255,100,0.7); }
+
+        .action-btn {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 120px;
+            height: 80px;
+            background: rgba(255, 204, 0, 0.85);
+            border: 3px solid white;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            pointer-events: auto;
+            cursor: pointer;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.3);
+        }
+        .action-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 rgba(0,0,0,0.3);
+        }
+
+        .phone-btn {
+            bottom: 120px; 
+            height: 60px;
+            background: rgba(0, 200, 255, 0.9);
+            font-size: 20px;
+            display: none;
+        }
+
+        /* Modals */
+        .modal-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            pointer-events: auto;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .modal-content {
+            background: #2b4f3b;
+            border: 10px solid #5c3e1e;
+            border-radius: 8px;
+            padding: 30px;
+            color: white;
+            text-align: center;
+            min-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        .modal-content h2 { margin-top: 0; font-size: 30px; color: #ffcc00; }
+        .modal-content p { font-size: 20px; white-space: pre-wrap; }
+
+        /* Fraction UI */
+        .fraction {
+            display: inline-flex;
+            align-items: center;
+            font-size: 32px;
+            margin: 0 15px;
+            vertical-align: middle;
+        }
+        .fraction-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .fraction hr {
+            width: 100%;
+            border: none;
+            border-top: 2px solid white;
+            margin: 6px 0;
+        }
+        .frac-input {
+            width: 60px;
+            height: 40px;
+            font-size: 24px;
+            text-align: center;
+            background: rgba(0,0,0,0.4);
+            color: white;
+            border: 2px dashed rgba(255,255,255,0.7);
+            outline: none;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+        .frac-input:focus { border-color: #ffcc00; background: rgba(0,0,0,0.7); }
+        
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; margin: 0; 
+        }
+        input[type=number] { -moz-appearance: textfield; }
+
+        .modal-btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            font-size: 22px;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #fff;
+            border: none;
+            font-weight: bold;
+            color: #333;
+            transition: all 0.2s;
+        }
+        .modal-btn:hover { background: #eee; transform: scale(1.05); }
+
+    </style>
+</head>
+<body>
+
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="450"></canvas>
+        
+        <div id="uiOverlay" class="ui-layer">
+            <div id="inventory">지갑: ❌ | 열쇠: ❌ | 휴대폰: ❌</div>
+            <div id="messageBox">메시지</div>
+            
+            <button id="btnLeft" class="ctrl-btn">◀</button>
+            <button id="btnRight" class="ctrl-btn">▶</button>
+            
+            <button id="btnUp" class="ctrl-btn">▲</button>
+            <button id="btnDown" class="ctrl-btn">▼</button>
+
+            <button id="btnPhone" class="action-btn phone-btn">휴대폰(C)</button>
+            <button id="btnAction" class="action-btn" style="display:none;">찾기</button>
+        </div>
+
+        <div id="modalContainer" class="modal-bg">
+            <div class="modal-content">
+                <h2 id="modalTitle">타이틀</h2>
+                <p id="modalDesc">설명 텍스트</p>
+                
+                <div id="mathProblemArea" style="margin: 30px 0; font-size: 32px; display: flex; justify-content: center; align-items: center;"></div>
+                
+                <p id="modalFeedback" style="color: #ffaa00; height: 24px; margin: 10px 0; font-weight: bold;"></p>
+                
+                <button id="btnSubmitMath" class="modal-btn">정답 확인 (기약분수)</button>
+                <button id="btnModalClose" class="modal-btn" style="display:none;">다시하기</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// ==========================================
+// 1. 상태 변수 및 게임 객체 초기화
+// ==========================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let gameState = 'INTRO'; // INTRO, PLAYING, CAUGHT, CARRYING, HOMEWORK, STREET, ROULETTE, CLEAR
+let introTimer = 180; 
+let catchCount = 0;
+let homeworkLeft = 0;
+let globalTimer = 0;
+
+const inventory = { wallet: false, key: false, cellphone: false };
+let droppedPhone = null;
+
+const player = {
+    room: 0,
+    x: 250,
+    y: 300, 
+    speed: 4,
+    isHiding: false
+};
+
+const mom = {
+    room: 0, 
+    x: 450,
+    y: 260,
+    speed: 1.5,
+    dir: -1, 
+    wpIndex: 0,
+    state: 'intro_talk', 
+    waitTimer: 0,
+    investigateTarget: null
+};
+
+// 룰렛 시스템 객체 추가
+const roulette = {
+    angle: 0,
+    speed: 0,
+    isSpinning: false,
+    finished: false,
+    slices: [
+        { name: "선생님의 사랑", prob: 0.90, color: "#ffb3ba" },
+        { name: "경험치 3", prob: 0.09, color: "#baffc9" },
+        { name: "코인 1", prob: 0.01, color: "#bae1ff" }
+    ]
+};
+
+// 엄마 이미지 로드
+const momImages = {
+    left: new Image(),
+    right: new Image()
+};
+momImages.left.crossOrigin = "anonymous";
+momImages.left.src = "https://i.imgur.com/efVA02p.png";
+momImages.right.crossOrigin = "anonymous";
+momImages.right.src = "https://i.imgur.com/su4tcoU.png";
+
+// 플레이어 이미지 로드
+const playerImages = {
+    base: new Image(),
+    hide: new Image()
+};
+playerImages.base.crossOrigin = "anonymous";
+playerImages.base.src = "https://i.imgur.com/wkpqS8Z.png";
+playerImages.hide.crossOrigin = "anonymous";
+playerImages.hide.src = "https://i.imgur.com/7Hn9muj.png";
+
+// 길건너 모드 (Street Crossing) 오브젝트
+const street = {
+    player: { x: 400, y: 1250 },
+    height: 1300, 
+    lanes: [
+        { y: 1100, dir: 1, speed: 3.5, cars: [], spawnDist: 250 },
+        { y: 1040, dir: -1, speed: 4.0, cars: [], spawnDist: 300 },
+        { y: 980, dir: 1, speed: 3.0, cars: [], spawnDist: 200 },
+        
+        { y: 840, dir: -1, speed: 5.0, cars: [], spawnDist: 350 },
+        { y: 780, dir: 1, speed: 4.5, cars: [], spawnDist: 250 },
+        { y: 720, dir: -1, speed: 6.0, cars: [], spawnDist: 400 },
+        { y: 660, dir: 1, speed: 4.0, cars: [], spawnDist: 200 },
+        
+        { y: 520, dir: -1, speed: 5.5, cars: [], spawnDist: 300 },
+        { y: 460, dir: 1, speed: 7.0, cars: [], spawnDist: 450 }, 
+        { y: 400, dir: -1, speed: 4.5, cars: [], spawnDist: 250 },
+        { y: 340, dir: 1, speed: 6.0, cars: [], spawnDist: 350 },
+        { y: 280, dir: -1, speed: 5.0, cars: [], spawnDist: 250 }
+    ]
+};
+
+const momWaypoints = [
+    { room: 1, x: 100, next: 1 },
+    { room: 1, x: 450, doorTo: 3, spawnX: 400, next: 2 }, 
+    { room: 3, x: 150, next: 3 },
+    { room: 3, x: 350, doorTo: 1, spawnX: 450, next: 4 }, 
+    { room: 1, x: 1350, doorTo: 2, spawnX: 100, next: 5 }, 
+    { room: 2, x: 700, next: 6 },
+    { room: 2, x: 50, doorTo: 1, spawnX: 1350, next: 0 }  
+];
+
+const rooms = {
+    0: { 
+        name: '내 방', width: 1000, color: '#2a144a',
+        doors: [ { x: 900, w: 80, target: 1, spawnX: 100, label: '거실로' } ],
+        objects: [
+            { x: 120, y: 180, w: 250, h: 200, type: 'search', name: '책상', imgUrl: 'https://i.imgur.com/TlVzTaV.png' },
+            { x: 450, y: 60, w: 280, h: 320, type: 'hide', name: '장롱', imgUrl: 'https://i.imgur.com/J122IK6.png' }
+        ]
+    },
+    1: { 
+        name: '거실', width: 1500, color: '#3b205e',
+        doors: [
+            { x: 20, w: 80, target: 0, spawnX: 800, label: '내 방' },
+            { x: 400, w: 100, target: 3, spawnX: 350, label: '안방', isBgDoor: true },
+            { x: 1000, w: 100, target: 4, spawnX: 350, label: '현관', isBgDoor: true },
+            { x: 1400, w: 80, target: 2, spawnX: 100, label: '주방' }
+        ],
+        objects: [
+            { x: 120, y: 180, w: 250, h: 200, type: 'hide', name: '소파 뒤', imgUrl: 'https://i.imgur.com/MMR9T11.png' },
+            { x: 600, y: 160, w: 280, h: 220, type: 'search', name: 'TV 서랍', imgUrl: 'https://i.imgur.com/dvbIeCe.png' },
+            { x: 1150, y: 100, w: 180, h: 280, type: 'hide', name: '큰 화분', imgUrl: 'https://i.imgur.com/dvbIeCe.png' }
+        ]
+    },
+    2: { 
+        name: '주방', width: 1000, color: '#472a59',
+        doors: [ { x: 20, w: 80, target: 1, spawnX: 1300, label: '거실로' } ],
+        objects: [
+            { x: 200, y: 160, w: 350, h: 220, type: 'hide', name: '식탁 밑', imgUrl: 'https://i.imgur.com/0zizPci.png' },
+            { x: 650, y: 130, w: 300, h: 250, type: 'search', name: '싱크대 하단', imgUrl: 'https://i.imgur.com/hJYJ5T0.png' }
+        ]
+    },
+    3: { 
+        name: '안방', width: 800, color: '#522045',
+        doors: [ { x: 350, w: 100, target: 1, spawnX: 400, label: '거실로', isBgDoor: true } ],
+        objects: [
+            { x: 50, y: 180, w: 400, h: 200, type: 'hide', name: '침대 밑', imgUrl: 'https://i.imgur.com/AD9xrOd.png' },
+            { x: 550, y: 130, w: 200, h: 250, type: 'search', name: '화장대', imgUrl: 'https://i.imgur.com/EG9KiXs.png' }
+        ]
+    },
+    4: { 
+        name: '현관', width: 800, color: '#2a2638',
+        doors: [
+            { x: 350, w: 100, target: 1, spawnX: 1000, label: '거실로', isBgDoor: true },
+            { x: 700, w: 80, target: 'exit', spawnX: 0, label: '탈출문!', exit: true }
+        ],
+        objects: [
+            { x: 150, y: 60, w: 220, h: 320, type: 'search', name: '신발장', imgUrl: 'https://i.imgur.com/rIqbgyt.png' }
+        ]
+    }
+};
+
+Object.values(rooms).forEach(r => {
+    r.objects.forEach(obj => {
+        if (obj.imgUrl) {
+            obj.img = new Image();
+            obj.img.crossOrigin = "anonymous";
+            obj.img.src = obj.imgUrl;
+        }
+    });
+});
+
+const keys = { left: false, right: false, up: false, down: false };
+const msgBox = document.getElementById('messageBox');
+let msgTimer;
+let currentTargetObj = null;
+let currentAnswerNum = 0;
+let currentAnswerDen = 0;
+const modalContainer = document.getElementById('modalContainer');
+
+// ==========================================
+// 2. 함수 선언부
+// ==========================================
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function generateFractionProblem() {
+    let d1 = Math.floor(Math.random() * 8) + 2; 
+    let d2 = Math.floor(Math.random() * 8) + 2;
+    if (d1 === d2) d2 = d2 === 9 ? 8 : d2 + 1; 
+    
+    let n1 = Math.floor(Math.random() * (d1 - 1)) + 1; 
+    let n2 = Math.floor(Math.random() * (d2 - 1)) + 1;
+    
+    let isAdd = Math.random() > 0.5;
+    let v1 = n1 / d1; let v2 = n2 / d2;
+    
+    if (!isAdd && v1 < v2) {
+        let tempD = d1, tempN = n1;
+        d1 = d2; n1 = n2; d2 = tempD; n2 = tempN;
+    }
+    
+    let lcm = (d1 * d2) / gcd(d1, d2);
+    let top1 = n1 * (lcm / d1);
+    let top2 = n2 * (lcm / d2);
+    
+    let ansNum = isAdd ? top1 + top2 : top1 - top2;
+    let ansDen = lcm;
+    
+    let g = gcd(ansNum, ansDen);
+    ansNum /= g; ansDen /= g;
+    if (ansNum === 0) ansDen = 1;
+    
+    let htmlStr = `
+        <div class="fraction"><div class="fraction-col"><span>${n1}</span><hr><span>${d1}</span></div></div>
+        <span> ${isAdd ? '+' : '-'} </span>
+        <div class="fraction"><div class="fraction-col"><span>${n2}</span><hr><span>${d2}</span></div></div>
+        <span> = </span>
+        <div class="fraction"><div class="fraction-col">
+            <input type="number" id="ansN" class="frac-input" placeholder="?">
+            <hr>
+            <input type="number" id="ansD" class="frac-input" placeholder="?">
+        </div></div>
+    `;
+    return { str: htmlStr, ansNum, ansDen };
+}
+
+function updateInventoryUI() {
+    const invEl = document.getElementById('inventory');
+    let w = inventory.wallet ? '🟢' : '❌';
+    let k = inventory.key ? '🟢' : '❌';
+    let p = inventory.cellphone ? '📱' : '❌';
+    
+    if(gameState === 'STREET') {
+        invEl.innerText = `라면집으로 가자!!`;
+    } else if(gameState === 'ROULETTE') {
+        invEl.innerText = `보상 타임!`;
+    } else {
+        invEl.innerText = `지갑: ${w} | 열쇠: ${k} | 휴대폰: ${p}`;
+    }
+    
+    document.getElementById('btnPhone').style.display = (inventory.cellphone && gameState !== 'STREET' && gameState !== 'ROULETTE') ? 'block' : 'none';
+}
+
+function showMessage(msg) {
+    msgBox.innerText = msg;
+    msgBox.style.display = 'block';
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => { msgBox.style.display = 'none'; }, 3000);
+}
+
+function fullReset() {
+    player.room = 0;
+    player.x = 250;
+    player.y = 300;
+    player.isHiding = false;
+
+    mom.room = 0;
+    mom.x = 450;
+    mom.speed = 1.5;
+    mom.dir = -1;
+    mom.state = 'intro_talk';
+    mom.investigateTarget = null;
+    
+    introTimer = 180;
+    catchCount = 0;
+
+    resetItems();
+    street.lanes.forEach(l => l.cars = []);
+
+    document.getElementById('btnUp').style.display = 'none';
+    document.getElementById('btnDown').style.display = 'none';
+    document.getElementById('btnAction').style.display = 'none';
+    document.getElementById('btnLeft').style.left = '30px';
+    document.getElementById('btnRight').style.left = '130px';
+    document.getElementById('btnLeft').style.display = 'flex';
+    document.getElementById('btnRight').style.display = 'flex';
+    
+    updateInventoryUI();
+
+    gameState = 'INTRO'; 
+}
+
+function resetItems() {
+    inventory.wallet = false;
+    inventory.key = false;
+    inventory.cellphone = false;
+    droppedPhone = null;
+    updateInventoryUI();
+    
+    let searchObjs = [];
+    Object.values(rooms).forEach(r => {
+        r.objects.forEach(o => {
+            if(o.type === 'search') {
+                o.content = 'empty';
+                searchObjs.push(o);
+            }
+        });
+    });
+    
+    for (let i = searchObjs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [searchObjs[i], searchObjs[j]] = [searchObjs[j], searchObjs[i]];
+    }
+    
+    if(searchObjs.length >= 3) {
+        searchObjs[0].content = 'wallet';
+        searchObjs[1].content = 'key';
+        searchObjs[2].content = 'cellphone';
+    }
+}
+
+function usePhone() {
+    if(!inventory.cellphone) return;
+    inventory.cellphone = false; 
+    
+    droppedPhone = { room: player.room, x: player.x, y: 375, timer: 360 }; 
+    
+    mom.investigateTarget = { room: player.room, x: player.x };
+    mom.state = 'investigate';
+    
+    updateInventoryUI();
+    showMessage("알람을 켰다! 엄마가 소리를 듣고 이리로 올 거야!");
+}
+
+function setNewMathProblem() {
+    const mathArea = document.getElementById('mathProblemArea');
+    let prob = generateFractionProblem();
+    mathArea.innerHTML = prob.str;
+    currentAnswerNum = prob.ansNum;
+    currentAnswerDen = prob.ansDen;
+}
+
+function closeModal() {
+    modalContainer.style.display = 'none';
+    gameState = 'PLAYING';
+    keys.left = false;
+    keys.right = false;
+}
+
+function showModal(title, desc, isQuiz, isClear=false) {
+    modalContainer.style.display = 'flex';
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalDesc').innerText = desc;
+    document.getElementById('modalFeedback').innerText = '';
+    
+    const mathArea = document.getElementById('mathProblemArea');
+    const btnSubmit = document.getElementById('btnSubmitMath');
+    const btnClose = document.getElementById('btnModalClose');
+    
+    if (isClear) {
+        mathArea.innerHTML = '';
+        btnSubmit.style.display = 'none';
+        btnClose.style.display = 'inline-block';
+        btnClose.onclick = () => location.reload();
+        return;
+    }
+    
+    if (isQuiz) {
+        setNewMathProblem();
+        btnSubmit.style.display = 'inline-block';
+        btnClose.style.display = 'none';
+        
+        btnSubmit.onclick = () => {
+            let userN = parseInt(document.getElementById('ansN').value);
+            let userD = parseInt(document.getElementById('ansD').value);
+            
+            if (userN === currentAnswerNum && userD === currentAnswerDen) {
+                if (gameState === 'HOMEWORK') {
+                    homeworkLeft--;
+                    if(homeworkLeft <= 0) {
+                        closeModal();
+                        showMessage("휴, 숙제를 다 했다. 다시 탈출 시도!");
+                    } else {
+                        document.getElementById('modalDesc').innerText = `남은 문제: ${homeworkLeft}개`;
+                        setNewMathProblem();
+                        document.getElementById('modalFeedback').innerText = "정답! 바로 다음 문제 푼다!";
+                        document.getElementById('modalFeedback').style.color = "#00ff00";
+                        setTimeout(() => document.getElementById('ansN').focus(), 50);
+                    }
+                }
+            } else {
+                document.getElementById('modalFeedback').innerText = "틀렸어! 기약분수인지 확인해봐!";
+                document.getElementById('modalFeedback').style.color = "#ff3333";
+                document.getElementById('ansN').value = '';
+                document.getElementById('ansD').value = '';
+                document.getElementById('ansN').focus();
+            }
+        };
+        setTimeout(() => document.getElementById('ansN').focus(), 100);
+    }
+}
+
+function performSearch(obj) {
+    let resultMsg = "";
+    if(obj.content === 'wallet') {
+        inventory.wallet = true;
+        resultMsg = "오! '지갑'을 찾았다!";
+    } else if (obj.content === 'key') {
+        inventory.key = true;
+        resultMsg = "오! '현관문 열쇠'를 찾았다!";
+    } else if (obj.content === 'cellphone') {
+        inventory.cellphone = true;
+        resultMsg = "'휴대폰'을 찾았다! (C키를 눌러 시선 끌기)";
+    } else {
+        resultMsg = "빈 곳이다... 아무것도 없어.";
+    }
+    obj.content = 'done';
+    updateInventoryUI();
+    showMessage(resultMsg);
+}
+
+function catchPlayer() {
+    gameState = 'HOMEWORK';
+    catchCount++;
+    homeworkLeft = 3 + (catchCount - 1); 
+    
+    player.room = 0;
+    player.x = 250; 
+    player.isHiding = false;
+    
+    resetItems(); 
+    mom.investigateTarget = null; 
+    
+    mom.speed += 0.3; 
+    mom.room = 1; 
+    mom.x = 800;
+    mom.wpIndex = 0;
+    mom.state = 'walk';
+    
+    showModal('엄마한테 걸렸다!!!', `지옥의 수학 숙제 시작... 남은 문제: ${homeworkLeft}개`, true);
+}
+
+function getNearestWaypoint(room, x) {
+    let best = 0, minDist = 9999;
+    for(let i=0; i<momWaypoints.length; i++) {
+        if(momWaypoints[i].room === room) {
+            let d = Math.abs(momWaypoints[i].x - x);
+            if(d < minDist) { minDist = d; best = i; }
+        }
+    }
+    return best;
+}
+
+function checkAggro() {
+    if (mom.room === player.room && !player.isHiding) {
+        let dist = Math.abs(mom.x - player.x);
+        let isSeen = dist < 350 && ((mom.dir === 1 && player.x > mom.x) || (mom.dir === -1 && player.x < mom.x));
+        let isHeard = dist < 150; 
+        
+        if (isSeen || isHeard) {
+            mom.state = 'chase';
+            mom.investigateTarget = { room: player.room, x: player.x };
+            return true;
+        }
+    }
+    return false;
+}
+
+function updateMom() {
+    if(mom.state === 'wait') {
+        mom.waitTimer--;
+        if(mom.waitTimer <= 0) {
+            if (mom.investigateTarget) {
+                mom.state = 'investigate';
+            } else {
+                mom.state = 'walk';
+            }
+        }
+        return;
+    }
+
+    if (mom.state === 'chase') {
+        if (mom.room === player.room && !player.isHiding) {
+            let dx = player.x - mom.x;
+            let chaseSpeed = mom.speed * 3.5; 
+            if (Math.abs(dx) > 5) {
+                mom.x += Math.sign(dx) * chaseSpeed;
+                mom.dir = Math.sign(dx);
+            }
+        } else {
+            mom.state = 'investigate'; 
+        }
+        return;
+    }
+
+    if (mom.state === 'investigate' && mom.investigateTarget) {
+        let tRoom = mom.investigateTarget.room;
+        let tX = mom.investigateTarget.x;
+        let aggroSpeed = mom.speed * 1.8; 
+        
+        if (mom.room === tRoom) {
+            let dx = tX - mom.x;
+            if (Math.abs(dx) > 5) {
+                mom.x += Math.sign(dx) * aggroSpeed;
+                mom.dir = Math.sign(dx);
+            } else {
+                mom.state = 'wait';
+                mom.waitTimer = 180; 
+                mom.investigateTarget = null;
+                mom.wpIndex = getNearestWaypoint(mom.room, mom.x);
+            }
+        } else {
+            let doorTarget = null;
+            if (mom.room !== 1) doorTarget = rooms[mom.room].doors.find(d => d.target === 1);
+            else doorTarget = rooms[1].doors.find(d => d.target === tRoom);
+            
+            if (doorTarget) {
+                let doorCenter = doorTarget.x + (doorTarget.w || 80)/2;
+                let dx = doorCenter - mom.x;
+                if (Math.abs(dx) > 5) {
+                    mom.x += Math.sign(dx) * aggroSpeed;
+                    mom.dir = Math.sign(dx);
+                } else {
+                    mom.room = doorTarget.target;
+                    mom.x = doorTarget.spawnX;
+                    mom.state = 'wait';
+                    mom.waitTimer = 20; 
+                }
+            } else {
+                mom.investigateTarget = null; 
+            }
+        }
+        return;
+    }
+
+    if (mom.state === 'walk') {
+        let wp = momWaypoints[mom.wpIndex];
+        let dx = wp.x - mom.x;
+        
+        if (Math.abs(dx) > 5) {
+            mom.x += Math.sign(dx) * mom.speed;
+            mom.dir = Math.sign(dx);
+        } else {
+            if (wp.doorTo !== undefined) {
+                mom.room = wp.doorTo;
+                mom.x = wp.spawnX;
+                mom.state = 'wait';
+                mom.waitTimer = 30;
+            } else {
+                mom.state = 'wait';
+                mom.waitTimer = 60;
+            }
+            mom.wpIndex = wp.next;
+        }
+    }
+}
+
+function checkCatch() {
+    if (mom.room === player.room && !player.isHiding) {
+        let dist = Math.abs(mom.x - player.x);
+        if (dist < 80) return true; 
+    }
+    return false;
+}
+
+// ==========================================
+// 길건너 미니게임 관련 함수
+// ==========================================
+function initStreet() {
+    gameState = 'STREET';
+    
+    document.getElementById('btnAction').style.display = 'none';
+    document.getElementById('btnPhone').style.display = 'none';
+    document.getElementById('btnUp').style.display = 'flex';
+    document.getElementById('btnDown').style.display = 'flex';
+    
+    document.getElementById('btnLeft').style.left = '30px';
+    document.getElementById('btnRight').style.left = '130px';
+
+    updateInventoryUI();
+
+    street.player.x = canvas.width / 2;
+    street.player.y = 1250; 
+    
+    street.lanes.forEach(l => l.cars = []);
+    
+    showMessage("차를 조심해! 중간 중간 안전지대에서 쉬면서 라면집으로 가자!");
+}
+
+function updateStreet() {
+    let speed = 4;
+    if(keys.left) street.player.x -= speed;
+    if(keys.right) street.player.x += speed;
+    if(keys.up) street.player.y -= speed;
+    if(keys.down) street.player.y += speed;
+
+    street.player.x = Math.max(15, Math.min(street.player.x, canvas.width - 15));
+    street.player.y = Math.max(15, Math.min(street.player.y, street.height - 15));
+
+    street.lanes.forEach(lane => {
+        lane.cars.forEach(car => car.x += lane.speed * lane.dir);
+        
+        lane.cars = lane.cars.filter(car => car.x > -150 && car.x < canvas.width + 150);
+        
+        let canSpawn = false;
+        if(lane.cars.length === 0) {
+            canSpawn = true;
+        } else {
+            let lastCar = lane.cars[lane.cars.length - 1];
+            if(lane.dir === 1 && (lastCar.x > lane.spawnDist)) canSpawn = true;
+            if(lane.dir === -1 && (canvas.width - (lastCar.x + lastCar.w) > lane.spawnDist)) canSpawn = true;
+        }
+        
+        if(canSpawn && Math.random() < 0.02) {
+            let w = 80 + Math.random() * 40;
+            lane.cars.push({
+                x: lane.dir === 1 ? -w : canvas.width,
+                w: w,
+                color: ['#ff4444', '#44ff44', '#4444ff', '#ffff44', '#ff88ff'][Math.floor(Math.random()*5)]
+            });
+            lane.spawnDist = 150 + Math.random() * 200; 
+        }
+    });
+
+    let px = street.player.x;
+    let py = street.player.y;
+    let pSize = 12; 
+    
+    let isHit = false;
+    for(let lane of street.lanes) {
+        for(let car of lane.cars) {
+            if(px + pSize > car.x && px - pSize < car.x + car.w &&
+               py + pSize > lane.y + 10 && py - pSize < lane.y + 50) {
+                isHit = true;
+                break;
+            }
+        }
+        if(isHit) break;
+    }
+
+    if(isHit) {
+        fullReset();
+        showModal("끼이이익- 쾅!!", "차에 치였습니다... ㅠㅠ\n처음부터 다시 시작합니다!", false, false);
+        document.getElementById('btnSubmitMath').style.display = 'none';
+        const closeBtn = document.getElementById('btnModalClose');
+        closeBtn.style.display = 'inline-block';
+        closeBtn.innerText = '아프다...';
+        closeBtn.onclick = () => {
+            modalContainer.style.display = 'none';
+            keys.left = false; keys.right = false; keys.up = false; keys.down = false;
+        };
+        return;
+    }
+
+    // 길건너기 완료 시 룰렛 호출
+    if(py < 180) {
+        initRoulette();
+    }
+}
+
+function renderStreet() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let cy = street.player.y - canvas.height * 0.7;
+    cy = Math.max(0, Math.min(cy, street.height - canvas.height));
+    
+    ctx.save();
+    ctx.translate(0, -cy);
+
+    ctx.fillStyle = '#8fce00';
+    ctx.fillRect(0, 0, canvas.width, street.height);
+
+    ctx.fillStyle = '#444';
+    ctx.fillRect(0, 970, canvas.width, 190); 
+    ctx.fillRect(0, 650, canvas.width, 250); 
+    ctx.fillRect(0, 270, canvas.width, 310); 
+
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([20, 20]);
+    const drawLane = (y) => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); };
+    
+    drawLane(1030); drawLane(1090);
+    drawLane(710); drawLane(770); drawLane(830);
+    drawLane(330); drawLane(390); drawLane(450); drawLane(510);
+    ctx.setLineDash([]);
+
+    const drawTree = (x, y) => {
+        ctx.fillStyle = '#5c3e1e'; ctx.fillRect(x - 5, y - 20, 10, 20);
+        ctx.fillStyle = '#2b4f3b'; ctx.beginPath(); ctx.arc(x, y - 30, 20, 0, Math.PI*2); ctx.fill();
+    };
+    drawTree(150, 940); drawTree(400, 940); drawTree(650, 940);
+    drawTree(100, 620); drawTree(300, 620); drawTree(500, 620); drawTree(700, 620);
+
+    ctx.fillStyle = '#b22222';
+    ctx.fillRect(300, 80, 200, 100);
+    ctx.fillStyle = '#ffcc00';
+    ctx.font = 'bold 28px "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText("🍜 라면집", 400, 140);
+
+    street.lanes.forEach(lane => {
+        lane.cars.forEach(car => {
+            ctx.fillStyle = car.color;
+            ctx.fillRect(car.x, lane.y + 10, car.w, 40);
+            
+            ctx.fillStyle = '#add8e6';
+            if(lane.dir === 1) { 
+                ctx.fillRect(car.x + car.w - 15, lane.y + 15, 10, 30); 
+                ctx.fillRect(car.x + 5, lane.y + 15, 10, 30); 
+            } else { 
+                ctx.fillRect(car.x + 5, lane.y + 15, 10, 30); 
+                ctx.fillRect(car.x + car.w - 15, lane.y + 15, 10, 30); 
+            }
+        });
+    });
+
+    let px = street.player.x;
+    let py = street.player.y;
+    
+    ctx.save();
+    if (playerImages.base.complete && playerImages.base.naturalWidth !== 0) {
+        const pw = 50;
+        const ph = 80;
+        ctx.drawImage(playerImages.base, px - pw/2, py - ph + 15, pw, ph); 
+    } else {
+        ctx.fillStyle = '#eeeeee';
+        ctx.fillRect(px - 14, py - 5, 28, 12);
+        ctx.fillStyle = '#111'; 
+        ctx.beginPath();
+        ctx.arc(px, py - 5, 12, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#ffd1b3';
+        ctx.beginPath();
+        ctx.arc(px, py - 8, 9, 0, Math.PI*2);
+        ctx.fill();
+    }
+    ctx.restore();
+    
+    ctx.restore(); 
+}
+
+// ==========================================
+// [신규] 룰렛 미니게임 관련 함수
+// ==========================================
+function initRoulette() {
+    gameState = 'ROULETTE';
+    
+    document.getElementById('btnLeft').style.display = 'none';
+    document.getElementById('btnRight').style.display = 'none';
+    document.getElementById('btnUp').style.display = 'none';
+    document.getElementById('btnDown').style.display = 'none';
+    
+    const btnAction = document.getElementById('btnAction');
+    btnAction.style.display = 'block';
+    btnAction.innerText = '돌리기(F)';
+    btnAction.style.background = 'rgba(255, 50, 50, 0.9)';
+    btnAction.onclick = () => {
+        if (roulette.isSpinning || roulette.finished) return;
+        roulette.isSpinning = true;
+        roulette.speed = 0.5 + Math.random() * 0.3; // 스핀 초기 속도
+        btnAction.style.display = 'none';
+    };
+
+    updateInventoryUI();
+    showMessage("🎉 무사 탈출 성공! 보상을 위한 룰렛을 돌려주세요!");
+}
+
+function updateRoulette() {
+    if (roulette.isSpinning) {
+        roulette.angle += roulette.speed;
+        roulette.speed *= 0.985; // 감속(마찰) 계수
+
+        if (roulette.speed < 0.001) {
+            roulette.isSpinning = false;
+            roulette.finished = true;
+            checkRouletteResult();
+        }
+    }
+}
+
+function checkRouletteResult() {
+    // 룰렛 포인터는 최상단 (1.5 PI)를 가리킴
+    let normalizedAngle = (1.5 * Math.PI - roulette.angle) % (2 * Math.PI);
+    if (normalizedAngle < 0) normalizedAngle += 2 * Math.PI;
+
+    let currentStart = 0;
+    let resultName = "";
+    
+    for (let s of roulette.slices) {
+        let sliceAngle = s.prob * 2 * Math.PI;
+        if (normalizedAngle >= currentStart && normalizedAngle < currentStart + sliceAngle) {
+            resultName = s.name;
+            break;
+        }
+        currentStart += sliceAngle;
+    }
+
+    setTimeout(() => {
+        gameState = 'CLEAR';
+        showModal('🎉 룰렛 결과 🎉', `축하합니다!\n\n[ ${resultName} ] 을(를) 획득했습니다!`, false, true);
+    }, 800);
+}
+
+function renderRoulette() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // 배경
+    ctx.fillStyle = '#222';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    let cx = canvas.width / 2;
+    let cy = canvas.height / 2 + 20;
+    let radius = 160;
+
+    // 룰렛 원판 그리기
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(roulette.angle);
+
+    let currentStart = 0;
+    for (let s of roulette.slices) {
+        let sliceAngle = s.prob * 2 * Math.PI;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, currentStart, currentStart + sliceAngle);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+
+        // 텍스트 그리기
+        ctx.save();
+        ctx.rotate(currentStart + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#000";
+        if (s.prob >= 0.05) {
+            ctx.font = "bold 16px sans-serif";
+            ctx.fillText(s.name, radius - 20, 0);
+        } else {
+            // 코인(1%)은 칸이 좁아서 작게
+            ctx.font = "bold 10px sans-serif";
+            ctx.fillText(s.name, radius - 5, 0); 
+        }
+        ctx.restore();
+
+        currentStart += sliceAngle;
+    }
+    ctx.restore();
+
+    // 룰렛 포인터 (상단)
+    ctx.fillStyle = '#ff3333';
+    ctx.beginPath();
+    ctx.moveTo(cx - 15, cy - radius - 30);
+    ctx.lineTo(cx + 15, cy - radius - 30);
+    ctx.lineTo(cx, cy - radius - 5);
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 상단 텍스트
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 32px "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText("최종 보상 룰렛", cx, 60);
+}
+
+
+// ==========================================
+// 렌더링 및 업데이트 (메인)
+// ==========================================
+
+function drawPatternBg(ctx, room, width, height) {
+    ctx.fillStyle = room.color;
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+    ctx.font = '30px sans-serif';
+    for (let x = 20; x < width; x += 80) {
+        for (let y = 30; y < height; y += 80) {
+            ctx.fillText("+", x, y);
+        }
+    }
+}
+
+function drawPlayer(ctx, x, y, isHiding, isDragged = false, momDir = 1) {
+    ctx.save();
+    
+    ctx.translate(x, isDragged ? y - 40 : y); 
+    if (isDragged) ctx.rotate(momDir === 1 ? -Math.PI / 2 : Math.PI / 2);
+    
+    ctx.globalAlpha = isHiding ? 0.4 : 1.0;
+    
+    const img = isHiding ? playerImages.hide : playerImages.base;
+    const pw = 80;
+    const ph = 140;
+
+    if (img.complete && img.naturalWidth !== 0) {
+        ctx.drawImage(img, -pw / 2, 80 - ph, pw, ph);
+    } else {
+        ctx.fillStyle = '#eeeeee';
+        ctx.beginPath();
+        ctx.moveTo(-15, 0); ctx.lineTo(15, 0); ctx.lineTo(25, 80); ctx.lineTo(-25, 80);
+        ctx.fill();
+        
+        ctx.fillStyle = '#ffd1b3'; 
+        ctx.beginPath(); ctx.arc(0, -20, 20, 0, Math.PI * 2); ctx.fill();
+        
+        ctx.fillStyle = '#111';
+        ctx.beginPath(); ctx.arc(0, -20, 20, Math.PI, 0);
+        ctx.lineTo(22, 40); ctx.lineTo(-22, 40); ctx.fill();
+    }
+    
+    ctx.restore();
+}
+
+function drawMom(ctx, x, y, dir) {
+    ctx.save();
+    ctx.shadowColor = 'red';
+    ctx.shadowBlur = 15;
+    
+    const img = dir === 1 ? momImages.right : momImages.left;
+    const mw = 160; 
+    const mh = 320; 
+
+    if (img.complete && img.naturalWidth !== 0) {
+        ctx.drawImage(img, x - mw / 2, 380 - mh, mw, mh);
+    } else {
+        ctx.fillStyle = '#4a0b17';
+        ctx.fillRect(x - mw / 2, 380 - mh, mw, mh);
+    }
+    
+    ctx.restore(); 
+    
+    ctx.fillStyle = 'rgba(255, 50, 0, 0.15)';
+    ctx.shadowBlur = 0;
+    
+    let radarY = 380 - mh + 110;
+
+    ctx.beginPath();
+    if(dir === 1) {
+        ctx.moveTo(x + 15, radarY); ctx.lineTo(x + 400, 380 - mh + 20); ctx.lineTo(x + 400, 380);
+    } else {
+        ctx.moveTo(x - 15, radarY); ctx.lineTo(x - 400, 380 - mh + 20); ctx.lineTo(x - 400, 380);
+    }
+    ctx.fill();
+    
+    if (mom.state === 'investigate') {
+        ctx.fillStyle = 'red';
+        ctx.font = '30px Arial';
+        ctx.fillText('?', x - 5, 380 - mh - 10);
+    } else if (mom.state === 'chase') {
+        ctx.fillStyle = 'red';
+        ctx.font = 'bold 35px Arial';
+        ctx.fillText('!!', x - 10, 380 - mh - 10);
+    }
+}
+
+function drawObject(ctx, obj) {
+    ctx.save();
+    
+    let drawX = obj.x;
+    let drawY = obj.y;
+    let drawW = obj.w;
+    let drawH = obj.h;
+    
+    if (obj.img && obj.img.complete) {
+        const imgAspect = obj.img.width / obj.img.height;
+        const boxAspect = obj.w / obj.h;
+
+        if (imgAspect > boxAspect) { 
+            drawW = obj.w;
+            drawH = obj.w / imgAspect;
+            drawY = obj.y + (obj.h - drawH); 
+        } else { 
+            drawH = obj.h;
+            drawW = obj.h * imgAspect;
+            drawX = obj.x + (obj.w - drawW) / 2; 
+            drawY = obj.y + (obj.h - drawH); 
+        }
+        
+        if (obj.content === 'done') {
+            ctx.filter = 'brightness(0.5)';
+        }
+        
+        ctx.drawImage(obj.img, drawX, drawY, drawW, drawH);
+        ctx.filter = 'none'; 
+    } else {
+        ctx.fillStyle = obj.content === 'done' ? '#221100' : '#3d2516'; 
+        ctx.fillRect(drawX, drawY, drawW, drawH);
+    }
+    
+    ctx.restore();
+}
+
+function update() {
+    globalTimer++;
+
+    // 룰렛 모드 처리
+    if (gameState === 'ROULETTE') {
+        updateRoulette();
+        return;
+    }
+
+    if (gameState === 'STREET') {
+        updateStreet();
+        return;
+    }
+
+    if (gameState === 'INTRO') {
+        if (mom.state === 'intro_talk') {
+            introTimer--;
+            if (introTimer <= 0) {
+                mom.state = 'intro_walk'; 
+            }
+        } else if (mom.state === 'intro_walk') {
+            let dx = 900 - mom.x; 
+            if (Math.abs(dx) > 5) {
+                mom.x += Math.sign(dx) * mom.speed;
+                mom.dir = Math.sign(dx); 
+            } else {
+                mom.room = 1;
+                mom.x = 100; 
+                mom.wpIndex = 1; 
+                mom.state = 'walk';
+                gameState = 'PLAYING'; 
+                showMessage("엄마가 밖으로 나갔다. 지금이 기회야!");
+            }
+        }
+        return; 
+    }
+
+    if (droppedPhone) {
+        droppedPhone.timer--;
+        if (droppedPhone.timer <= 0) droppedPhone = null;
+    }
+
+    if (gameState === 'CAUGHT') {
+        let dx = player.x - mom.x;
+        if (Math.abs(dx) > 15) {
+            mom.x += Math.sign(dx) * 15;
+            mom.dir = Math.sign(dx);
+        } else {
+            gameState = 'CARRYING';
+            showMessage("안돼!! 엄마한테 끌려가는 중...");
+        }
+        return; 
+    }
+
+    if (gameState === 'CARRYING') {
+        const dragTargets = {
+            2: { x: 60, target: 1, spawnX: 1300 },
+            3: { x: 400, target: 1, spawnX: 400 }, 
+            4: { x: 400, target: 1, spawnX: 1000 }, 
+            1: { x: 60, target: 0, spawnX: 800 },  
+            0: { x: 250, target: 'desk' }          
+        };
+        let t = dragTargets[mom.room];
+        let dx = t.x - mom.x;
+        
+        if (Math.abs(dx) > 5) {
+            mom.x += Math.sign(dx) * 5; mom.dir = Math.sign(dx);
+        } else {
+            if (t.target === 'desk') { catchPlayer(); return; } 
+            else { mom.room = t.target; mom.x = t.spawnX; }
+        }
+        player.room = mom.room;
+        player.x = mom.x + (mom.dir === 1 ? -60 : 60); 
+        return;
+    }
+
+    if(gameState !== 'PLAYING') return;
+    
+    if(!player.isHiding) {
+        if(keys.left) player.x -= player.speed;
+        if(keys.right) player.x += player.speed;
+    }
+    
+    let r = rooms[player.room];
+    player.x = Math.max(20, Math.min(player.x, r.width - 20));
+    
+    const btnAction = document.getElementById('btnAction');
+    let actionHandled = false;
+    let nearDoor = null; let nearObj = null;
+
+    if(!player.isHiding) {
+        r.doors.forEach(d => {
+            let centerPos = d.x + (d.w || 80)/2;
+            if(Math.abs(player.x - centerPos) < 25) nearDoor = d;
+        });
+    }
+    
+    r.objects.forEach(obj => {
+        let centerPos = obj.x + obj.w/2;
+        if(Math.abs(player.x - centerPos) < (obj.w / 2 + 40)) nearObj = obj;
+    });
+    
+    if(nearDoor && !player.isHiding) {
+        btnAction.style.display = 'block';
+        btnAction.innerText = nearDoor.exit ? '탈출(F)' : '이동(F)';
+        btnAction.style.background = 'rgba(0, 150, 255, 0.8)';
+        btnAction.onclick = () => {
+            if(nearDoor.exit) {
+                if(inventory.wallet && inventory.key) {
+                    initStreet();
+                } else { showMessage('아직 나갈 수 없어! 지갑과 열쇠가 필요해!'); }
+            } else {
+                player.room = nearDoor.target; player.x = nearDoor.spawnX; 
+            }
+        };
+        actionHandled = true;
+    } else if(nearObj && !player.isHiding) {
+        if(nearObj.type === 'search' && nearObj.content !== 'done') {
+            btnAction.style.display = 'block';
+            btnAction.innerText = '찾기(F)';
+            btnAction.style.background = 'rgba(0, 255, 0, 0.8)';
+            btnAction.onclick = () => performSearch(nearObj);
+            actionHandled = true;
+        } else if (nearObj.type === 'hide') {
+            btnAction.style.display = 'block';
+            btnAction.innerText = '숨기(F)';
+            btnAction.style.background = 'rgba(255, 204, 0, 0.8)';
+            btnAction.onclick = () => { player.isHiding = true; };
+            actionHandled = true;
+        }
+    } else if (player.isHiding) {
+        btnAction.style.display = 'block';
+        btnAction.innerText = '나오기(F)';
+        btnAction.style.background = 'rgba(255, 255, 255, 0.8)';
+        btnAction.onclick = () => { player.isHiding = false; };
+        actionHandled = true;
+    } 
+    
+    if(!actionHandled) { btnAction.style.display = 'none'; btnAction.onclick = null; }
+    
+    checkAggro();
+    updateMom();
+    
+    if(checkCatch()) {
+        gameState = 'CAUGHT';
+        showMessage("앗! 엄마한테 잡혔다!!");
+    }
+}
+
+function render() {
+    if(gameState === 'ROULETTE') {
+        renderRoulette();
+        return;
+    }
+
+    if(gameState === 'STREET') {
+        renderStreet();
+        return;
+    }
+
+    let r = rooms[player.room];
+    let cx = player.x - canvas.width / 2;
+    cx = Math.max(0, Math.min(cx, r.width - canvas.width));
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(-cx, 0); 
+    
+    drawPatternBg(ctx, r, r.width, canvas.height);
+    ctx.fillStyle = '#1c100b'; 
+    ctx.fillRect(0, 380, r.width, canvas.height - 380);
+    
+    if(player.room === 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        ctx.font = '24px sans-serif';
+        ctx.fillText("지갑과 열쇠를 챙겨 탈출하자!", 350, 150);
+    }
+
+    r.doors.forEach(d => {
+        let dw = d.w || 80; let dh = 150; let dy = 380 - dh;
+        ctx.fillStyle = '#221109'; ctx.fillRect(d.x, dy, dw, dh);
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeRect(d.x, dy, dw, dh);
+        
+        ctx.fillStyle = '#666';
+        let handleX = (d.x < 100) ? d.x + dw - 15 : d.x + 15;
+        ctx.beginPath(); ctx.arc(handleX, dy + dh/2, 5, 0, Math.PI*2); ctx.fill();
+        
+        ctx.fillStyle = d.exit ? '#ffcc00' : '#aaa';
+        ctx.textAlign = 'center'; ctx.font = '16px sans-serif';
+        ctx.fillText(d.label, d.x + dw/2, dy - 15);
+    });
+    
+    r.objects.forEach(obj => drawObject(ctx, obj));
+    
+    if (droppedPhone && droppedPhone.room === player.room) {
+        ctx.fillStyle = '#333';
+        ctx.fillRect(droppedPhone.x - 10, droppedPhone.y - 5, 20, 10); 
+        ctx.fillStyle = '#aaddff';
+        ctx.fillRect(droppedPhone.x - 8, droppedPhone.y - 3, 16, 6); 
+        
+        if (droppedPhone.timer > 0 && (droppedPhone.timer % 30 < 15)) {
+            ctx.strokeStyle = 'yellow'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(droppedPhone.x, droppedPhone.y, 15, 0, Math.PI, true); ctx.stroke();
+            ctx.beginPath(); ctx.arc(droppedPhone.x, droppedPhone.y, 25, 0, Math.PI, true); ctx.stroke();
+        }
+    }
+    
+    let isDragged = gameState === 'CARRYING';
+    
+    if (!player.isHiding && gameState === 'PLAYING' && !isDragged) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(player.x, player.y - 40, 150, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+        ctx.fill();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.1 + Math.sin(globalTimer/10)*0.05})`;
+        ctx.setLineDash([10, 10]);
+        ctx.stroke();
+        ctx.restore();
+    }
+    
+    drawPlayer(ctx, player.x, player.y, player.isHiding, isDragged, mom.dir);
+    
+    if (mom.room === player.room) {
+        drawMom(ctx, mom.x, mom.y, mom.dir);
+        
+        if (gameState === 'INTRO' && mom.state === 'intro_talk') {
+            ctx.save();
+            ctx.translate(mom.x, 380 - 320 - 10);
+            
+            ctx.fillStyle = 'white';
+            ctx.strokeStyle = 'black';
+            ctx.lineWidth = 3;
+            
+            ctx.beginPath();
+            ctx.moveTo(-20, 0);
+            ctx.lineTo(-10, 20); 
+            ctx.lineTo(0, 0);
+            ctx.lineTo(135, 0);
+            ctx.quadraticCurveTo(145, 0, 145, -10);
+            ctx.lineTo(145, -40);
+            ctx.quadraticCurveTo(145, -50, 135, -50);
+            ctx.lineTo(-135, -50);
+            ctx.quadraticCurveTo(-145, -50, -145, -40);
+            ctx.lineTo(-145, -10);
+            ctx.quadraticCurveTo(-145, 0, -135, 0);
+            ctx.closePath();
+            
+            ctx.fill();
+            ctx.stroke();
+            
+            ctx.fillStyle = 'black';
+            ctx.font = 'bold 18px "Malgun Gothic", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('숙제 다 할 때까지 나오지 마!', 0, -25);
+            
+            ctx.restore();
+        }
+    }
+    
+    ctx.restore(); 
+    
+    if (mom.room === player.room && gameState === 'PLAYING') {
+        let dist = Math.abs(mom.x - player.x);
+        if (dist < 600) {
+            let alpha = 1 - (dist / 600);
+            ctx.fillStyle = `rgba(255, 0, 0, ${alpha * 0.4})`;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            let period = Math.floor(Math.max(15, 60 - alpha * 45));
+            if (globalTimer % period < 5) {
+                ctx.save();
+                ctx.fillStyle = `rgba(200, 0, 0, ${alpha})`;
+                ctx.font = 'bold 120px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                let ox = (Math.random() - 0.5) * 150;
+                let oy = (Math.random() - 0.5) * 100;
+                ctx.fillText("쿵", canvas.width / 2 + ox, canvas.height / 2 + oy);
+                ctx.restore();
+            }
+        }
+    }
+}
+
+function loop() {
+    update();
+    render();
+    requestAnimationFrame(loop);
+}
+
+// ==========================================
+// 3. 이벤트 리스너 등록
+// ==========================================
+
+window.addEventListener('keydown', e => {
+    if(e.code === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+    if(e.code === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+    if(e.code === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = true;
+    if(e.code === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = true;
+    
+    if((e.key === 'f' || e.key === 'F') && (gameState === 'PLAYING' || gameState === 'ROULETTE')) {
+        const btnAction = document.getElementById('btnAction');
+        if(btnAction.style.display === 'block' && typeof btnAction.onclick === 'function') {
+            btnAction.onclick();
+        }
+    }
+    if((e.key === 'c' || e.key === 'C') && gameState === 'PLAYING') {
+        usePhone();
+    }
+});
+
+window.addEventListener('keyup', e => {
+    if(e.code === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+    if(e.code === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    if(e.code === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+    if(e.code === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+});
+
+const btnLeft = document.getElementById('btnLeft');
+const btnRight = document.getElementById('btnRight');
+const btnUp = document.getElementById('btnUp');
+const btnDown = document.getElementById('btnDown');
+const btnPhone = document.getElementById('btnPhone');
+
+const addBtnEvents = (btn, dirKey) => {
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[dirKey] = true; });
+    btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[dirKey] = false; });
+    btn.addEventListener('mousedown', () => keys[dirKey] = true);
+    btn.addEventListener('mouseup', () => keys[dirKey] = false);
+    btn.addEventListener('mouseleave', () => keys[dirKey] = false);
+};
+addBtnEvents(btnLeft, 'left');
+addBtnEvents(btnRight, 'right');
+addBtnEvents(btnUp, 'up');
+addBtnEvents(btnDown, 'down');
+
+btnPhone.addEventListener('click', usePhone);
+btnPhone.addEventListener('touchstart', (e) => { e.preventDefault(); usePhone(); });
+
+
+// ==========================================
+// 4. 게임 시작
+// ==========================================
+resetItems();
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>

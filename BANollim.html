@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>반올림 올림 버림 게임기</title>
+<style>
+  :root{
+    --navy:#1b2036; --navy2:#11152a; --gold:#3aa8ff; --gold-light:#7cd0ff;
+    --red:#c1272d; --red-dark:#8f1c21; --cream:#eef9fb; --cream2:#d8eef4;
+    --ink:#17202a; --success:#3fb56b; --danger:#e0433f;
+    --digit-black:#1a1a1a; --digit-red:#e0433f; --digit-green:#1f9d55;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; min-height:100%;}
+  body{
+    font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    min-height:100vh; color:#fff; word-break:keep-all;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,150,80,.18), transparent 40%),
+      radial-gradient(circle at 85% 15%, rgba(255,180,90,.15), transparent 38%),
+      radial-gradient(circle at 75% 70%, rgba(255,120,60,.14), transparent 42%),
+      radial-gradient(circle at 25% 80%, rgba(255,140,70,.12), transparent 40%),
+      radial-gradient(circle at 50% 50%, #4a1414, #1a0808 75%);
+    display:flex; justify-content:center; padding:18px 10px 40px;
+    position:relative; overflow-x:hidden;
+  }
+  .wrap{width:100%; max-width:480px; position:relative; z-index:2;}
+
+  /* ===== Debt panel ===== */
+  .debt-panel{
+    background:linear-gradient(155deg,#3a1010,#1a0808); border:3px solid var(--danger);
+    border-radius:16px; padding:14px 16px; margin-bottom:12px; text-align:center;
+    box-shadow:0 6px 16px rgba(0,0,0,.4);
+  }
+  .debt-label{font-size:11px; letter-spacing:3px; color:#ffb3a6; font-weight:800;}
+  .debt-amount{font-size:24px; font-weight:900; color:#fff; margin:4px 0 8px; text-shadow:0 2px 4px rgba(0,0,0,.5);}
+  .debt-amount.cleared{color:#8fffb0;}
+  .debt-bar-wrap{height:10px; background:rgba(0,0,0,.4); border-radius:6px; overflow:hidden; margin-bottom:10px;}
+  .debt-bar-fill{height:100%; background:linear-gradient(90deg,#ffcf6b,var(--gold)); width:0%; transition:width .4s;}
+  .debt-roll-btn{
+    padding:10px 22px; border:none; border-radius:10px; background:linear-gradient(180deg,#ff8a7a,var(--red));
+    color:#fff; font-weight:900; font-size:14px; cursor:pointer; box-shadow:0 4px 0 #7a1518;
+  }
+  .debt-roll-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #7a1518;}
+  .debt-roll-btn:disabled{background:#6a6a6a; color:#ccc; box-shadow:none; cursor:not-allowed;}
+
+  /* ===== Top HUD ===== */
+  .hud{
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;
+    margin-bottom:12px;
+  }
+  .hud-left{display:flex; gap:8px; flex-wrap:wrap;}
+  .coin-panel, .ticket-panel{
+    background:linear-gradient(180deg,#2a1c0d,#1a1006); border:2px solid var(--gold);
+    border-radius:14px; padding:7px 12px; display:flex; align-items:center; gap:7px;
+    box-shadow:0 3px 10px rgba(0,0,0,.4);
+  }
+  .coin-panel .coin-ico, .ticket-panel .ticket-ico{font-size:19px; filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));}
+  .coin-panel .coin-count, .ticket-panel .ticket-count{font-size:17px; font-weight:900; color:var(--gold-light);}
+  .stat-panel{font-size:11px; color:#f0d9a8; text-align:right; line-height:1.5;}
+  .stat-panel b{color:var(--gold-light); font-size:13px;}
+
+  /* ===== Mode selector ===== */
+  .mode-bar{
+    display:flex; gap:6px; margin-bottom:12px; background:rgba(0,0,0,.28);
+    border:2px solid var(--gold); border-radius:12px; padding:6px;
+  }
+  .mode-btn{
+    flex:1; padding:9px 4px; border:none; border-radius:8px; background:transparent;
+    color:#e8d4a8; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap;
+  }
+  .mode-btn.active{
+    background:linear-gradient(180deg,var(--gold-light),var(--gold)); color:#3a2100;
+    box-shadow:0 2px 6px rgba(0,0,0,.4);
+  }
+  .mode-hint{text-align:center; font-size:10px; color:#e0c89a; margin:-6px 0 12px; opacity:.85;}
+
+  /* ===== Cabinet ===== */
+  .cabinet{
+    position:relative; background:linear-gradient(155deg,var(--navy),var(--navy2));
+    border-radius:24px; padding:20px 18px 22px; border:4px solid var(--gold);
+    box-shadow:0 10px 30px rgba(0,0,0,.55), inset 0 0 30px rgba(0,0,0,.5);
+  }
+
+  /* ---- Marquee: title + task ---- */
+  .marquee{
+    background:linear-gradient(180deg,#3f5fd6,#28348f);
+    border:3px solid var(--gold-light); border-radius:26px 26px 14px 14px;
+    text-align:center; padding:12px 14px 14px; margin:-38px -6px 16px;
+    box-shadow:0 4px 14px rgba(0,0,0,.5);
+  }
+  .marquee .slot-title{
+    margin:0; font-size:22px; letter-spacing:6px; color:var(--gold-light);
+    text-shadow:0 0 10px rgba(90,190,255,.85), 0 2px 2px rgba(0,0,0,.6);
+    font-family:"Segoe UI","Malgun Gothic",sans-serif; font-weight:900;
+  }
+  .task-line{
+    margin-top:8px; padding-top:8px; border-top:1px dashed rgba(255,227,194,.5);
+    font-size:15px; font-weight:800; color:#fff6e6; line-height:1.7;
+  }
+  .task-line .num{color:var(--gold-light); font-weight:900;}
+  .task-placeholder{font-size:12px; color:#ffe3c2; letter-spacing:1px;}
+
+  .method-word{
+    background:#fff; border:2px solid var(--gold); border-radius:8px; padding:2px 10px;
+    margin:0 2px; font-weight:900; color:var(--ink); min-width:60px; display:inline-block;
+    text-align:center; font-size:14px; vertical-align:middle;
+  }
+
+  /* ---- Reels (also answer input) ---- */
+  .reels-row{
+    display:flex; gap:5px; background:var(--gold); padding:8px; border-radius:12px;
+    box-shadow:inset 0 3px 8px rgba(0,0,0,.4);
+  }
+  .reel{
+    flex:1; display:flex; flex-direction:column; border-radius:8px; overflow:hidden;
+    border:2px solid #4a90c9; background:var(--navy2);
+  }
+  .reel-btn{
+    height:20px; border:none; background:var(--navy); color:var(--gold-light);
+    font-weight:900; cursor:pointer; font-size:11px; line-height:1; flex:none;
+  }
+  .reel-btn:disabled{opacity:.2; cursor:default;}
+  .reel-digit-wrap{
+    flex:1; min-height:46px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,var(--cream),var(--cream2)); position:relative; overflow:hidden;
+  }
+  .reel.shape .reel-digit-wrap{background:linear-gradient(180deg,#dbe7ee,#c3d6de); }
+  .reel .digit{
+    font-size:30px; font-weight:900; color:var(--digit-black);
+    font-family:"Consolas","Courier New",monospace;
+    text-shadow:1px 1px 0 rgba(0,0,0,.12);
+  }
+  .reel .digit.d-black{color:var(--digit-black);}
+  .reel .digit.d-red{color:var(--digit-red);}
+  .reel .digit.d-green{color:var(--digit-green);}
+  .reel.shape .digit{color:#5c7a94; text-shadow:none; font-size:24px;}
+  .reel.spinning .digit{filter:blur(1.5px);}
+
+  .decor-row{display:flex; gap:8px; margin-top:8px; justify-content:center; align-items:center;}
+  .decor-row .led-dot{
+    width:9px; height:9px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,var(--gold-light),var(--gold));
+    box-shadow:0 0 6px rgba(58,168,255,.7);
+  }
+  .decor-row .led-dot:nth-child(even){
+    background:radial-gradient(circle at 35% 30%,#b3f5d8,var(--success));
+    box-shadow:0 0 6px rgba(63,181,107,.7);
+  }
+
+  .reel-hint{text-align:center; font-size:11px; color:#e0c89a; margin-top:8px; font-weight:700;}
+
+  .swipe-zone{position:absolute; right:-28px; top:50px; bottom:24px; width:40px; pointer-events:none;}
+  .swipe-slot{
+    position:absolute; left:50%; top:8px; bottom:6px; width:12px; margin-left:-6px;
+    background:linear-gradient(180deg,#0a0e18,#232a3d); border-radius:6px;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.85), 0 0 0 2px #3a4360;
+    pointer-events:none;
+  }
+  .swipe-card{
+    position:absolute; left:50%; top:-4px; width:32px; height:46px; margin-left:-16px;
+    border-radius:6px; background:linear-gradient(150deg,var(--gold-light),var(--gold) 55%,#1c6fb8);
+    box-shadow:0 3px 8px rgba(0,0,0,.5); cursor:pointer; transition:transform .35s ease;
+    border:2px solid #fff; pointer-events:auto;
+    display:flex; align-items:center; justify-content:center; font-size:16px;
+  }
+  .swipe-card::before{
+    content:''; position:absolute; top:9px; left:5px; right:5px; height:5px;
+    background:rgba(255,255,255,.65); border-radius:2px;
+  }
+  .swipe-card.disabled{opacity:.35; pointer-events:none; cursor:default;}
+  .swipe-zone.swiping .swipe-card{transform:translateY(78px) rotate(4deg);}
+
+  .btn-row{display:flex; gap:8px; margin-top:14px;}
+  .spin-btn, .submit-btn{
+    flex:1; padding:13px 8px; border:none; border-radius:12px; font-size:15px;
+    font-weight:900; cursor:pointer; letter-spacing:1px;
+  }
+  .spin-btn{background:linear-gradient(180deg,#ffcf6b,var(--gold)); color:#3a2100; box-shadow:0 4px 0 #9a6a10;}
+  .spin-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #9a6a10;}
+  .submit-btn{background:linear-gradient(180deg,#6fe08f,var(--success)); color:#0c3b1e; box-shadow:0 4px 0 #257a44;}
+  .submit-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #257a44;}
+  .submit-btn:disabled, .spin-btn:disabled{background:#8a8a8a; color:#ddd; box-shadow:none; cursor:not-allowed;}
+
+  .result-msg{text-align:center; font-weight:900; font-size:14px; margin-top:10px; min-height:20px;}
+  .result-msg.correct{color:#8fffb0;}
+  .result-msg.wrong{color:#ff9d9d;}
+
+  .cabinet.shake{animation:shake .4s;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);}
+    40%{transform:translateX(8px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);}
+  }
+
+  /* ---- Coin payout tray ---- */
+  .tray-wrap{display:flex; justify-content:center; margin-top:-4px; position:relative; z-index:1;}
+  .coin-tray{
+    width:82%; height:30px; background:linear-gradient(180deg,#0a0a0a,#2a2a2a);
+    border:3px solid var(--gold); border-top:none; border-radius:0 0 20px 20px;
+    box-shadow:inset 0 6px 10px rgba(0,0,0,.7), 0 4px 10px rgba(0,0,0,.4);
+    position:relative;
+  }
+  .coin-tray::before{
+    content:''; position:absolute; top:-3px; left:14%; right:14%; height:6px;
+    background:#000; border-radius:0 0 8px 8px; box-shadow:inset 0 2px 4px rgba(0,0,0,.8);
+  }
+  .tray-label{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    font-size:9px; color:#a08a5a; letter-spacing:2px; font-weight:800; white-space:nowrap;
+  }
+
+  /* ===== Synth panel ===== */
+  .synth-panel{
+    margin-top:14px; background:linear-gradient(180deg,#2a1c0d,#1a1006); border:2px solid var(--gold);
+    border-radius:16px; padding:14px; text-align:center;
+  }
+  .synth-title{font-size:12px; color:#e8d4a8; font-weight:800; margin-bottom:8px;}
+  .synth-progress-wrap{height:12px; background:rgba(0,0,0,.4); border-radius:7px; overflow:hidden; margin-bottom:5px;}
+  .synth-progress-fill{height:100%; background:linear-gradient(90deg,#8fd1ff,#3f8fd1); width:0%; transition:width .4s;}
+  .synth-progress-label{font-size:11px; color:#f0d9a8; margin-bottom:10px;}
+  .synth-btn{
+    padding:12px 22px; border:none; border-radius:12px; background:linear-gradient(180deg,var(--gold-light),var(--gold));
+    color:#3a2100; font-weight:900; font-size:15px; cursor:pointer; box-shadow:0 4px 0 #9a6a10;
+  }
+  .synth-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #9a6a10;}
+  .synth-btn:disabled{background:#6a6a6a; color:#ccc; box-shadow:none; cursor:not-allowed;}
+  .synth-cost{font-size:11px; color:#e8cf9c; margin-top:6px;}
+
+  /* ===== Falling coins (from tray) ===== */
+  .coin-fx{
+    position:fixed; font-size:24px; pointer-events:none; z-index:50;
+    animation:coinPop 1.1s cubic-bezier(.25,.7,.4,1) forwards;
+    transform:translate(0,0);
+  }
+  @keyframes coinPop{
+    0%{ transform:translate(0,0) rotate(0deg) scale(1); opacity:1; }
+    35%{ transform:translate(calc(var(--dx) * .5), -64px) rotate(200deg) scale(1); opacity:1; }
+    100%{ transform:translate(var(--dx), 34px) rotate(680deg) scale(.9); opacity:0; }
+  }
+  .ding-pop{
+    position:fixed; top:36%; left:50%; transform:translate(-50%,-50%) scale(0.5); z-index:60;
+    font-size:22px; font-weight:900; color:var(--gold-light); text-shadow:0 0 14px rgba(0,0,0,.6), 0 0 24px var(--gold);
+    opacity:0; pointer-events:none; white-space:nowrap;
+  }
+  .ding-pop.play{animation:dingPop 1s ease forwards;}
+  @keyframes dingPop{
+    0%{opacity:0; transform:translate(-50%,-50%) scale(.4);}
+    25%{opacity:1; transform:translate(-50%,-50%) scale(1.15);}
+    40%{transform:translate(-50%,-50%) scale(1);}
+    80%{opacity:1;}
+    100%{opacity:0; transform:translate(-50%,-60%) scale(1);}
+  }
+
+  /* ===== Reward modal ===== */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(10,5,3,.7); display:none; align-items:center; justify-content:center;
+    z-index:100; padding:16px;
+  }
+  .modal-backdrop.open{display:flex;}
+  .reward-modal{
+    background:linear-gradient(180deg,#fffdf6,#f3e6c8); color:var(--ink); border-radius:18px; padding:24px;
+    max-width:320px; width:100%; text-align:center; border:3px solid var(--gold);
+    box-shadow:0 12px 30px rgba(0,0,0,.5); animation:popIn .3s ease;
+  }
+  @keyframes popIn{from{opacity:0; transform:scale(.92);} to{opacity:1; transform:scale(1);}}
+  .reward-modal .ico{font-size:48px; margin-bottom:8px;}
+  .reward-modal h3{margin:0 0 8px; font-size:18px;}
+  .reward-modal p{font-size:14px; color:#5a4020; margin:0 0 16px;}
+  .reward-ok{
+    padding:10px 24px; border:none; border-radius:10px; background:var(--navy); color:var(--gold-light);
+    font-weight:900; cursor:pointer;
+  }
+
+  .howto{font-size:11px; color:#e0c89a; text-align:center; margin-top:14px; line-height:1.6; opacity:.85;}
+
+  .reset-link{
+    display:block; margin:14px auto 0; padding:6px 10px; border:none; background:none;
+    color:#c9b8e0; font-size:11px; text-decoration:underline; cursor:pointer; opacity:.7;
+  }
+  .reset-link:hover{opacity:1;}
+  .reset-confirm{
+    max-width:320px; margin:10px auto 0; padding:12px; text-align:center;
+    background:rgba(0,0,0,.4); border:2px solid var(--danger); border-radius:12px;
+    font-size:12px; color:#ffdada;
+  }
+  .reset-confirm-row{display:flex; gap:8px; justify-content:center; margin-top:10px;}
+  .reset-yes, .reset-no{
+    padding:7px 16px; border:none; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer;
+  }
+  .reset-yes{background:var(--danger); color:#fff;}
+  .reset-no{background:#444; color:#fff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="debt-panel">
+    <div class="debt-label">💳 남은 빚</div>
+    <div class="debt-amount" id="debtAmount">빚 돌리기를 눌러 시작하세요!</div>
+    <div class="debt-bar-wrap"><div class="debt-bar-fill" id="debtBarFill"></div></div>
+    <button class="debt-roll-btn" id="debtRollBtn">🧾 빚 돌리기</button>
+  </div>
+
+  <div class="hud">
+    <div class="hud-left">
+      <div class="coin-panel">
+        <span class="coin-ico">🪙</span>
+        <span class="coin-count" id="coinCount">0</span>
+      </div>
+      <div class="ticket-panel">
+        <span class="ticket-ico">🎫</span>
+        <span class="ticket-count" id="ticketCount">0</span>
+      </div>
+    </div>
+    <div class="stat-panel">
+      정답 <b id="correctCount">0</b>회 · 도전 <span id="totalCount">0</span>회
+    </div>
+  </div>
+
+  <div class="mode-bar" id="modeBar"></div>
+  <div class="mode-hint">연습할 방법을 골라보세요 (섞어서 = 무작위)</div>
+
+  <div class="cabinet" id="cabinet">
+    <div class="marquee">
+      <div class="slot-title">GAME</div>
+      <div class="task-line" id="taskLine">
+        <span class="task-placeholder">버튼을 눌러 문제를 뽑아보세요!</span>
+      </div>
+    </div>
+
+    <div class="reels-row" id="reelsRow"></div>
+    <div class="decor-row">
+      <span class="led-dot"></span><span class="led-dot"></span><span class="led-dot"></span><span class="led-dot"></span><span class="led-dot"></span>
+    </div>
+    <div class="reel-hint" id="reelHint" style="visibility:hidden;">각 칸의 ▲▼ 로 자릿수를 맞춰보세요</div>
+
+    <div class="swipe-zone" id="swipeZone">
+      <div class="swipe-slot"></div>
+      <div class="swipe-card" id="swipeCard">🎴</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="spin-btn" id="spinBtn">🎮 숫자 뽑기!</button>
+      <button class="submit-btn" id="submitBtn" disabled>제출!</button>
+    </div>
+    <div class="result-msg" id="resultMsg"></div>
+  </div>
+
+  <div class="tray-wrap">
+    <div class="coin-tray" id="coinTray"><span class="tray-label">PRIZE</span></div>
+  </div>
+
+  <div class="synth-panel">
+    <div class="synth-title">💰 빚을 다 갚으면 적립금으로 합성할 수 있어요</div>
+    <div class="synth-progress-wrap"><div class="synth-progress-fill" id="synthProgressFill"></div></div>
+    <div class="synth-progress-label" id="synthProgressLabel">0 / 100,000원</div>
+    <button class="synth-btn" id="synthBtn" disabled>✨ 합성하기</button>
+    <div class="synth-cost" id="synthCostLabel">빚을 먼저 모두 갚아야 합성할 수 있어요.</div>
+  </div>
+
+  <div class="howto">
+    "빚 돌리기"로 빚을 만들고, 방법을 골라 숫자를 뽑은 뒤<br>
+    각 칸의 ▲▼로 답을 맞춰 제출하세요. 정답 금액만큼 빚이 줄어들어요!<br>
+    빚을 다 갚으면 남는 돈으로 합성해서 코인·뽑기쿠폰을 모아보세요.
+  </div>
+  <button class="reset-link" id="resetBtn">🔄 처음부터 다시하기 (기록 초기화)</button>
+  <div class="reset-confirm" id="resetConfirm" style="display:none;">
+    정말 모든 기록(빚·코인·쿠폰)을 지우고 처음부터 시작할까요?
+    <div class="reset-confirm-row">
+      <button class="reset-yes" id="resetYesBtn">예, 초기화</button>
+      <button class="reset-no" id="resetNoBtn">아니오</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="rewardBackdrop">
+  <div class="reward-modal">
+    <div class="ico" id="rewardIco">🎁</div>
+    <h3 id="rewardTitle">보상 획득!</h3>
+    <p id="rewardDesc"></p>
+    <button class="reward-ok" id="rewardOkBtn">확인</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PLACES = [
+    {value:10, label:'십의 자리'},
+    {value:100, label:'백의 자리'},
+    {value:1000, label:'천의 자리'}
+  ];
+  var METHODS = [
+    {key:'ROUND', label:'반올림'},
+    {key:'CEIL', label:'올림'},
+    {key:'FLOOR', label:'버림'}
+  ];
+  var METHOD_BY_KEY = {};
+  METHODS.forEach(function(m){ METHOD_BY_KEY[m.key] = m; });
+
+  var MODES = [
+    {key:'CEIL', label:'올림'},
+    {key:'FLOOR', label:'버림'},
+    {key:'ROUND', label:'반올림'},
+    {key:'MIX', label:'섞어서'}
+  ];
+  var currentMode = 'CEIL';
+
+  function pickMethodKey(){
+    if(currentMode === 'MIX') return METHODS[randInt(0, METHODS.length-1)].key;
+    return currentMode;
+  }
+
+  function renderModeBar(){
+    var bar = document.getElementById('modeBar');
+    bar.innerHTML = '';
+    MODES.forEach(function(m){
+      var btn = document.createElement('button');
+      btn.className = 'mode-btn' + (currentMode === m.key ? ' active' : '');
+      btn.textContent = m.label;
+      btn.onclick = function(){
+        currentMode = m.key;
+        renderModeBar();
+      };
+      bar.appendChild(btn);
+    });
+  }
+
+  var STORAGE_KEY = 'slot_round_game_v3';
+  var state = loadState();
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var d = JSON.parse(raw);
+        return {
+          debt: (typeof d.debt === 'number' && isFinite(d.debt) && d.debt >= 0) ? d.debt : null,
+          debtTotal: d.debtTotal || 0,
+          surplus: d.surplus || 0,
+          coins: d.coins || 0,
+          tickets: d.tickets || 0,
+          synthCount: d.synthCount || 0,
+          correctCount: d.correctCount || 0,
+          totalCount: d.totalCount || 0
+        };
+      }
+    }catch(e){}
+    return {debt:null, debtTotal:0, surplus:0, coins:0, tickets:0, synthCount:0, correctCount:0, totalCount:0};
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  var round = null;
+  var spinning = false;
+  var rollingDebt = false;
+
+  var reelsRow = document.getElementById('reelsRow');
+  var taskLine = document.getElementById('taskLine');
+  var reelHint = document.getElementById('reelHint');
+  var submitBtn = document.getElementById('submitBtn');
+  var resultMsg = document.getElementById('resultMsg');
+  var spinBtn = document.getElementById('spinBtn');
+  var swipeZone = document.getElementById('swipeZone');
+  var swipeCard = document.getElementById('swipeCard');
+  var cabinet = document.getElementById('cabinet');
+  var coinCountEl = document.getElementById('coinCount');
+  var ticketCountEl = document.getElementById('ticketCount');
+  var correctCountEl = document.getElementById('correctCount');
+  var totalCountEl = document.getElementById('totalCount');
+  var synthBtn = document.getElementById('synthBtn');
+  var synthProgressFill = document.getElementById('synthProgressFill');
+  var synthProgressLabel = document.getElementById('synthProgressLabel');
+  var synthCostLabel = document.getElementById('synthCostLabel');
+  var rewardBackdrop = document.getElementById('rewardBackdrop');
+  var coinTray = document.getElementById('coinTray');
+  var debtAmountEl = document.getElementById('debtAmount');
+  var debtBarFill = document.getElementById('debtBarFill');
+  var debtRollBtn = document.getElementById('debtRollBtn');
+
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  function digitColorClass(d){
+    d = Number(d);
+    if(d === 0) return 'd-black';
+    if(d >= 1 && d <= 4) return 'd-red';
+    return 'd-green';
+  }
+  function setDigit(el, value){
+    el.textContent = value;
+    el.classList.remove('d-black','d-red','d-green');
+    el.classList.add(digitColorClass(value));
+  }
+  function setShapeDigit(el){
+    el.textContent = SHAPE_ICON;
+    el.classList.remove('d-black','d-red','d-green');
+  }
+
+  function computeRounded(n, place, methodKey){
+    if(methodKey === 'FLOOR') return Math.floor(n/place)*place;
+    if(methodKey === 'CEIL') return Math.ceil(n/place)*place;
+    var lowerDigit = Math.floor(n/(place/10)) % 10;
+    return lowerDigit >= 5 ? Math.ceil(n/place)*place : Math.floor(n/place)*place;
+  }
+
+  function buildReels(){
+    reelsRow.innerHTML = '';
+    for(var i=0;i<5;i++){
+      var reel = document.createElement('div');
+      reel.className = 'reel';
+      reel.dataset.idx = i;
+
+      var up = document.createElement('button');
+      up.className = 'reel-btn reel-up';
+      up.textContent = '▲';
+      up.disabled = true;
+
+      var dispWrap = document.createElement('div');
+      dispWrap.className = 'reel-digit-wrap';
+      var digit = document.createElement('div');
+      digit.className = 'digit';
+      setDigit(digit, 0);
+      dispWrap.appendChild(digit);
+
+      var down = document.createElement('button');
+      down.className = 'reel-btn reel-down';
+      down.textContent = '▼';
+      down.disabled = true;
+
+      up.addEventListener('click', function(){
+        var idx = Number(this.parentElement.dataset.idx);
+        onDigitAdjust(idx, 1);
+      });
+      down.addEventListener('click', function(){
+        var idx = Number(this.parentElement.dataset.idx);
+        onDigitAdjust(idx, -1);
+      });
+
+      reel.appendChild(up);
+      reel.appendChild(dispWrap);
+      reel.appendChild(down);
+      reelsRow.appendChild(reel);
+    }
+  }
+
+  var SHAPE_ICON = '◆';
+  var REELS_TOTAL = 5;
+
+  function onDigitAdjust(idx, delta){
+    if(!round) return;
+    var shapeCount = REELS_TOTAL - round.digitCount;
+    if(idx < shapeCount) return;
+    var di = idx - shapeCount;
+    round.answerDigits[di] = (round.answerDigits[di] + delta + 10) % 10;
+    renderReels();
+  }
+
+  function spin(){
+    if(spinning || state.debt === null) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    submitBtn.disabled = true;
+    resultMsg.textContent = '';
+    round = null;
+    taskLine.innerHTML = '<span class="task-placeholder">두구두구두구... 숫자를 뽑고 있어요!</span>';
+    reelHint.style.visibility = 'hidden';
+
+    swipeZone.classList.add('swiping');
+    setTimeout(function(){ swipeZone.classList.remove('swiping'); }, 350);
+
+    var digitCount = [3,4,4,5,5,5,5][randInt(0,6)];
+    var allowedPlaceValues = digitCount === 3 ? [10,100] : [10,100,1000];
+    var place = PLACES.filter(function(p){ return allowedPlaceValues.indexOf(p.value) !== -1; })[randInt(0, allowedPlaceValues.length-1)];
+    var N = randInt(Math.pow(10, digitCount-1), Math.pow(10, digitCount) - 1 - place.value);
+    var digits = String(N).split('');
+    var shapeCount = REELS_TOTAL - digitCount;
+
+    var reels = reelsRow.querySelectorAll('.reel');
+    var stopped = 0;
+    var toSpin = [];
+
+    reels.forEach(function(reel, idx){
+      var up = reel.querySelector('.reel-up');
+      var down = reel.querySelector('.reel-down');
+      var digitEl = reel.querySelector('.digit');
+      up.disabled = true; down.disabled = true;
+      up.style.visibility = 'hidden'; down.style.visibility = 'hidden';
+
+      if(idx < shapeCount){
+        reel.classList.remove('spinning');
+        reel.classList.add('shape');
+        setShapeDigit(digitEl);
+      } else {
+        reel.classList.remove('shape');
+        reel.classList.add('spinning');
+        toSpin.push(reel);
+      }
+    });
+
+    toSpin.forEach(function(reel, spinIdx){
+      var digitEl = reel.querySelector('.digit');
+      var spinTimer = setInterval(function(){
+        setDigit(digitEl, randInt(0,9));
+      }, 55);
+      var stopDelay = 500 + spinIdx*260;
+      setTimeout(function(){
+        clearInterval(spinTimer);
+        setDigit(digitEl, digits[spinIdx]);
+        reel.classList.remove('spinning');
+        stopped++;
+        if(stopped === toSpin.length){
+          spinning = false;
+          spinBtn.disabled = false;
+          startProblem(N, place, digitCount, pickMethodKey());
+        }
+      }, stopDelay);
+    });
+  }
+
+  function startProblem(N, place, digitCount, methodKey){
+    round = {
+      N: N, place: place, method: methodKey,
+      digitCount: digitCount,
+      answerDigits: String(N).split('').map(Number)
+    };
+    renderTask();
+    renderReels();
+    reelHint.style.visibility = 'visible';
+    submitBtn.disabled = false;
+  }
+
+  function renderTask(){
+    var method = METHOD_BY_KEY[round.method];
+    taskLine.innerHTML =
+      '<span class="num">' + round.N.toLocaleString() + '</span> 를(을) ' +
+      '<b>' + round.place.label + '</b>까지 ' +
+      '<span class="method-word">' + method.label + '</span>' +
+      ' 하여 나타내시오.';
+  }
+
+  function renderReels(){
+    if(!round) return;
+    var shapeCount = REELS_TOTAL - round.digitCount;
+    var reels = reelsRow.querySelectorAll('.reel');
+    reels.forEach(function(reel, idx){
+      var digitEl = reel.querySelector('.digit');
+      var upBtn = reel.querySelector('.reel-up');
+      var downBtn = reel.querySelector('.reel-down');
+      var isShape = idx < shapeCount;
+
+      reel.classList.toggle('shape', isShape);
+      if(isShape){
+        setShapeDigit(digitEl);
+        upBtn.style.visibility = 'hidden'; downBtn.style.visibility = 'hidden';
+        upBtn.disabled = true; downBtn.disabled = true;
+      } else {
+        setDigit(digitEl, round.answerDigits[idx - shapeCount]);
+        upBtn.style.visibility = 'visible'; downBtn.style.visibility = 'visible';
+        upBtn.disabled = false; downBtn.disabled = false;
+      }
+    });
+  }
+
+  function submitAnswer(){
+    if(!round) return;
+    var correctValue = computeRounded(round.N, round.place.value, round.method);
+
+    var studentValue = 0;
+    round.answerDigits.forEach(function(dv, idx){
+      var placeValue = Math.pow(10, round.digitCount - 1 - idx);
+      studentValue += dv * placeValue;
+    });
+
+    state.totalCount++;
+    submitBtn.disabled = true;
+
+    if(studentValue === correctValue){
+      state.correctCount++;
+      var payment = correctValue;
+      var debtBefore = state.debt;
+      var paymentLabel;
+
+      if(debtBefore > 0){
+        if(payment >= debtBefore){
+          var overflow = payment - debtBefore;
+          state.debt = 0;
+          state.surplus += overflow;
+          paymentLabel = overflow > 0
+            ? ('빚 완납! 초과 ' + overflow.toLocaleString() + '원 적립')
+            : '빚을 모두 갚았어요!';
+        } else {
+          state.debt -= payment;
+          paymentLabel = '-' + payment.toLocaleString() + '원 상환';
+        }
+      } else {
+        state.surplus += payment;
+        paymentLabel = '+' + payment.toLocaleString() + '원 적립';
+      }
+
+      resultMsg.textContent = '정답입니다! 🎉 (' + paymentLabel + ')';
+      resultMsg.className = 'result-msg correct';
+      spawnCoinFall(randInt(10,16));
+      playDing();
+      showDingPop(paymentLabel);
+    } else {
+      resultMsg.textContent = '아쉬워요! 정답은 ' + correctValue.toLocaleString() + ' 이었어요.';
+      resultMsg.className = 'result-msg wrong';
+      cabinet.classList.add('shake');
+      setTimeout(function(){ cabinet.classList.remove('shake'); }, 400);
+    }
+
+    saveState();
+    renderHud();
+    renderDebt();
+    renderSynth();
+  }
+
+  function spawnCoinFall(count){
+    var rect = coinTray.getBoundingClientRect();
+    var n = Math.min(24, Math.max(8, count));
+    for(var i=0;i<n;i++){
+      (function(){
+        var c = document.createElement('div');
+        c.className = 'coin-fx';
+        c.textContent = '🪙';
+        var startX = rect.left + rect.width*0.5 + (Math.random()*rect.width*0.7 - rect.width*0.35);
+        var startY = rect.top + rect.height*0.4;
+        var dx = (Math.random()*160 - 80) + 'px';
+        c.style.left = startX + 'px';
+        c.style.top = startY + 'px';
+        c.style.setProperty('--dx', dx);
+        var dur = 0.9 + Math.random()*0.6;
+        c.style.animationDuration = dur + 's';
+        c.style.fontSize = (18 + Math.random()*12) + 'px';
+        document.body.appendChild(c);
+        setTimeout(function(){ c.remove(); }, dur*1000 + 100);
+      })();
+    }
+  }
+
+  function showDingPop(text){
+    var pop = document.createElement('div');
+    pop.className = 'ding-pop';
+    pop.textContent = '띠링! ' + text;
+    document.body.appendChild(pop);
+    requestAnimationFrame(function(){ pop.classList.add('play'); });
+    setTimeout(function(){ pop.remove(); }, 1050);
+  }
+
+  function playDing(){
+    try{
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var notes = [880, 1320];
+      notes.forEach(function(freq, i){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = 0.0001;
+        osc.connect(gain); gain.connect(ctx.destination);
+        var t0 = ctx.currentTime + i*0.11;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.18, t0+0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0+0.35);
+        osc.start(t0);
+        osc.stop(t0+0.4);
+      });
+    }catch(e){}
+  }
+
+  function renderHud(){
+    coinCountEl.textContent = state.coins;
+    ticketCountEl.textContent = state.tickets;
+    correctCountEl.textContent = state.correctCount;
+    totalCountEl.textContent = state.totalCount;
+  }
+
+  function currentSynthCost(){
+    return 100000 * Math.pow(2, state.synthCount);
+  }
+
+  function debtCleared(){
+    return state.debt !== null && state.debt <= 0;
+  }
+
+  function renderSynth(){
+    var cost = currentSynthCost();
+    if(!debtCleared()){
+      synthProgressFill.style.width = '0%';
+      synthProgressLabel.textContent = '빚을 먼저 모두 갚아야 해요';
+      synthCostLabel.textContent = '다음 합성 비용: ' + cost.toLocaleString() + '원';
+      synthBtn.disabled = true;
+    } else {
+      var pct = Math.min(100, Math.floor(state.surplus / cost * 100));
+      synthProgressFill.style.width = pct + '%';
+      synthProgressLabel.textContent = state.surplus.toLocaleString() + ' / ' + cost.toLocaleString() + '원';
+      synthCostLabel.textContent = '합성 비용: ' + cost.toLocaleString() + '원 (다음 합성은 비용이 2배!)';
+      synthBtn.disabled = state.surplus < cost;
+    }
+  }
+
+  var SYNTH_REWARDS = [
+    {ico:'🪙', title:'코인 3개 획득!', desc:'모아서 다음에 활용해보세요!', apply:function(){ state.coins += 3; }},
+    {ico:'🪙', title:'코인 2개 획득!', desc:'모아서 다음에 활용해보세요!', apply:function(){ state.coins += 2; }},
+    {ico:'🪙', title:'코인 1개 획득!', desc:'모아서 다음에 활용해보세요!', apply:function(){ state.coins += 1; }},
+    {ico:'🎫', title:'뽑기쿠폰 2장 획득!', desc:'특별한 뽑기에 사용할 수 있어요!', apply:function(){ state.tickets += 2; }},
+    {ico:'🎫', title:'뽑기쿠폰 1장 획득!', desc:'특별한 뽑기에 사용할 수 있어요!', apply:function(){ state.tickets += 1; }}
+  ];
+
+  function doSynth(){
+    var cost = currentSynthCost();
+    if(!debtCleared() || state.surplus < cost) return;
+    state.surplus -= cost;
+    state.synthCount++;
+    var reward = SYNTH_REWARDS[randInt(0, SYNTH_REWARDS.length-1)];
+    reward.apply();
+    document.getElementById('rewardIco').textContent = reward.ico;
+    document.getElementById('rewardTitle').textContent = reward.title;
+    document.getElementById('rewardDesc').textContent = reward.desc;
+    rewardBackdrop.classList.add('open');
+    saveState();
+    renderHud();
+    renderSynth();
+  }
+
+  function renderDebt(){
+    if(state.debt === null){
+      debtAmountEl.textContent = '빚 돌리기를 눌러 시작하세요!';
+      debtAmountEl.classList.remove('cleared');
+      debtBarFill.style.width = '0%';
+      debtRollBtn.disabled = rollingDebt;
+      debtRollBtn.textContent = '🧾 빚 돌리기';
+    } else if(state.debt > 0){
+      debtAmountEl.textContent = state.debt.toLocaleString() + '원';
+      debtAmountEl.classList.remove('cleared');
+      var pct = state.debtTotal > 0 ? Math.min(100, Math.floor((state.debtTotal - state.debt) / state.debtTotal * 100)) : 0;
+      debtBarFill.style.width = pct + '%';
+      debtRollBtn.disabled = true;
+      debtRollBtn.textContent = '상환 중...';
+    } else {
+      debtAmountEl.textContent = '🎉 빚 완납!';
+      debtAmountEl.classList.add('cleared');
+      debtBarFill.style.width = '100%';
+      debtRollBtn.disabled = rollingDebt;
+      debtRollBtn.textContent = '🧾 새로운 빚 도전하기';
+    }
+  }
+
+  function updateGateState(){
+    var started = state.debt !== null;
+    spinBtn.disabled = !started || spinning;
+    swipeCard.classList.toggle('disabled', !started);
+    if(!started){
+      taskLine.innerHTML = '<span class="task-placeholder">먼저 위에서 "빚 돌리기"를 눌러주세요!</span>';
+    } else if(!round && !spinning){
+      taskLine.innerHTML = '<span class="task-placeholder">버튼을 눌러 문제를 뽑아보세요!</span>';
+    }
+  }
+
+  function resetGame(){
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    state = {debt:null, debtTotal:0, surplus:0, coins:0, tickets:0, synthCount:0, correctCount:0, totalCount:0};
+    round = null;
+    spinning = false;
+    rollingDebt = false;
+    currentMode = 'CEIL';
+
+    var reels = reelsRow.querySelectorAll('.reel');
+    reels.forEach(function(reel){
+      reel.classList.remove('shape','spinning');
+      var digitEl = reel.querySelector('.digit');
+      setDigit(digitEl, 0);
+      var up = reel.querySelector('.reel-up');
+      var down = reel.querySelector('.reel-down');
+      up.disabled = true; down.disabled = true;
+      up.style.visibility = 'hidden'; down.style.visibility = 'hidden';
+    });
+
+    resultMsg.textContent = '';
+    submitBtn.disabled = true;
+    resetConfirm.style.display = 'none';
+    resetBtn.style.display = 'block';
+
+    renderModeBar();
+    renderHud();
+    renderDebt();
+    renderSynth();
+    updateGateState();
+  }
+
+  function rollDebt(){
+    if(rollingDebt) return;
+    if(state.debt !== null && state.debt > 0) return;
+    rollingDebt = true;
+    debtRollBtn.disabled = true;
+    var amount = randInt(30,80) * 10000;
+    var ticks = 0;
+    var timer = setInterval(function(){
+      var fake = randInt(30,80) * 10000;
+      debtAmountEl.textContent = fake.toLocaleString() + '원';
+      ticks++;
+      if(ticks > 10){
+        clearInterval(timer);
+        state.debt = amount;
+        state.debtTotal = amount;
+        rollingDebt = false;
+        saveState();
+        renderDebt();
+        renderSynth();
+        updateGateState();
+      }
+    }, 70);
+  }
+
+  document.getElementById('rewardOkBtn').onclick = function(){
+    rewardBackdrop.classList.remove('open');
+  };
+  rewardBackdrop.addEventListener('click', function(e){
+    if(e.target === rewardBackdrop) rewardBackdrop.classList.remove('open');
+  });
+
+  spinBtn.addEventListener('click', spin);
+  swipeZone.addEventListener('click', spin);
+  submitBtn.addEventListener('click', submitAnswer);
+  synthBtn.addEventListener('click', doSynth);
+  debtRollBtn.addEventListener('click', rollDebt);
+
+  var resetBtn = document.getElementById('resetBtn');
+  var resetConfirm = document.getElementById('resetConfirm');
+  resetBtn.addEventListener('click', function(){
+    resetBtn.style.display = 'none';
+    resetConfirm.style.display = 'block';
+  });
+  document.getElementById('resetNoBtn').addEventListener('click', function(){
+    resetConfirm.style.display = 'none';
+    resetBtn.style.display = 'block';
+  });
+  document.getElementById('resetYesBtn').addEventListener('click', resetGame);
+
+  buildReels();
+  renderModeBar();
+  renderHud();
+  renderDebt();
+  renderSynth();
+  updateGateState();
+})();
+</script>
+</body>
+</html>

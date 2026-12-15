@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>3D 도마뱀 어드벤처 - 보스전 및 숨바꼭질</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        /* 아이패드 및 모바일 길게 누르기 방지 */
+        * {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            outline: none;
+            -webkit-tap-highlight-color: rgba(0,0,0,0);
+        }
+        body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #000; touch-action: none; }
+        
+        #ui { position: absolute; top: 20px; left: 20px; color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); pointer-events: none; z-index: 10; }
+        #status-ui { display: flex; flex-direction: column; gap: 8px; }
+        #score-ui { font-size: 24px; font-weight: 800; color: #ffd700; text-transform: uppercase; letter-spacing: 1px; transition: color 0.5s; }
+        
+        /* 도마뱀 HP 바 */
+        #hp-bar-container { width: 220px; height: 22px; background: rgba(0, 0, 0, 0.6); border: 2px solid rgba(255,255,255,0.8); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.5); backdrop-filter: blur(4px); }
+        #hp-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ff5252, #ff1744); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* 인벤토리 (부스터) UI */
+        #inventory-ui { position: absolute; top: 180px; left: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 10; pointer-events: auto; }
+        .inventory-item { background: rgba(0, 255, 255, 0.2); border: 2px solid #00ffff; border-radius: 10px; padding: 10px 15px; color: #00ffff; font-weight: bold; cursor: pointer; text-align: center; box-shadow: 0 0 10px rgba(0,255,255,0.4); backdrop-filter: blur(4px); transition: transform 0.1s; }
+        .inventory-item:active { transform: scale(0.95); }
+
+        /* 보스 HP 바 */
+        #boss-hp-container { display: none; position: absolute; top: 20px; right: 20px; width: 300px; height: 25px; background: rgba(0,0,0,0.6); border: 2px solid #fff; border-radius: 12px; overflow: hidden; z-index: 10; box-shadow: 0 0 15px rgba(255, 0, 255, 0.5); }
+        #boss-hp-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #aa00ff, #ff0055); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        #boss-hp-text { position: absolute; width: 100%; text-align: center; color: white; font-weight: bold; line-height: 25px; top: 0; pointer-events: none; text-shadow: 1px 1px 2px #000; letter-spacing: 2px; }
+
+        #damage-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-shadow: inset 0 0 100px rgba(255, 0, 0, 0); pointer-events: none; z-index: 100; transition: box-shadow 0.3s ease; }
+
+        #controls-hint { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: rgba(255, 255, 255, 0.9); background: rgba(0, 0, 0, 0.5); padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: bold; z-index: 5; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2); text-align: center; white-space: nowrap; pointer-events: none; }
+
+        #game-over { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 48px; font-weight: 900; display: none; text-align: center; z-index: 200; text-shadow: 0 4px 15px rgba(0,0,0,0.9); letter-spacing: 2px; line-height: 1.3; }
+        #game-over button { margin-top: 30px; font-size: 20px; padding: 15px 40px; cursor: pointer; border: none; border-radius: 50px; background: linear-gradient(135deg, #FF9800, #F57C00); color: white; font-weight: bold; box-shadow: 0 6px 15px rgba(0,0,0,0.4); transition: transform 0.1s, box-shadow 0.1s; text-transform: uppercase; }
+        #game-over button:active { transform: translateY(2px); box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
+
+        /* 가상 조이스틱 UI */
+        #joystick-zone { position: absolute; top: 0; left: 0; width: 50vw; height: 100vh; z-index: 5; touch-action: none; }
+        #joystick-base { position: absolute; width: 120px; height: 120px; background: rgba(255, 255, 255, 0.15); border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 50%; transform: translate(-50%, -50%); display: none; pointer-events: none; box-shadow: 0 4px 10px rgba(0,0,0,0.3); backdrop-filter: blur(4px); }
+        #joystick-knob { position: absolute; width: 50px; height: 50px; background: rgba(255, 255, 255, 0.8); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        
+        /* 액션 버튼 */
+        #action-btns { position: absolute; bottom: 40px; right: 40px; display: flex; gap: 15px; z-index: 10; flex-direction: row-reverse; }
+        .action-btn { width: 75px; height: 75px; background: rgba(33, 150, 243, 0.5); border: 2px solid rgba(255,255,255,0.4); backdrop-filter: blur(8px); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 15px; cursor: pointer; font-weight: 800; transition: background 0.1s, transform 0.1s; box-shadow: 0 4px 10px rgba(0,0,0,0.2); user-select: none; text-align: center; line-height: 1.2;}
+        .action-btn:active { background: rgba(33, 150, 243, 0.8); transform: scale(0.95); }
+        #btn-hide { display: none; } 
+        #btn-fire { background: rgba(0, 255, 255, 0.6); display: none; color: #000; border-color: #0ff;}
+        #btn-fire:active { background: rgba(0, 255, 255, 0.9); }
+
+        #warning-ui { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); color: #ff1744; font-size: 24px; font-weight: 900; text-shadow: 0 0 10px #000, 0 0 20px #ff0000; animation: flash 0.6s infinite; pointer-events: none; z-index: 15; display: none; text-align: center;}
+        @keyframes flash { 0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); } 50% { opacity: 0.5; transform: translateX(-50%) scale(1.1); } }
+
+        .damage-text, .score-text, .info-text { position: absolute; font-weight: 900; pointer-events: none; z-index: 50; animation: floatUp 1s ease-out forwards; }
+        .damage-text { color: #ff1744; font-size: 28px; text-shadow: 0 0 5px white, 2px 2px 0 #000; }
+        .score-text { color: #ffd700; font-size: 32px; text-shadow: 0 0 5px #ff5722, 2px 2px 0 #000; }
+        .info-text { color: #00e5ff; font-size: 24px; text-shadow: 0 0 5px #000, 2px 2px 0 #000; animation-duration: 1.5s; text-align: center;}
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 50% { transform: translateY(-30px) scale(1.2); } 100% { opacity: 0; transform: translateY(-60px) scale(1); } }
+
+        #quiz-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 150; display: none; justify-content: center; align-items: center; flex-direction: column; backdrop-filter: blur(5px); }
+        #quiz-box { background: white; padding: 30px; border-radius: 20px; max-width: 600px; width: 90%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        #quiz-title { font-size: 22px; font-weight: 900; color: #333; margin-bottom: 20px; line-height: 1.4; word-break: keep-all; }
+        .quiz-option { display: block; width: 100%; padding: 15px; margin: 10px 0; background: #f0f0f0; border: 2px solid #ddd; border-radius: 10px; font-size: 18px; font-weight: bold; color: #444; cursor: pointer; transition: all 0.2s; text-align: left; }
+        .quiz-option:hover { background: #e3f2fd; border-color: #2196F3; color: #1976D2; transform: scale(1.02); }
+
+        /* 아이패드 및 태블릿 최적화 */
+        @media (max-width: 1024px) {
+            .action-btn { width: 85px; height: 85px; font-size: 16px; }
+            #action-btns { bottom: 40px; right: 40px; gap: 20px; flex-wrap: wrap-reverse; max-width: 250px; }
+            #score-ui { font-size: 22px; }
+            #hp-bar-container { width: 200px; height: 20px; }
+            #boss-hp-container { width: 250px; height: 22px; top: 20px; right: 20px; }
+            #controls-hint { font-size: 12px; padding: 10px 20px; }
+            .inventory-item { padding: 10px 12px; font-size: 14px; }
+            #inventory-ui { top: 160px; left: 20px; }
+        }
+
+        /* 모바일(스마트폰) 최적화 */
+        @media (max-width: 768px) {
+            #controls-hint { display: none; }
+            h1 { font-size: 22px; margin-bottom: 5px; }
+            #score-ui { font-size: 16px; }
+            #hp-bar-container { width: 140px; height: 14px; }
+            #inventory-ui { top: 140px; left: 20px; }
+            .inventory-item { padding: 8px 10px; font-size: 12px; }
+            #boss-hp-container { width: 160px; height: 16px; top: 15px; right: 15px; }
+            #boss-hp-text { line-height: 16px; font-size: 10px; letter-spacing: 1px; }
+            #quiz-title { font-size: 17px; }
+            .quiz-option { font-size: 15px; padding: 10px; }
+            .action-btn { width: 65px; height: 65px; font-size: 14px; }
+            #action-btns { bottom: 20px; right: 20px; gap: 10px; flex-wrap: wrap-reverse; max-width: 150px;}
+        }
+    </style>
+</head>
+<body>
+
+<div id="damage-overlay"></div>
+<div id="game-over">GAME OVER<br><button onclick="resetGame()">RETRY</button></div>
+
+<div id="quiz-overlay">
+    <div id="quiz-box">
+        <div id="quiz-header" style="color:#4CAF50; font-weight:900; font-size:20px; margin-bottom:10px;">🗺️ 지형 퀴즈 (초등 5학년) 🗺️</div>
+        <div id="quiz-title">문제가 여기에 표시됩니다.</div>
+        <div id="quiz-options"></div>
+    </div>
+</div>
+
+<div id="ui">
+    <h1 style="margin-top:0; margin-bottom: 10px; font-size: 32px; font-weight: 900;">Mealworm Hunter</h1>
+    <div id="status-ui">
+        <div id="score-ui">Caught: 0 / 40</div>
+        <div id="hp-bar-container"><div id="hp-bar-fill"></div></div>
+    </div>
+</div>
+
+<!-- 인벤토리 (좌측) -->
+<div id="inventory-ui">
+    <div id="booster-btn" class="inventory-item" onclick="useBooster()">⚡ 부스터: 0 (B키)</div>
+</div>
+
+<div id="boss-hp-container">
+    <div id="boss-hp-fill"></div>
+    <div id="boss-hp-text">포니테일 소녀 HP</div>
+</div>
+
+<div id="warning-ui">⚠️ 소녀 근접! ⚠️</div>
+
+<div id="controls-hint">조이스틱(좌측): 이동 | 점프: Space | 부스터: B키 | 액션: F키 | 40마리 모아 진화!</div>
+
+<!-- 가상 조이스틱 구역 -->
+<div id="joystick-zone">
+    <div id="joystick-base">
+        <div id="joystick-knob"></div>
+    </div>
+</div>
+
+<div id="action-btns">
+    <div id="btn-jump" class="action-btn">JUMP<br>(Space)</div>
+    <div id="btn-fire" class="action-btn">FIRE<br>(E)</div>
+    <div id="btn-hide" class="action-btn">HIDE<br>(F)</div>
+</div>
+
+<script>
+    let scene, camera, renderer, clock;
+    let lizard;
+    let giant; 
+    let obstacles = [];
+    let mealworms = [];
+    let particles = [];
+    let projectiles = [];
+    let giantProjectiles = []; 
+    
+    // 부스터 아이템 변수
+    let boosters = []; 
+    let inventoryBoosters = 0;
+    let activeBoostTimer = 0;
+    let currentInteractingBooster = -1;
+
+    let score = 0;
+    let hp = 100;
+    
+    let giantHp = 100; 
+    let giantFireTimer = 0;
+    let giantRoamTimer = 0; 
+    
+    let targetScale = 0.5;
+    let currentScale = 0.5;
+    let isPoweredUp = false; 
+
+    let isGameOver = false;
+    let isPaused = false;
+    let isCaught = false; 
+    let caughtAnimationTime = 0; 
+    
+    let quizReason = ''; 
+    let canHide = false;
+    let isHiding = false;
+    let hideTimer = 0;
+    let stunTimer = 0; 
+
+    const mapSize = 300;
+    const MAP_LIMIT = 145;
+
+    const joystick = { active: false, x: 0, y: 0, originX: 0, originY: 0 };
+
+    let keys = { w: false, a: false, s: false, d: false, space: false, f: false, e: false, b: false };
+    
+    const player = {
+        speed: 0.22,
+        turnSpeed: 0.07,
+        rotation: 0,
+        isMoving: false,
+        posY: 0.5,
+        velY: 0,
+        gravity: -0.018,
+        jumpStrength: 0.45, 
+        isGrounded: true,
+        invulTimer: 0 
+    };
+
+    const quizzes = [
+        { q: "우리나라 동해안의 가장 큰 특징은 무엇인가요?", options: ["해안선이 단조롭고 수심이 깊다.", "갯벌이 넓게 발달해 있다.", "크고 작은 섬들이 매우 많다.", "조수 간만의 차가 매우 크다."], ans: 0 },
+        { q: "조수간만의 차가 크고 넓은 갯벌이 발달하여 소금 생산과 양식업이 활발한 우리나라의 해안은 어디일까요?", options: ["동해안", "서해안", "남해안", "북해안"], ans: 1 },
+        { q: "수많은 섬들이 흩어져 있어 '다도해'라고 불리며, 해안선이 매우 복잡한 해안은 어디일까요?", options: ["동해안", "서해안", "남해안", "황해안"], ans: 2 },
+        { q: "우리나라의 뼈대를 이루며 남북으로 길게 뻗어있는 가장 대표적인 산맥의 이름은 무엇인가요?", options: ["소백산맥", "노령산맥", "태백산맥", "차령산맥"], ans: 2 },
+        { q: "강 주변에 흙과 모래가 오랜 시간 동안 쌓여 만들어진 넓고 평평한 땅으로, 주로 농사를 짓는 곳을 무엇이라고 하나요?", options: ["산지", "분지", "고원", "평야"], ans: 3 },
+        { q: "우리나라 지형의 전반적인 특징을 가장 잘 나타내는 사자성어는 무엇일까요?", options: ["동고서저 (동쪽 높고 서쪽 낮음)", "서고동저 (서쪽 높고 동쪽 낮음)", "남고북저 (남쪽 높고 북쪽 낮음)", "평야중심 (모든 곳이 평평함)"], ans: 0 },
+        { q: "우리나라의 산지 지형에 대한 설명으로 알맞은 것은 무엇인가요?", options: ["산지가 국토의 약 30%를 차지한다.", "대부분의 높은 산들은 서쪽 지역에 모여 있다.", "산지 주변에 마을과 도로를 만들기 매우 쉽다.", "국토의 약 70%가 산지이다."], ans: 3 }
+    ];
+
+    function init() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x6bb8e6);
+        scene.fog = new THREE.FogExp2(0x6bb8e6, 0.008); 
+
+        camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1500);
+        
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        document.body.appendChild(renderer.domElement);
+
+        clock = new THREE.Clock();
+
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.6);
+        hemiLight.position.set(0, 300, 0);
+        scene.add(hemiLight);
+
+        const sunLight = new THREE.DirectionalLight(0xffffff, 0.9);
+        sunLight.position.set(100, 150, 100);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 2048;
+        sunLight.shadow.mapSize.height = 2048;
+        const d = 100;
+        sunLight.shadow.camera.left = -d;
+        sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d;
+        sunLight.shadow.camera.bottom = -d;
+        sunLight.shadow.camera.far = 300;
+        sunLight.shadow.bias = -0.0005;
+        scene.add(sunLight);
+
+        createTerrain();
+        createLizard();
+        createGiant(); 
+        spawnMealworms(80); 
+        spawnBoosters(5); 
+
+        window.addEventListener('keydown', (e) => handleKey(e.code, true));
+        window.addEventListener('keyup', (e) => handleKey(e.code, false));
+        
+        setupControls();
+        setupJoystick();
+        window.addEventListener('resize', onWindowResize, false);
+        
+        animate();
+    }
+
+    function createTerrain() {
+        const groundGeo = new THREE.PlaneGeometry(mapSize, mapSize, 10, 10);
+        const groundMat = new THREE.MeshStandardMaterial({ color: 0x4CAF50, roughness: 0.8, metalness: 0.1, flatShading: true });
+        const terrain = new THREE.Mesh(groundGeo, groundMat);
+        terrain.rotation.x = -Math.PI / 2;
+        terrain.receiveShadow = true;
+        scene.add(terrain);
+
+        for(let i = 0; i < 100; i++) {
+            const x = (Math.random() - 0.5) * 260;
+            const z = (Math.random() - 0.5) * 260;
+            if (Math.abs(x) < 10 && Math.abs(z) < 10) continue;
+
+            let obstacle;
+            if (Math.random() > 0.5) {
+                const radius = Math.random() * 2.0 + 1.0; 
+                const rockGeo = new THREE.IcosahedronGeometry(radius, 0);
+                const rockMat = new THREE.MeshStandardMaterial({ color: 0x78909C, roughness: 0.8, flatShading: true });
+                obstacle = new THREE.Mesh(rockGeo, rockMat);
+                obstacle.position.set(x, radius * 0.4, z);
+                obstacle.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, 0);
+                obstacle.userData = { radius: radius * 0.8 };
+            } else {
+                const trunkGeo = new THREE.CylinderGeometry(0.5, 0.8, 4.5, 6);
+                const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5D4037, roughness: 0.9, flatShading: true });
+                obstacle = new THREE.Mesh(trunkGeo, trunkMat);
+                obstacle.position.set(x, 2.25, z);
+                
+                const topGeo = new THREE.ConeGeometry(3.0, 7, 7);
+                const topMat = new THREE.MeshStandardMaterial({ color: 0x2E7D32, roughness: 0.8, flatShading: true });
+                const top = new THREE.Mesh(topGeo, topMat);
+                top.position.y = 4;
+                top.castShadow = true;
+                obstacle.add(top);
+                obstacle.userData = { radius: 1.0 };
+            }
+            obstacle.castShadow = true;
+            obstacle.receiveShadow = true;
+            scene.add(obstacle);
+            obstacles.push(obstacle);
+        }
+
+        const wallGeo = new THREE.BoxGeometry(300, 20, 1);
+        const wallMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }); 
+        const walls = [
+            { x: 0, z: -150, r: 0 }, { x: 0, z: 150, r: 0 },
+            { x: -150, z: 0, r: Math.PI/2 }, { x: 150, z: 0, r: Math.PI/2 }
+        ];
+        walls.forEach(w => {
+            let wall = new THREE.Mesh(wallGeo, wallMat);
+            wall.position.set(w.x, 10, w.z);
+            wall.rotation.y = w.r;
+            scene.add(wall);
+        });
+    }
+
+    function spawnMealworms(count) {
+        const segGeo = new THREE.SphereGeometry(0.25, 12, 12);
+        const wormMat = new THREE.MeshStandardMaterial({ color: 0xdeb887, roughness: 0.4, metalness: 0.1 }); 
+        const headMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.6 }); 
+        const poisonMat = new THREE.MeshStandardMaterial({ color: 0x8bc34a, roughness: 0.4, metalness: 0.1 }); 
+        const poisonHeadMat = new THREE.MeshStandardMaterial({ color: 0x33691e, roughness: 0.6 });
+
+        for(let i = 0; i < count; i++) {
+            const wormGroup = new THREE.Group();
+            wormGroup.segments = [];
+            
+            const isPoison = Math.random() < 0.15; 
+            const rand = Math.random();
+            const wormScale = 0.3 + (rand * rand) * 2.7;
+            wormGroup.scale.set(wormScale, wormScale, wormScale);
+
+            for(let j = 0; j < 6; j++) {
+                const bMat = isPoison ? poisonMat : wormMat;
+                const hMat = isPoison ? poisonHeadMat : headMat;
+                const seg = new THREE.Mesh(segGeo, j === 0 ? hMat : bMat);
+                seg.position.z = -j * 0.25;
+                seg.scale.set(1 - j*0.05, 0.85, 1 - j*0.05); 
+                seg.castShadow = true;
+                wormGroup.add(seg);
+                wormGroup.segments.push(seg);
+            }
+
+            const spawnDist = 10 + Math.random() * 130;
+            const spawnAngle = Math.random() * Math.PI * 2;
+            const wx = Math.cos(spawnAngle) * spawnDist;
+            const wz = Math.sin(spawnAngle) * spawnDist;
+            
+            wormGroup.position.set(wx, 0.2 * wormScale, wz); 
+            
+            wormGroup.userData = {
+                origin: wormGroup.position.clone(),
+                target: new THREE.Vector3(wx, 0, wz),
+                time: Math.random() * 10,
+                speed: 0.03 + Math.random() * 0.03,
+                isDead: false,
+                isPoison: isPoison, 
+                size: wormScale
+            };
+
+            scene.add(wormGroup);
+            mealworms.push(wormGroup);
+        }
+    }
+
+    function spawnBoosters(count) {
+        const bGeo = new THREE.OctahedronGeometry(0.6);
+        const bMat = new THREE.MeshStandardMaterial({ color: 0x00ffff, emissive: 0x00ffff, emissiveIntensity: 0.5 });
+        
+        for(let i = 0; i < count; i++) {
+            const b = new THREE.Mesh(bGeo, bMat);
+            b.position.set((Math.random() - 0.5) * 260, 0.8, (Math.random() - 0.5) * 260);
+            scene.add(b);
+            boosters.push(b);
+        }
+    }
+
+    const sharedOrangeMat = new THREE.MeshStandardMaterial({ color: 0xFF9800, roughness: 0.4, metalness: 0.1, transparent: true, opacity: 1.0 });
+    const darkOrangeMat = new THREE.MeshStandardMaterial({ color: 0xE65100, roughness: 0.5, metalness: 0.1, transparent: true, opacity: 1.0 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.8, transparent: true, opacity: 1.0 });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 1.0 });
+
+    function createLizard() {
+        lizard = new THREE.Group();
+
+        const bodyGroup = new THREE.Group();
+        const mainBody = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.2, 12), sharedOrangeMat);
+        mainBody.rotation.x = Math.PI / 2;
+        mainBody.castShadow = true;
+        bodyGroup.add(mainBody);
+        
+        const cap = new THREE.SphereGeometry(0.4, 12, 12);
+        const fCap = new THREE.Mesh(cap, sharedOrangeMat); fCap.position.z = 0.6; fCap.castShadow = true;
+        const bCap = new THREE.Mesh(cap, sharedOrangeMat); bCap.position.z = -0.6; bCap.castShadow = true;
+        bodyGroup.add(fCap, bCap);
+        lizard.add(bodyGroup);
+
+        const headGroup = new THREE.Group();
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.45, 0.8), sharedOrangeMat);
+        head.position.set(0, 0.2, 1.1);
+        head.castShadow = true;
+        headGroup.add(head);
+
+        const eyeW = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), whiteMat);
+        eyeW.position.set(0.25, 0.45, 1.3);
+        const eyeW2 = eyeW.clone(); eyeW2.position.set(-0.25, 0.45, 1.3);
+        
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), eyeMat);
+        pupil.position.set(0.28, 0.48, 1.38);
+        const pupil2 = pupil.clone(); pupil2.position.set(-0.28, 0.48, 1.38);
+        
+        headGroup.add(eyeW, eyeW2, pupil, pupil2);
+        lizard.add(headGroup);
+
+        lizard.legs = [];
+        [[0.5,-0.2,0.5],[-0.5,-0.2,0.5],[0.5,-0.2,-0.5],[-0.5,-0.2,-0.5]].forEach(p => {
+            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.08, 0.6, 8), sharedOrangeMat);
+            leg.position.set(...p); 
+            leg.castShadow = true;
+            lizard.add(leg); 
+            lizard.legs.push(leg);
+        });
+
+        lizard.tailSegments = [];
+        for(let i=0; i<7; i++) {
+            const s = 0.35 * (1 - i/7);
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(s,s,0.4), darkOrangeMat);
+            seg.position.z = -0.7 - (i*0.35); 
+            seg.castShadow = true;
+            lizard.add(seg); 
+            lizard.tailSegments.push(seg);
+        }
+
+        lizard.position.y = 0.25 * targetScale;
+        lizard.scale.set(targetScale, targetScale, targetScale);
+        scene.add(lizard);
+    }
+
+    function createGiant() {
+        giant = new THREE.Group();
+        
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe0bd, roughness: 0.6, metalness: 0.1 }); 
+        const shirtMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }); 
+        const pantsMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.9 }); 
+        const shoeMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.9 }); 
+        const hairMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.7 }); 
+        
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(3.5, 6, 2), shirtMat);
+        torso.position.y = 10;
+        torso.castShadow = true;
+        giant.add(torso);
+        
+        const head = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.8, 2.8), skinMat);
+        head.position.y = 14.4;
+        head.castShadow = true;
+        giant.add(head);
+
+        const hairBase = new THREE.Mesh(new THREE.BoxGeometry(3, 1, 3), hairMat);
+        hairBase.position.y = 15.8;
+        hairBase.castShadow = true;
+        giant.add(hairBase);
+
+        giant.ponytail = new THREE.Group();
+        giant.ponytail.position.set(0, 15.5, -1.5);
+        const tailMesh = new THREE.Mesh(new THREE.BoxGeometry(1.2, 4.5, 1.2), hairMat);
+        tailMesh.position.y = -2;
+        tailMesh.position.z = -0.5;
+        tailMesh.castShadow = true;
+        giant.ponytail.add(tailMesh);
+        giant.add(giant.ponytail);
+
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+        const lEye = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), eyeMat);
+        lEye.position.set(0.6, 14.8, 1.4);
+        const rEye = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), eyeMat);
+        rEye.position.set(-0.6, 14.8, 1.4);
+        giant.add(lEye, rEye);
+        
+        const createLimb = (mat, w, h, d, px, py, pz) => {
+            const group = new THREE.Group();
+            group.position.set(px, py, pz);
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            mesh.position.y = -h / 2;
+            mesh.castShadow = true;
+            group.add(mesh);
+            return group;
+        };
+        
+        giant.leftArm = createLimb(skinMat, 1.2, 5.5, 1.2, 2.6, 12.5, 0);
+        giant.rightArm = createLimb(skinMat, 1.2, 5.5, 1.2, -2.6, 12.5, 0);
+        
+        const lSleeve = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2, 1.4), shirtMat);
+        lSleeve.position.y = -1;
+        giant.leftArm.add(lSleeve);
+        const rSleeve = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2, 1.4), shirtMat);
+        rSleeve.position.y = -1;
+        giant.rightArm.add(rSleeve);
+
+        giant.add(giant.leftArm, giant.rightArm);
+        
+        giant.leftLeg = createLimb(skinMat, 1.4, 6.5, 1.4, 1.0, 7, 0);
+        const lShorts = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.5, 1.6), pantsMat);
+        lShorts.position.y = -1.2;
+        giant.leftLeg.add(lShorts);
+        const lShoe = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 2.0), shoeMat);
+        lShoe.position.set(0, -6.5, 0.2); lShoe.castShadow = true;
+        giant.leftLeg.add(lShoe);
+
+        giant.rightLeg = createLimb(skinMat, 1.4, 6.5, 1.4, -1.0, 7, 0);
+        const rShorts = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.5, 1.6), pantsMat);
+        rShorts.position.y = -1.2;
+        giant.rightLeg.add(rShorts);
+        const rShoe = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 2.0), shoeMat);
+        rShoe.position.set(0, -6.5, 0.2); rShoe.castShadow = true;
+        giant.rightLeg.add(rShoe);
+
+        giant.add(giant.leftLeg, giant.rightLeg);
+        
+        giant.position.set(80, 0, -80); 
+        scene.add(giant);
+        
+        giant.userData = { 
+            speed: 0.12, 
+            state: 'chase', 
+            target: new THREE.Vector3(0, 0, 0) 
+        };
+    }
+
+    function createExplosion(position, colorHex) {
+        const particleMat = new THREE.MeshBasicMaterial({ color: colorHex });
+        const particleGeo = new THREE.BoxGeometry(0.3, 0.3, 0.3);
+        for(let i=0; i<15; i++) {
+            const p = new THREE.Mesh(particleGeo, particleMat);
+            p.position.copy(position);
+            p.userData = {
+                vel: new THREE.Vector3((Math.random()-0.5)*0.6, Math.random()*0.6, (Math.random()-0.5)*0.6),
+                life: 1.0
+            };
+            scene.add(p);
+            particles.push(p);
+        }
+    }
+
+    function fireProjectile() {
+        if (!isPoweredUp) return;
+        const pGeo = new THREE.SphereGeometry(0.5 * currentScale, 12, 12);
+        const pMat = new THREE.MeshBasicMaterial({ color: 0x00ffff });
+        const p = new THREE.Mesh(pGeo, pMat);
+        
+        p.position.copy(lizard.position);
+        p.position.y += 0.5 * currentScale; 
+        
+        const dir = new THREE.Vector3(Math.sin(player.rotation), 0, Math.cos(player.rotation)).normalize();
+        p.userData = { vel: dir.multiplyScalar(1.5), life: 100 };
+        
+        scene.add(p);
+        projectiles.push(p);
+        showPopupText("파이어!", false, true);
+    }
+
+    function fireGiantProjectile() {
+        const pGeo = new THREE.SphereGeometry(0.8, 12, 12);
+        const pMat = new THREE.MeshBasicMaterial({ color: 0xff00ff });
+        const p = new THREE.Mesh(pGeo, pMat);
+        
+        p.position.copy(giant.position);
+        p.position.y += 12; 
+        
+        const dir = lizard.position.clone().sub(p.position).normalize();
+        p.userData = { vel: dir.multiplyScalar(1.0), life: 150 };
+        
+        scene.add(p);
+        giantProjectiles.push(p);
+    }
+
+    function useBooster() {
+        if(isGameOver || isPaused || isHiding || stunTimer > 0) return;
+        if (inventoryBoosters > 0 && activeBoostTimer <= 0) {
+            inventoryBoosters--;
+            activeBoostTimer = 5.0; 
+            document.getElementById('booster-btn').innerHTML = `⚡ 부스터: ${inventoryBoosters} (B키)`;
+            showPopupText("부스터 발동!!!", false, true);
+            createExplosion(lizard.position, 0x00ffff);
+        } else if (inventoryBoosters <= 0) {
+            showPopupText("부스터가 없습니다!", true);
+        }
+    }
+
+    function showPopupText(text, isDamage = false, isInfo = false) {
+        const div = document.createElement('div');
+        if (isInfo) div.className = 'info-text';
+        else div.className = isDamage ? 'damage-text' : 'score-text';
+        div.innerText = text;
+        
+        const x = window.innerWidth / 2 + (Math.random() - 0.5) * 80;
+        const y = window.innerHeight / 2 - 120 + (Math.random() - 0.5) * 50;
+        
+        div.style.left = `${x}px`;
+        div.style.top = `${y}px`;
+        document.body.appendChild(div);
+        
+        setTimeout(() => { div.remove(); }, 1500);
+    }
+
+    function handleKey(code, isDown) {
+        if(isGameOver || isPaused) return;
+        if (code === 'KeyW' || code === 'ArrowUp') keys.w = isDown;
+        if (code === 'KeyS' || code === 'ArrowDown') keys.s = isDown;
+        if (code === 'KeyA' || code === 'ArrowLeft') keys.a = isDown;
+        if (code === 'KeyD' || code === 'ArrowRight') keys.d = isDown;
+        if (code === 'Space') keys.space = isDown;
+        
+        if (code === 'KeyF') {
+            keys.f = isDown;
+            if (isDown && canHide && !isHiding && stunTimer <= 0) openQuiz('hide');
+        }
+        if (code === 'KeyE') {
+            keys.e = isDown;
+            if (isDown && isPoweredUp && stunTimer <= 0) fireProjectile();
+        }
+        if (code === 'KeyB') {
+            keys.b = isDown;
+            if (isDown && stunTimer <= 0) useBooster();
+        }
+    }
+
+    function setupJoystick() {
+        const joyZone = document.getElementById('joystick-zone');
+        const joyBase = document.getElementById('joystick-base');
+        const joyKnob = document.getElementById('joystick-knob');
+        const maxDist = 40; 
+
+        joyZone.addEventListener('pointerdown', (e) => {
+            if(isGameOver || isPaused) return;
+            joystick.active = true;
+            joystick.originX = e.clientX;
+            joystick.originY = e.clientY;
+            joyBase.style.display = 'block';
+            joyBase.style.left = e.clientX + 'px';
+            joyBase.style.top = e.clientY + 'px';
+            joyKnob.style.transform = `translate(-50%, -50%)`;
+            joyZone.setPointerCapture(e.pointerId);
+        });
+
+        joyZone.addEventListener('pointermove', (e) => {
+            if (!joystick.active) return;
+            let dx = e.clientX - joystick.originX;
+            let dy = e.clientY - joystick.originY;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            
+            if (dist > maxDist) {
+                dx = (dx / dist) * maxDist;
+                dy = (dy / dist) * maxDist;
+            }
+            
+            joystick.x = dx / maxDist;
+            joystick.y = dy / maxDist;
+            
+            joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        });
+
+        const endJoystick = (e) => {
+            joystick.active = false;
+            joystick.x = 0;
+            joystick.y = 0;
+            joyBase.style.display = 'none';
+            if (e) joyZone.releasePointerCapture(e.pointerId);
+        };
+
+        joyZone.addEventListener('pointerup', endJoystick);
+        joyZone.addEventListener('pointercancel', endJoystick);
+    }
+
+    function setupControls() {
+        const bind = (id, k) => {
+            const el = document.getElementById(id);
+            if(!el) return;
+            
+            el.addEventListener('pointerdown', (e) => { 
+                e.preventDefault(); 
+                el.setPointerCapture(e.pointerId); 
+                handleKey(k, true); 
+            });
+            el.addEventListener('pointerup', (e) => { 
+                e.preventDefault(); 
+                el.releasePointerCapture(e.pointerId); 
+                handleKey(k, false); 
+            });
+            el.addEventListener('pointercancel', (e) => { 
+                handleKey(k, false); 
+            });
+            
+            el.addEventListener('contextmenu', e => e.preventDefault());
+        };
+        
+        const codes = {'btn-jump':'Space', 'btn-hide': 'KeyF', 'btn-fire': 'KeyE'};
+        for(let id in codes) bind(id, codes[id]);
+        
+        document.addEventListener('contextmenu', event => event.preventDefault());
+    }
+
+    function takeDamage(amount = 20) {
+        if (player.invulTimer > 0 || isGameOver || isHiding) return;
+        hp -= amount;
+        player.invulTimer = 60; 
+        document.getElementById('hp-bar-fill').style.width = `${Math.max(0, hp)}%`;
+        
+        showPopupText(`-${amount}`, true);
+        createExplosion(lizard.position, 0xff0000);
+
+        const overlay = document.getElementById('damage-overlay');
+        overlay.style.boxShadow = 'inset 0 0 150px rgba(255, 0, 0, 0.7)';
+        setTimeout(() => overlay.style.boxShadow = 'inset 0 0 150px rgba(255, 0, 0, 0)', 300);
+
+        if (hp <= 0) {
+            triggerGameOver("GAME OVER");
+        }
+    }
+
+    let currentQuizAns = 0;
+
+    function openQuiz(reason) {
+        quizReason = reason;
+        isPaused = true;
+        keys.w = keys.a = keys.s = keys.d = keys.space = false;
+        joystick.active = false; 
+        document.getElementById('joystick-base').style.display = 'none';
+
+        const quizData = quizzes[Math.floor(Math.random() * quizzes.length)];
+        currentQuizAns = quizData.ans;
+
+        document.getElementById('quiz-title').innerText = quizData.q;
+        const optionsContainer = document.getElementById('quiz-options');
+        optionsContainer.innerHTML = ''; 
+
+        quizData.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-option';
+            btn.innerText = `${index + 1}. ${opt}`;
+            btn.onclick = () => submitQuiz(index);
+            optionsContainer.appendChild(btn);
+        });
+
+        document.getElementById('quiz-overlay').style.display = 'flex';
+    }
+
+    function submitQuiz(selectedIndex) {
+        document.getElementById('quiz-overlay').style.display = 'none';
+        isPaused = false;
+
+        if (quizReason === 'hide') {
+            if (selectedIndex === currentQuizAns) {
+                isHiding = true;
+                hideTimer = 5.0; 
+                giantRoamTimer = 5.0; 
+                
+                sharedOrangeMat.opacity = 0.4; 
+                darkOrangeMat.opacity = 0.4;
+                whiteMat.opacity = 0.4;
+                eyeMat.opacity = 0.4;
+
+                showPopupText("정답! 5초간 숨습니다.", false, true);
+                giant.userData.state = 'roam';
+                giant.userData.target = getRandomRoamTarget(true); 
+            } else {
+                showPopupText("오답! 데미지를 입었습니다!", true);
+                takeDamage(20);
+            }
+        } 
+        else if (quizReason === 'caught') {
+            isCaught = false;
+            caughtAnimationTime = 0;
+            
+            lizard.position.y = 0.25 * currentScale;
+            lizard.rotation.set(0, 0, 0);
+
+            if (selectedIndex === currentQuizAns) {
+                showPopupText("탈출 성공! 하지만 다쳤습니다.", false, true);
+                giantRoamTimer = 5.0;
+                giant.userData.state = 'roam';
+                giant.userData.target = getRandomRoamTarget(true);
+                takeDamage(20); 
+                player.invulTimer = 180; 
+            } else {
+                showPopupText("오답! 소녀에게 잡아먹혔습니다...", true);
+                hp = 0;
+                document.getElementById('hp-bar-fill').style.width = `0%`;
+                triggerGameOver("GAME OVER");
+            }
+        }
+        else if (quizReason === 'booster') {
+            if (selectedIndex === currentQuizAns) {
+                inventoryBoosters++;
+                document.getElementById('booster-btn').innerHTML = `⚡ 부스터: ${inventoryBoosters} (B키)`;
+                showPopupText("부스터 획득!", false, true);
+            } else {
+                showPopupText("오답! 부스터가 파괴되었습니다.", true);
+            }
+            
+            if(currentInteractingBooster !== -1) {
+                let b = boosters[currentInteractingBooster];
+                scene.remove(b);
+                boosters.splice(currentInteractingBooster, 1);
+                currentInteractingBooster = -1;
+            }
+        }
+    }
+
+    function getRandomRoamTarget(awayFromPlayer = false) {
+        let tx = (Math.random() - 0.5) * 260;
+        let tz = (Math.random() - 0.5) * 260;
+        
+        if (awayFromPlayer) {
+            tx = lizard.position.x > 0 ? -Math.random() * 130 : Math.random() * 130;
+            tz = lizard.position.z > 0 ? -Math.random() * 130 : Math.random() * 130;
+        }
+        return new THREE.Vector3(tx, 0, tz);
+    }
+
+    function triggerGameOver(message, isWin = false) {
+        isGameOver = true;
+        const goScreen = document.getElementById('game-over');
+        if (isWin) {
+            goScreen.innerHTML = `${message}<br><span style="font-size:24px;">최강의 드래곤으로 진화했습니다!</span><br><button onclick="resetGame()">PLAY AGAIN</button>`;
+            goScreen.style.color = '#00ffff';
+            goScreen.style.textShadow = '0 4px 15px rgba(0,255,255,0.5)';
+        } else {
+            goScreen.innerHTML = `${message}<br><button onclick="resetGame()">RETRY</button>`;
+            goScreen.style.color = 'white';
+            goScreen.style.textShadow = '0 4px 15px rgba(0,0,0,0.9)';
+        }
+        goScreen.style.display = 'block';
+    }
+
+    function resetGame() {
+        hp = 100;
+        score = 0;
+        isGameOver = false;
+        isPaused = false;
+        isCaught = false;
+        caughtAnimationTime = 0;
+        isPoweredUp = false;
+        
+        giantHp = 100;
+        giantFireTimer = 0;
+        giantRoamTimer = 0;
+        
+        inventoryBoosters = 0;
+        activeBoostTimer = 0;
+        document.getElementById('booster-btn').innerHTML = `⚡ 부스터: 0 (B키)`;
+        
+        isHiding = false;
+        hideTimer = 0;
+        stunTimer = 0; 
+        joystick.active = false;
+        document.getElementById('joystick-base').style.display = 'none';
+        
+        sharedOrangeMat.opacity = 1.0;
+        darkOrangeMat.opacity = 1.0;
+        whiteMat.opacity = 1.0;
+        eyeMat.opacity = 1.0;
+        
+        targetScale = 0.5;
+        currentScale = 0.5;
+        lizard.scale.set(0.5, 0.5, 0.5);
+
+        document.getElementById('game-over').style.display = 'none';
+        document.getElementById('btn-fire').style.display = 'none';
+        document.getElementById('boss-hp-container').style.display = 'none';
+        document.getElementById('hp-bar-fill').style.width = `100%`;
+        document.getElementById('boss-hp-fill').style.width = `100%`;
+        document.getElementById('warning-ui').style.display = 'none';
+        
+        const uiTitle = document.getElementById('score-ui');
+        uiTitle.innerText = `Caught: 0 / 40`;
+        uiTitle.style.color = '#ffd700';
+
+        lizard.position.set(0, 0.25, 0); 
+        lizard.rotation.set(0, 0, 0);
+        player.posY = lizard.position.y;
+        player.velY = 0;
+        
+        if (giant) {
+            giant.position.set(80, 0, -80);
+            giant.rotation.set(0,0,0);
+            giant.userData.speed = 0.12; 
+            giant.userData.state = 'chase';
+            if (giant.rightArm) {
+                giant.rightArm.rotation.set(0, 0, 0);
+                giant.leftArm.rotation.set(0, 0, 0);
+                giant.leftLeg.rotation.set(0, 0, 0);
+                giant.rightLeg.rotation.set(0, 0, 0);
+            }
+        }
+        
+        mealworms.forEach(w => {
+            w.userData.isDead = false;
+            w.scale.set(w.userData.size, w.userData.size, w.userData.size);
+            w.position.y = 0.2 * w.userData.size;
+        });
+
+        boosters.forEach(b => scene.remove(b));
+        boosters = [];
+        spawnBoosters(5);
+
+        projectiles.forEach(p => scene.remove(p));
+        projectiles = [];
+        giantProjectiles.forEach(p => scene.remove(p));
+        giantProjectiles = [];
+    }
+
+    function update() {
+        if(isGameOver) return;
+        
+        const delta = clock.getDelta();
+        const time = clock.getElapsedTime();
+
+        if(isPaused) return; 
+
+        if (stunTimer > 0) {
+            stunTimer -= delta;
+        }
+
+        if (isHiding) {
+            hideTimer -= delta;
+            if (hideTimer <= 0) {
+                isHiding = false;
+                sharedOrangeMat.opacity = 1.0; 
+                darkOrangeMat.opacity = 1.0;
+                whiteMat.opacity = 1.0;
+                eyeMat.opacity = 1.0;
+                showPopupText("이제 다시 보입니다!", false, true);
+            }
+        }
+
+        if (activeBoostTimer > 0) {
+            activeBoostTimer -= delta;
+        }
+
+        currentScale = THREE.MathUtils.lerp(currentScale, targetScale, 0.05);
+        lizard.scale.set(currentScale, currentScale, currentScale);
+        
+        if (isCaught && giant) {
+            caughtAnimationTime += delta; 
+            let visuallyScaled = Math.min(currentScale, 1.2);
+            lizard.scale.set(visuallyScaled, visuallyScaled, visuallyScaled);
+
+            if (giant.leftLeg) {
+                giant.leftLeg.rotation.x = THREE.MathUtils.lerp(giant.leftLeg.rotation.x, 0, 0.1);
+                giant.rightLeg.rotation.x = THREE.MathUtils.lerp(giant.rightLeg.rotation.x, 0, 0.1);
+                giant.rightArm.rotation.x = THREE.MathUtils.lerp(giant.rightArm.rotation.x, -Math.PI / 1.5, 0.05);
+                giant.leftArm.rotation.x = THREE.MathUtils.lerp(giant.leftArm.rotation.x, 0, 0.05);
+            }
+
+            let targetOffset;
+            if (caughtAnimationTime < 1.0) {
+                targetOffset = new THREE.Vector3(-2.6, 5, 4); 
+                lizard.rotation.x = THREE.MathUtils.lerp(lizard.rotation.x, Math.PI / 4, 0.1);
+            } else {
+                targetOffset = new THREE.Vector3(-2.6, 9.5, 4); 
+                lizard.rotation.x = THREE.MathUtils.lerp(lizard.rotation.x, Math.PI / 2, 0.1); 
+                lizard.rotation.z = Math.sin(caughtAnimationTime * 20) * 0.2;
+                lizard.legs.forEach((leg, i) => leg.rotation.x = Math.sin(caughtAnimationTime * 30 + i) * 0.5);
+                lizard.tailSegments.forEach((seg, i) => seg.position.x = Math.sin(caughtAnimationTime * 25 - i) * 0.3);
+            }
+            
+            targetOffset.applyAxisAngle(new THREE.Vector3(0,1,0), giant.rotation.y);
+            lizard.position.lerp(giant.position.clone().add(targetOffset), 0.1);
+
+            const camOffset = new THREE.Vector3(0, 10, 20);
+            camOffset.applyAxisAngle(new THREE.Vector3(0,1,0), giant.rotation.y);
+            camera.position.lerp(giant.position.clone().add(camOffset), 0.05);
+            camera.lookAt(giant.position.clone().add(new THREE.Vector3(0, 7, 0)));
+
+            if (caughtAnimationTime > 2.0) {
+                openQuiz('caught');
+            }
+            return; 
+        }
+
+        let moveInput = 0;
+        let turnInput = 0;
+
+        if (keys.w) moveInput = 1;
+        if (keys.s) moveInput = -1;
+        if (keys.a) turnInput = 1;
+        if (keys.d) turnInput = -1;
+
+        if (joystick.active) {
+            moveInput = -joystick.y; 
+            turnInput = -joystick.x; 
+            
+            if (Math.abs(moveInput) < 0.1) moveInput = 0;
+            if (Math.abs(turnInput) < 0.1) turnInput = 0;
+        }
+
+        if (stunTimer > 0) {
+            moveInput = 0;
+            turnInput = 0;
+            if (!isCaught) lizard.rotation.z = Math.sin(time * 40) * 0.15; 
+        } else if (!isCaught) {
+            lizard.rotation.z = 0; 
+        }
+
+        if (player.invulTimer > 0) {
+            player.invulTimer--;
+            if(!isHiding) lizard.visible = player.invulTimer % 10 > 5;
+        } else {
+            lizard.visible = true;
+        }
+
+        if (!isHiding) {
+            player.rotation += player.turnSpeed * turnInput;
+        }
+        lizard.rotation.y = player.rotation;
+
+        let nextX = lizard.position.x;
+        let nextZ = lizard.position.z;
+        
+        let baseSpeed = player.speed * (1 + (currentScale - 0.5) * 0.4);
+        if (activeBoostTimer > 0) baseSpeed *= 1.8;
+        
+        if (!isHiding && Math.abs(moveInput) > 0) {
+            const speedMag = baseSpeed * Math.abs(moveInput);
+            const dir = moveInput > 0 ? 1 : -1;
+            nextX += Math.sin(player.rotation) * speedMag * dir;
+            nextZ += Math.cos(player.rotation) * speedMag * dir;
+            player.isMoving = true;
+        } else {
+            player.isMoving = false;
+        }
+
+        if (nextX > MAP_LIMIT) nextX = MAP_LIMIT;
+        if (nextX < -MAP_LIMIT) nextX = -MAP_LIMIT;
+        if (nextZ > MAP_LIMIT) nextZ = MAP_LIMIT;
+        if (nextZ < -MAP_LIMIT) nextZ = -MAP_LIMIT;
+
+        let collision = false;
+        let distToNearestObstacle = 999;
+        
+        for (let obj of obstacles) {
+            const d = Math.sqrt(Math.pow(obj.position.x - nextX, 2) + Math.pow(obj.position.z - nextZ, 2));
+            if (d < distToNearestObstacle) distToNearestObstacle = d;
+            if (d < 0.6 * currentScale + obj.userData.radius) { collision = true; break; }
+        }
+
+        if (distToNearestObstacle < currentScale * 1.5 + 2.5 && !isHiding && !isPoweredUp) {
+            canHide = true;
+            document.getElementById('btn-hide').style.display = 'flex';
+        } else {
+            canHide = false;
+            document.getElementById('btn-hide').style.display = 'none';
+        }
+        
+        for (let i = 0; i < boosters.length; i++) {
+            let b = boosters[i];
+            b.rotation.y += 0.05;
+            b.position.y = 0.8 + Math.sin(time * 3 + i) * 0.2; 
+            
+            if (!isHiding && !isCaught && lizard.position.distanceTo(b.position) < 2.0 * currentScale) {
+                openQuiz('booster');
+                currentInteractingBooster = i;
+                break; 
+            }
+        }
+        
+        for (let worm of mealworms) {
+            if (worm.userData.isDead) continue;
+            const d = Math.sqrt(Math.pow(worm.position.x - nextX, 2) + Math.pow(worm.position.z - nextZ, 2));
+            const eatDist = 0.8 * currentScale + 0.5 * worm.userData.size;
+            
+            if (d < eatDist && currentScale < worm.userData.size * 0.7) {
+                collision = true;
+                if (player.invulTimer <= 0) {
+                    showPopupText("너무 커서 못 먹어!", false, true);
+                    player.invulTimer = 40; 
+                }
+            }
+        }
+
+        if (!collision) { lizard.position.x = nextX; lizard.position.z = nextZ; }
+
+        for (let worm of mealworms) {
+            if (worm.userData.isDead) continue;
+            const d = lizard.position.distanceTo(worm.position);
+            const eatDist = 1.0 * currentScale + 0.4 * worm.userData.size;
+
+            if (d < eatDist && currentScale >= worm.userData.size * 0.7) {
+                worm.userData.isDead = true;
+
+                if (worm.userData.isPoison) {
+                    stunTimer = 2.0; 
+                    showPopupText("독 지렁이! 기절!", true);
+                    createExplosion(worm.position, 0x8bc34a);
+                } else {
+                    score++;
+                    createExplosion(worm.position, 0xdeb887);
+                    targetScale += worm.userData.size * 0.12; 
+                    
+                    const uiTitle = document.getElementById('score-ui');
+                    if (score === 40 && !isPoweredUp) {
+                        isPoweredUp = true;
+                        document.getElementById('btn-fire').style.display = 'flex';
+                        document.getElementById('boss-hp-container').style.display = 'block';
+                        
+                        if (giant) giant.userData.speed = 0.22; 
+
+                        uiTitle.innerText = `최종 보스전! 거인을 잡아라! (E)`;
+                        uiTitle.style.color = '#00ffff';
+                        showPopupText("🔥진화 완료! 보스전 시작!🔥", false, true);
+                    } else if (!isPoweredUp) {
+                        uiTitle.innerText = `Caught: ${score} / 40`;
+                        showPopupText("+1", false);
+                    }
+                }
+            }
+        }
+
+        let cameraShake = 0;
+        if (giant && giant.userData.state !== 'dead' && !isCaught) {
+            
+            if (giantRoamTimer > 0) {
+                giantRoamTimer -= delta;
+                giant.userData.state = 'roam';
+                document.getElementById('warning-ui').style.display = 'none';
+                
+                if (giant.position.distanceTo(giant.userData.target) < 3) {
+                    giant.userData.target = getRandomRoamTarget();
+                }
+            } 
+            else if (!isHiding) {
+                giant.userData.state = 'chase';
+                giant.userData.target.set(lizard.position.x, 0, lizard.position.z);
+            }
+
+            const distToPlayer = lizard.position.distanceTo(giant.position);
+            
+            if (giant.userData.state === 'chase' && distToPlayer < 35 && !isHiding) {
+                document.getElementById('warning-ui').style.display = 'block';
+                cameraShake = (35 - distToPlayer) * 0.015;
+            } else {
+                document.getElementById('warning-ui').style.display = 'none';
+            }
+
+            const dx = giant.userData.target.x - giant.position.x;
+            const dz = giant.userData.target.z - giant.position.z;
+            const dist = Math.sqrt(dx*dx + dz*dz);
+            
+            if (dist > 1) { 
+                giant.position.x += (dx / dist) * giant.userData.speed;
+                giant.position.z += (dz / dist) * giant.userData.speed;
+                
+                const targetRot = Math.atan2(dx, dz);
+                let diff = targetRot - giant.rotation.y;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                giant.rotation.y += diff * 0.08;
+                
+                const swing = Math.sin(time * 8.5) * 0.9;
+                if (giant.leftArm) {
+                    giant.leftArm.rotation.x = swing;
+                    giant.rightArm.rotation.x = -swing;
+                    giant.leftLeg.rotation.x = -swing;
+                    giant.rightLeg.rotation.x = swing;
+                }
+                if (giant.ponytail) {
+                    giant.ponytail.rotation.x = Math.sin(time * 15) * 0.2 + 0.2; 
+                }
+            }
+            
+            giant.position.y = Math.abs(Math.sin(time * 15)) * 0.6;
+            
+            if (isPoweredUp && giant.userData.state === 'chase') {
+                giantFireTimer += delta;
+                if (giantFireTimer > 1.8) { 
+                    giantFireTimer = 0;
+                    fireGiantProjectile();
+                }
+            }
+
+            const catchDist = 4.0 + currentScale * 0.5;
+            if (distToPlayer < catchDist && !isCaught && !isHiding && player.invulTimer <= 0) {
+                isCaught = true;
+                caughtAnimationTime = 0;
+                document.getElementById('warning-ui').style.display = 'none';
+                
+                keys.w = keys.a = keys.s = keys.d = keys.space = false; 
+                joystick.active = false;
+                document.getElementById('joystick-base').style.display = 'none';
+            }
+        } 
+        else if (giant && giant.userData.state === 'dead') {
+            giant.rotation.x = THREE.MathUtils.lerp(giant.rotation.x, -Math.PI / 2, 0.05);
+            giant.position.y = THREE.MathUtils.lerp(giant.position.y, 1.5, 0.1);
+            document.getElementById('warning-ui').style.display = 'none';
+        }
+
+        for(let i = projectiles.length - 1; i >= 0; i--) {
+            let p = projectiles[i];
+            p.position.add(p.userData.vel);
+            p.userData.life--;
+            
+            if (giant && giant.userData.state !== 'dead') {
+                if (p.position.distanceTo(giant.position) < 6.0) {
+                    giantHp -= 20; 
+                    document.getElementById('boss-hp-fill').style.width = `${Math.max(0, giantHp)}%`;
+                    createExplosion(giant.position, 0x00ffff);
+                    p.userData.life = 0; 
+                    
+                    if (giantHp <= 0) {
+                        giant.userData.state = 'dead';
+                        createExplosion(giant.position, 0xffffff);
+                        triggerGameOver("소녀를 쓰러뜨렸습니다!!!\n세상을 구한 거대 도마뱀!", true);
+                    }
+                }
+            }
+
+            if(p.userData.life <= 0) {
+                scene.remove(p);
+                projectiles.splice(i, 1);
+            }
+        }
+
+        for(let i = giantProjectiles.length - 1; i >= 0; i--) {
+            let p = giantProjectiles[i];
+            p.position.add(p.userData.vel);
+            p.userData.life--;
+            
+            if (!isHiding && p.position.distanceTo(lizard.position) < (1.5 * currentScale + 1.0)) {
+                takeDamage(20); 
+                p.userData.life = 0; 
+            }
+
+            if(p.userData.life <= 0) {
+                scene.remove(p);
+                giantProjectiles.splice(i, 1);
+            }
+        }
+
+        const groundY = 0.25 * currentScale; 
+        if (keys.space && player.isGrounded && !isHiding && stunTimer <= 0) { 
+            player.velY = player.jumpStrength * Math.sqrt(currentScale); 
+            player.isGrounded = false; 
+        }
+        
+        if (!player.isGrounded) {
+            player.velY += player.gravity * Math.sqrt(currentScale);
+            player.posY += player.velY;
+            if (player.posY <= groundY) { 
+                player.posY = groundY; 
+                player.velY = 0; 
+                player.isGrounded = true; 
+            }
+        } else {
+            player.posY = groundY;
+        }
+        lizard.position.y = player.posY;
+
+        mealworms.forEach(worm => {
+            if (worm.userData.isDead) {
+                worm.scale.lerp(new THREE.Vector3(0,0,0), 0.2);
+                return;
+            }
+            worm.userData.time += worm.userData.speed;
+            const t = worm.userData.time;
+            
+            let dx = worm.userData.target.x - worm.position.x;
+            let dz = worm.userData.target.z - worm.position.z;
+            let dist = Math.sqrt(dx*dx + dz*dz);
+            
+            if(dist < 1.0) {
+                worm.userData.target.set(
+                    worm.userData.origin.x + (Math.random() - 0.5) * 30,
+                    0,
+                    worm.userData.origin.z + (Math.random() - 0.5) * 30
+                );
+                dx = worm.userData.target.x - worm.position.x;
+                dz = worm.userData.target.z - worm.position.z;
+                dist = Math.sqrt(dx*dx + dz*dz);
+            }
+
+            if (dist > 0.001) {
+                const moveAmt = Math.min(worm.userData.speed, dist);
+                let nx = worm.position.x + (dx/dist) * moveAmt;
+                let nz = worm.position.z + (dz/dist) * moveAmt;
+                
+                if(nx > MAP_LIMIT) nx = MAP_LIMIT; if(nx < -MAP_LIMIT) nx = -MAP_LIMIT;
+                if(nz > MAP_LIMIT) nz = MAP_LIMIT; if(nz < -MAP_LIMIT) nz = -MAP_LIMIT;
+
+                worm.position.x = nx;
+                worm.position.z = nz;
+                
+                worm.segments.forEach((seg, i) => {
+                    const wave = Math.sin(t * 8 - i * 1.2) * 0.15; 
+                    seg.position.y = wave;
+                    seg.position.x = Math.cos(t * 8 - i * 1.2) * 0.1;
+                });
+
+                worm.position.y = 0.2 * worm.userData.size;
+                worm.lookAt(nx + dx * 0.1, worm.position.y, nz + dz * 0.1);
+            }
+        });
+
+        for(let i = particles.length - 1; i >= 0; i--) {
+            let p = particles[i];
+            p.position.add(p.userData.vel);
+            p.userData.vel.y -= 0.02; 
+            p.userData.life -= 0.05;
+            p.scale.setScalar(p.userData.life);
+            if(p.userData.life <= 0) {
+                scene.remove(p);
+                particles.splice(i, 1);
+            }
+        }
+
+        if (player.isMoving && !isHiding) {
+            const wave = Math.sin(time * 18 * (activeBoostTimer>0?1.8:1)); 
+            lizard.tailSegments.forEach((seg, i) => seg.position.x = Math.sin(time * 15 - i * 0.6) * 0.3);
+            lizard.legs.forEach((leg, i) => leg.rotation.x = (i % 2 === 0 ? wave : -wave) * 0.5);
+        } else {
+            lizard.tailSegments.forEach(seg => seg.position.x = THREE.MathUtils.lerp(seg.position.x, 0, 0.1));
+            lizard.legs.forEach(leg => leg.rotation.x = THREE.MathUtils.lerp(leg.rotation.x, 0, 0.1));
+        }
+
+        const baseCamOffset = new THREE.Vector3(-Math.sin(player.rotation) * 8, 6, -Math.cos(player.rotation) * 8);
+        baseCamOffset.multiplyScalar(currentScale * 0.8 + 0.2);
+        const targetCamPos = lizard.position.clone().add(baseCamOffset);
+
+        if (cameraShake > 0) {
+            targetCamPos.x += (Math.random() - 0.5) * cameraShake;
+            targetCamPos.y += (Math.random() - 0.5) * cameraShake;
+            targetCamPos.z += (Math.random() - 0.5) * cameraShake;
+        }
+
+        camera.position.lerp(targetCamPos, 0.1);
+        const lookAtOffset = new THREE.Vector3(0, 1.5 * currentScale, 0);
+        camera.lookAt(lizard.position.clone().add(lookAtOffset));
+    }
+
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        update();
+        renderer.render(scene, camera);
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>

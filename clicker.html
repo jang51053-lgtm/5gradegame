@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>약수와 배수 클리커 - 마스터 에디션</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #f0f9ff;
+            user-select: none;
+            touch-action: manipulation;
+            transition: background-color 0.5s;
+        }
+        .click-animation {
+            animation: pop 0.1s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        .floating-text {
+            position: absolute;
+            animation: floatUp 1s forwards;
+            pointer-events: none;
+            font-weight: bold;
+            color: #2563eb;
+            z-index: 100;
+        }
+        @keyframes floatUp {
+            to { transform: translateY(-80px); opacity: 0; }
+        }
+        
+        /* 구매 가능 상태 강조 (초록색) */
+        .can-afford {
+            border-color: #22c55e !important;
+            background-color: #f0fdf4 !important;
+            opacity: 1 !important;
+            filter: grayscale(0) !important;
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        .fever-mode { animation: rainbow 2s infinite; }
+        @keyframes rainbow {
+            0% { border-color: red; }
+            33% { border-color: yellow; }
+            66% { border-color: blue; }
+            100% { border-color: red; }
+        }
+        
+        .skill-btn:disabled { cursor: not-allowed; }
+
+        .virus-alert-bg {
+            background-color: rgba(220, 38, 38, 0.9) !important;
+            animation: pulse-red 1s infinite;
+        }
+        @keyframes pulse-red {
+            0% { background-color: rgba(220, 38, 38, 0.8); }
+            50% { background-color: rgba(153, 27, 27, 0.9); }
+            100% { background-color: rgba(220, 38, 38, 0.8); }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen" id="main-body">
+
+    <header class="bg-blue-600 text-white p-3 shadow-md text-center shrink-0">
+        <h1 class="text-xl md:text-2xl font-bold">🔢 약수와 배수 클리커: 최적화 버전</h1>
+    </header>
+
+    <main class="flex-grow flex flex-col p-2 gap-4 max-w-6xl mx-auto w-full overflow-x-hidden">
+        
+        <!-- 점수판 -->
+        <div class="bg-white rounded-2xl shadow-lg p-4 w-full text-center border-b-4 border-blue-200">
+            <div id="score-display" class="text-4xl md:text-5xl text-blue-600 mb-1 font-sans font-bold">0</div>
+            <div class="flex justify-center gap-6 text-xs md:text-sm text-gray-500 font-sans">
+                <div class="flex flex-col items-center">
+                    <span class="text-[10px] uppercase font-bold text-gray-400">Click Power</span>
+                    <span id="cpc-display" class="text-blue-500 font-bold">2</span>
+                </div>
+                <div class="w-px h-8 bg-gray-200"></div>
+                <div class="flex flex-col items-center">
+                    <span class="text-[10px] uppercase font-bold text-gray-400">Auto Yield</span>
+                    <span id="cps-display" class="text-green-500 font-bold">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start font-sans">
+            
+            <!-- 좌측: 보상 상점 -->
+            <div class="md:col-span-3 bg-white rounded-xl shadow p-4 border-t-4 border-orange-400">
+                <div class="flex justify-between items-center mb-3">
+                    <button onclick="openProbModal()" class="text-[10px] bg-orange-100 text-orange-600 px-2 py-1 rounded hover:bg-orange-200 font-bold transition-colors">📊 확률 정보</button>
+                    <h2 class="font-bold text-lg">🏪 보상 상점</h2>
+                </div>
+                <div id="reward-shop" class="space-y-3"></div>
+            </div>
+
+            <!-- 중앙: 클릭커 -->
+            <div class="md:col-span-6 flex flex-col items-center py-2">
+                <div id="main-number-btn" class="w-48 h-48 md:w-60 md:h-60 bg-yellow-400 rounded-full shadow-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-yellow-300 transition-all border-8 border-white active:scale-95 relative" onclick="handleClick(event)">
+                    <span id="fever-tag" class="absolute -top-4 bg-red-500 text-white px-3 py-1 rounded-full text-xs hidden animate-bounce font-bold">피버 타임!</span>
+                    <span id="homework-tag" class="absolute -bottom-4 bg-blue-500 text-white px-3 py-1 rounded-full text-[10px] hidden font-bold">숙제 공격 진행중...</span>
+                    <span class="text-gray-700 text-xs font-bold uppercase opacity-60 tracking-widest">CURRENT NUM</span>
+                    <span id="current-number" class="text-4xl md:text-6xl text-white drop-shadow-md font-bold">2</span>
+                </div>
+                <div class="mt-6 w-full bg-white rounded-xl shadow p-4 border-t-4 border-purple-400">
+                    <h2 class="font-bold text-center mb-2 text-sm">🚀 배수 점프 (클릭파워 동기화)</h2>
+                    <div id="multiples-list" class="grid grid-cols-3 gap-2"></div>
+                </div>
+            </div>
+
+            <!-- 우측: 특별 스킬 & 난제 도전 -->
+            <div class="md:col-span-3 space-y-4">
+                <div class="bg-white rounded-xl shadow p-4 border-t-4 border-red-500">
+                    <h2 class="font-bold text-lg mb-1 text-red-600">🔥 난제 도전</h2>
+                    <p class="text-[10px] text-gray-500 mb-3 leading-snug font-sans">실시간으로 숫자가 변하는 난제를 맞히고 전 전용 스킬을 받으세요!</p>
+                    <button id="hard-math-btn" class="w-full bg-red-500 text-white py-4 rounded-xl hover:bg-red-600 transition-all font-bold shadow-lg transform hover:-translate-y-1 active:translate-y-0" onclick="openHardMathModal()">
+                        도전 시작 (10K)
+                    </button>
+                    <p class="text-[9px] text-center text-gray-400 mt-2 font-sans tracking-tighter">※ 실패 시 현재 숫자가 1/2로 파괴됩니다.</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow p-4 border-t-4 border-blue-400">
+                    <h2 class="font-bold text-lg mb-3">⚡ 보유 스킬</h2>
+                    <div id="owned-skills" class="space-y-2">
+                        <p class="text-xs text-gray-400 text-center py-4 leading-tight">난제 해결 시 스킬을 획득합니다.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 하단 섹션 -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pb-10 font-sans">
+            <!-- 약수 가디언 -->
+            <div class="bg-white rounded-xl shadow p-4 border-t-4 border-green-400">
+                <h2 class="font-bold text-gray-700 mb-1 text-sm">🛡️ 약수 가디언 (Top 20)</h2>
+                <p class="text-[10px] text-gray-400 mb-2">효율이 좋은 큰 약수 순서로 표시됩니다.</p>
+                <div id="factors-list" class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+            <!-- 도형 -->
+            <div class="bg-white rounded-xl shadow p-4 border-t-4 border-blue-400">
+                <h2 class="font-bold text-gray-700 mb-1 text-sm">📐 도형 상점</h2>
+                <p class="text-[10px] text-gray-400 mb-2">모든 자동 수익에 영구 보너스 추가</p>
+                <div id="shape-list" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+            <!-- 소수 -->
+            <div class="bg-white rounded-xl shadow p-4 border-t-4 border-pink-400">
+                <h2 class="font-bold text-gray-700 mb-1 text-sm">💎 소수 수집</h2>
+                <p class="text-[10px] text-gray-400 mb-2">클릭 한 번당 포인트 생산량 영구 증가</p>
+                <div id="prime-list" class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+            <!-- 전리품 -->
+            <div class="bg-white rounded-xl shadow p-4 border-t-4 border-yellow-500">
+                <h2 class="font-bold text-gray-700 mb-1 text-sm">🎁 전리품 보관함</h2>
+                <p class="text-[10px] text-gray-400 mb-2">획득한 아이템을 확인할 수 있습니다.</p>
+                <div id="loot-box" class="space-y-2 max-h-48 overflow-y-auto custom-scroll pr-1 text-[10px]"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 바이러스 공격 모달 -->
+    <div id="virus-modal" class="fixed inset-0 bg-red-600/95 flex items-center justify-center hidden z-[300] p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl text-center">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-4xl">👾</span>
+                <div class="flex-grow mx-4 h-4 bg-gray-100 rounded-full overflow-hidden border border-red-100">
+                    <div id="virus-timer-bar" class="h-full bg-red-500 transition-all duration-100 ease-linear" style="width: 100%;"></div>
+                </div>
+                <span id="virus-timer-text" class="text-2xl font-bold text-red-600 font-sans">5s</span>
+            </div>
+            <h3 class="text-2xl font-bold mb-2 text-red-600">시스템 바이러스 침투!</h3>
+            <p class="text-gray-500 mb-6 font-bold">5초 내에 수학적 방어에 성공하세요.</p>
+            <div class="bg-red-50 p-6 rounded-2xl border-2 border-red-100 mb-6">
+                <p id="virus-question" class="text-2xl font-bold text-red-700 font-sans mb-4"></p>
+                <div id="virus-options" class="grid grid-cols-2 gap-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 수학 난제 모달 -->
+    <div id="math-modal" class="fixed inset-0 bg-black/60 flex items-center justify-center hidden z-[200] p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
+            <h3 class="text-xl font-bold mb-4 text-center" id="modal-title">🧮 수학 퀴즈</h3>
+            <div id="math-question" class="text-lg mb-6 text-blue-600 font-bold leading-relaxed text-center bg-blue-50 p-4 rounded-xl"></div>
+            <div id="math-options" class="grid grid-cols-1 gap-3"></div>
+            <button id="give-up-btn" class="mt-6 w-full text-gray-400 text-sm underline" onclick="closeMathModal()">도전 포기</button>
+        </div>
+    </div>
+
+    <!-- 확률 정보 모달 -->
+    <div id="prob-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-[200] p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl font-sans">
+            <h3 class="text-xl font-bold mb-4 text-center text-gray-800">📊 실시간 확률 안내</h3>
+            <div class="space-y-5">
+                <div>
+                    <h4 class="font-bold text-orange-600 mb-2 border-b pb-1">🎟️ 쿠폰 뽑기</h4>
+                    <ul class="text-[11px] space-y-1">
+                        <li class="flex justify-between"><span>✨ 올패스 (모든 수치 x100)</span> <span class="font-bold">0.5%</span></li>
+                        <li class="flex justify-between"><span>⏰ 1시간 패스 (즉시 1h 수익)</span> <span class="font-bold">1%</span></li>
+                        <li class="flex justify-between"><span>🪙 1 코인 (수집용)</span> <span class="font-bold">10%</span></li>
+                        <li class="flex justify-between"><span>⭐ 2 경험치 쿠폰</span> <span class="font-bold">48.5%</span></li>
+                        <li class="flex justify-between"><span>🔸 1 경험치 쿠폰</span> <span class="font-bold">30%</span></li>
+                        <li class="flex justify-between"><span>💨 꽝</span> <span class="font-bold">10%</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-red-600 mb-2 border-b pb-1">🔥 난제 성공 시 스킬 획득</h4>
+                    <ul class="text-[11px] space-y-1">
+                        <li class="flex justify-between"><span>👦 현우: 현재 숫자 2배</span> <span>5%</span></li>
+                        <li class="flex justify-between"><span>💻 대로: 상점 해킹(무료뽑기)</span> <span>5%</span></li>
+                        <li class="flex justify-between"><span>📈 상준: 포인트 2배</span> <span>5%</span></li>
+                        <li class="flex justify-between"><span>🖊️ 쌤: 자동 상승 5분</span> <span>5%</span></li>
+                        <li class="flex justify-between"><span>💰 실패 (50% 환급)</span> <span>80%</span></li>
+                    </ul>
+                </div>
+                <div class="bg-red-50 p-2 rounded border border-red-100">
+                    <p class="text-[10px] text-red-600">※ 바이러스 인카운터: 클릭 시 0.5% 확률로 발생. 제한시간 5초 내 오답 시 숫자가 반토막 납니다.</p>
+                </div>
+            </div>
+            <button class="mt-6 w-full py-3 bg-gray-800 text-white rounded-xl font-bold" onclick="closeProbModal()">닫기</button>
+        </div>
+    </div>
+
+    <div id="msg-box" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-8 py-3 rounded-full opacity-0 transition-opacity pointer-events-none z-50 shadow-2xl text-center min-w-[200px]"></div>
+
+    <script>
+        const state = {
+            points: 0,
+            currentNumber: 2,
+            hiredFactors: {}, 
+            baseCpc: 2,
+            lastCps: 0,
+            globalMultiplier: 1, 
+            primeBonus: 0,
+            coinCount: 0,
+            couponCount: 0,
+            allPassMultiplier: 1, 
+            hardQuizCount: 0,
+            freeJumpActive: false,
+            feverTime: 0,
+            homeworkTimer: 0,
+            isVirusActive: false,
+            virusRemaining: 0,
+            virusInterval: null,
+            loot: { exp1: 0, exp2: 0, hourPass: 0, allPass: 0 },
+            skills: {
+                hyunwoo: { lastUsed: 0, cooldown: 5 * 3600 * 1000, name: "👦 현우: 즉시 2배" },
+                daero: { lastUsed: 0, cooldown: 12 * 3600 * 1000, name: "💻 대로: 상점 해킹" },
+                sangjun: { lastUsed: 0, cooldown: 3 * 3600 * 1000, name: "📈 상준: 주식 떡상" },
+                teacher: { lastUsed: 0, cooldown: 5 * 60 * 1000, name: "🖊️ 쌤: 숙제 공격" }
+            },
+            unlockedSkills: { hyunwoo: false, daero: false, sangjun: false, teacher: false }
+        };
+
+        const scoreDisplay = document.getElementById('score-display');
+        const cpcDisplay = document.getElementById('cpc-display');
+        const cpsDisplay = document.getElementById('cps-display');
+        const currentNumDisplay = document.getElementById('current-number');
+        const rewardShop = document.getElementById('reward-shop');
+        const lootBox = document.getElementById('loot-box');
+        const factorsList = document.getElementById('factors-list');
+        const multiplesList = document.getElementById('multiples-list');
+        const shapeList = document.getElementById('shape-list');
+        const primeList = document.getElementById('prime-list');
+        const ownedSkillsArea = document.getElementById('owned-skills');
+        const mathModal = document.getElementById('math-modal');
+        const virusModal = document.getElementById('virus-modal');
+        const virusBar = document.getElementById('virus-timer-bar');
+        const virusTimerText = document.getElementById('virus-timer-text');
+        const mainBody = document.getElementById('main-body');
+        const msgBox = document.getElementById('msg-box');
+
+        const formatNumber = (num) => {
+            if (num === 0) return "0";
+            if (num < 1000) return Math.floor(num).toLocaleString();
+            const units = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td"];
+            const unitIdx = Math.floor(Math.log10(num) / 3);
+            const val = num / Math.pow(10, unitIdx * 3);
+            return val.toFixed(2).replace(/\.00$/, '').replace(/(\.[0-9])0$/, '$1') + units[unitIdx];
+        };
+
+        function getGCD(a, b) {
+            while (b) { a %= b; [a, b] = [b, a]; }
+            return a;
+        }
+
+        function getLCM(a, b) {
+            if (a === 0 || b === 0) return 0;
+            return Math.abs(a * b) / getGCD(a, b);
+        }
+
+        function getDivisorCount(n) {
+            let count = 0;
+            const sqrt = Math.sqrt(n);
+            for (let i = 1; i <= sqrt; i++) {
+                if (n % i === 0) {
+                    count++;
+                    if (i !== n / i) count++;
+                }
+            }
+            return count;
+        }
+
+        function init() {
+            updateUI(); updateFactors(); updateMultiples(); updateShapeShop(); updatePrimeShop(); updateRewardShop(); updateLootUI(); updateSkillsUI();
+            
+            setInterval(() => {
+                if (state.isVirusActive) return;
+
+                let cps = calculateCps();
+                if (state.feverTime > 0) {
+                    cps *= 5; state.feverTime -= 0.1;
+                    if (state.feverTime <= 0) {
+                        document.getElementById('main-number-btn').classList.remove('fever-mode');
+                        document.getElementById('fever-tag').classList.add('hidden');
+                    }
+                }
+                if (cps > 0) state.points += cps / 10;
+                
+                if (state.homeworkTimer > 0) {
+                    state.homeworkTimer -= 0.1;
+                    if (Math.floor(state.homeworkTimer * 10) % 10 === 0) {
+                        state.currentNumber += 1;
+                        state.baseCpc = state.currentNumber;
+                        updateUI(); updateFactors(); updateMultiples();
+                    }
+                    if (state.homeworkTimer <= 0) document.getElementById('homework-tag').classList.add('hidden');
+                }
+
+                updateScoreOnly(); refreshAffordability(); updateSkillsUI();
+            }, 100);
+        }
+
+        function calculateCps() {
+            let total = 0;
+            for (let f in state.hiredFactors) {
+                const val = parseInt(f);
+                if (state.currentNumber % val === 0) total += state.hiredFactors[f] * (val * 0.5);
+            }
+            total *= (state.globalMultiplier * state.allPassMultiplier);
+            state.lastCps = total;
+            return total;
+        }
+
+        function handleClick(e) {
+            if (state.isVirusActive) return;
+            // 바이러스 확률 0.5% 점검 완료
+            if (Math.random() < 0.005) { triggerVirus(); return; }
+
+            let gain = (state.baseCpc + state.primeBonus) * state.allPassMultiplier;
+            if (state.feverTime > 0) gain *= 5;
+            state.points += gain;
+            
+            const x = e.clientX || window.innerWidth/2;
+            const y = e.clientY || window.innerHeight/2;
+            showFloatingText(x, y, `+${formatNumber(gain)}`);
+            
+            const btn = document.getElementById('main-number-btn');
+            btn.classList.remove('click-animation'); void btn.offsetWidth; btn.classList.add('click-animation');
+            updateScoreOnly();
+        }
+
+        function triggerVirus() {
+            state.isVirusActive = true;
+            virusModal.classList.remove('hidden');
+            mainBody.classList.add('virus-alert-bg');
+            
+            state.virusRemaining = 5.0;
+            virusBar.style.width = '100%';
+            virusTimerText.innerText = "5.0s";
+            
+            state.virusInterval = setInterval(() => {
+                state.virusRemaining -= 0.1;
+                virusBar.style.width = `${(state.virusRemaining / 5.0) * 100}%`;
+                virusTimerText.innerText = `${Math.max(0, state.virusRemaining).toFixed(1)}s`;
+                if (state.virusRemaining <= 0) resolveVirus(false);
+            }, 100);
+
+            const g = [4, 6, 8, 12, 15, 18, 24][Math.floor(Math.random()*7)];
+            const n1 = g * (Math.floor(Math.random()*4)+2);
+            const n2 = g * (Math.floor(Math.random()*4)+2);
+            const isGCD = Math.random() < 0.5;
+            let ans;
+
+            if (isGCD) {
+                document.getElementById('virus-question').innerText = `${n1}와 ${n2}의 최대공약수?`;
+                ans = getGCD(n1, n2);
+            } else {
+                const s1 = [3, 4, 5, 6][Math.floor(Math.random()*4)];
+                const s2 = [2, 7, 8][Math.floor(Math.random()*3)];
+                document.getElementById('virus-question').innerText = `${s1}와 ${s2}의 최소공배수?`;
+                ans = getLCM(s1, s2);
+            }
+
+            const container = document.getElementById('virus-options'); container.innerHTML = '';
+            const opts = [ans, ans + 2, Math.floor(ans * 1.5), Math.max(1, ans - 3)];
+            const shuffled = [...new Set(opts)].sort(() => Math.random() - 0.5);
+            shuffled.forEach(opt => {
+                const b = document.createElement('button');
+                b.className = "py-3 bg-white hover:bg-red-50 text-red-600 font-bold rounded-xl border-2 border-red-200 transition-all font-sans";
+                b.innerText = opt;
+                b.onclick = () => { if (opt == ans) resolveVirus(true); else resolveVirus(false); };
+                container.appendChild(b);
+            });
+        }
+
+        function resolveVirus(success) {
+            clearInterval(state.virusInterval);
+            state.isVirusActive = false;
+            virusModal.classList.add('hidden');
+            mainBody.classList.remove('virus-alert-bg');
+            if (success) showMessage("✅ 바이러스 격퇴 성공!");
+            else {
+                state.currentNumber = Math.max(2, Math.floor(state.currentNumber / 2));
+                state.baseCpc = state.currentNumber;
+                showMessage("❌ 시스템 붕괴! 숫자가 반토막 났습니다.");
+                updateUI(); updateFactors(); updateMultiples();
+            }
+        }
+
+        function refreshAffordability() {
+            document.querySelectorAll('[data-cost]').forEach(btn => {
+                const cost = parseFloat(btn.dataset.cost);
+                // 난제 도전은 초록색 강조 제외 (이전 요청)
+                if (btn.id === 'hard-math-btn') {
+                    if (state.points >= cost) btn.classList.remove('opacity-60', 'grayscale');
+                    else btn.classList.add('opacity-60', 'grayscale');
+                    return;
+                }
+                if (state.points >= cost) {
+                    btn.classList.add('can-afford');
+                    btn.classList.remove('opacity-60', 'grayscale');
+                } else {
+                    btn.classList.remove('can-afford');
+                    btn.classList.add('opacity-60', 'grayscale');
+                }
+            });
+        }
+
+        function showFloatingText(x, y, text) {
+            const el = document.createElement('div'); el.className = 'floating-text font-sans';
+            el.style.left = `${x}px`; el.style.top = `${y}px`; el.innerText = text;
+            document.body.appendChild(el); setTimeout(() => el.remove(), 1000);
+        }
+
+        function showMessage(text) {
+            msgBox.innerText = text; msgBox.style.opacity = '1';
+            setTimeout(() => { msgBox.style.opacity = '0'; }, 2500);
+        }
+
+        function updateScoreOnly() {
+            scoreDisplay.innerText = formatNumber(state.points);
+            cpsDisplay.innerText = formatNumber(state.lastCps * (state.feverTime > 0 ? 5 : 1));
+            cpcDisplay.innerText = formatNumber((state.baseCpc + state.primeBonus) * state.allPassMultiplier * (state.feverTime > 0 ? 5 : 1));
+            const hardPrice = 10000 * Math.pow(100, state.hardQuizCount);
+            const hardBtn = document.getElementById('hard-math-btn');
+            hardBtn.innerText = `도전 시작 (${formatNumber(hardPrice)})`;
+            hardBtn.dataset.cost = hardPrice;
+        }
+
+        function updateUI() {
+            updateScoreOnly();
+            currentNumDisplay.innerText = formatNumber(state.currentNumber);
+        }
+
+        function updateRewardShop() {
+            rewardShop.innerHTML = '';
+            // 코인: 50M 시작, 10만배 폭등
+            const coinCost = 50000000 * Math.pow(100000, state.coinCount);
+            // 쿠폰: 50K 시작, 10만배 폭등
+            const couponCost = 50000 * Math.pow(100000, state.couponCount);
+
+            const createBtn = (title, icon, cost, desc, onClick) => {
+                const btn = document.createElement('button'); btn.dataset.cost = cost;
+                btn.className = "w-full p-3 bg-gray-50 border-2 border-gray-200 rounded-xl flex flex-col items-center opacity-60 grayscale transition-all shadow-sm mb-2";
+                btn.innerHTML = `<div class="flex items-center gap-1 mb-1 text-sm font-bold">${icon} ${title}</div><p class="text-[9px] text-gray-500 mb-1 font-sans text-center leading-tight">${desc}</p><span class="bg-gray-800 text-white px-3 py-0.5 rounded-full text-xs font-sans font-bold">${formatNumber(cost)}</span>`;
+                btn.onclick = onClick;
+                return btn;
+            };
+
+            rewardShop.appendChild(createBtn("코인 구매", "🪙", coinCost, "희귀한 수집용 코인을 모으세요.<br>(구매 시 가격 10만배 폭등)", () => {
+                if (state.points >= coinCost) { state.points -= coinCost; state.coinCount++; showMessage("코인을 수집함!"); updateRewardShop(); updateLootUI(); }
+            }));
+            rewardShop.appendChild(createBtn("쿠폰 뽑기", "🎟️", couponCost, "확률로 경험치 및 올패스 획득.<br>(시도 시 가격 10만배 폭등)", () => {
+                if (state.points >= couponCost) { state.points -= couponCost; state.couponCount++; drawCoupon(); updateRewardShop(); }
+            }));
+        }
+
+        function drawCoupon() {
+            const rand = Math.random() * 100;
+            // 누적 확률 점검: 올패스(0.5), 1시간(1), 1코인(10), 2경험치(48.5), 1경험치(30), 꽝(10)
+            if (rand < 0.5) { // 0.5%
+                state.allPassMultiplier *= 100; state.loot.allPass++;
+                showMessage("✨ 초대박!! '올패스' 당첨 (x100배)!");
+            } else if (rand < 1.5) { // 1%
+                state.points += state.lastCps * 3600; state.loot.hourPass++;
+                showMessage("⏰ '1시간 패스' 당첨! 즉시 수익 획득.");
+            } else if (rand < 11.5) { // 10%
+                state.coinCount++;
+                showMessage("🪙 '1 코인' 당첨! 보관함으로 전송되었습니다.");
+                updateRewardShop();
+            } else if (rand < 60.0) { // 48.5%
+                state.loot.exp2++; showMessage("⭐ '2 경험치 쿠폰' 획득!");
+            } else if (rand < 90.0) { // 30.0%
+                state.loot.exp1++; showMessage("🔸 '1 경험치 쿠폰' 획득!");
+            } else { // 10.0%
+                showMessage("💨 꽝... 운이 없었네요.");
+            }
+            updateLootUI();
+        }
+
+        function updateLootUI() {
+            lootBox.innerHTML = '';
+            const items = [
+                {id:'coin', n:'보유 코인', c:state.coinCount, i:'🪙', color:'text-yellow-600'},
+                {id:'exp2', n:'2 경험치 쿠폰', c:state.loot.exp2, i:'⭐', color:'text-green-600'},
+                {id:'exp1', n:'1 경험치 쿠폰', c:state.loot.exp1, i:'🔸', color:'text-green-500'},
+                {id:'hourPass', n:'1시간 패스', c:state.loot.hourPass, i:'⏰', color:'text-blue-500'},
+                {id:'allPass', n:'올패스 (x100)', c:state.loot.allPass, i:'✨', color:'text-red-500'}
+            ];
+            items.forEach(item => {
+                if (item.c > 0) {
+                    const div = document.createElement('div'); div.className = "flex justify-between items-center p-2 bg-gray-50 rounded border border-gray-100 mb-1";
+                    div.innerHTML = `<span class="${item.color} font-bold font-sans">${item.i} ${item.n}</span><span class="font-bold bg-white px-2 py-0.5 rounded border border-gray-200">${item.c}</span>`;
+                    lootBox.appendChild(div);
+                }
+            });
+            if (lootBox.innerHTML === '') lootBox.innerHTML = '<p class="text-gray-400 italic text-center py-4 font-sans text-[9px]">획득한 전리품이 없습니다.</p>';
+        }
+
+        function updateSkillsUI() {
+            ownedSkillsArea.innerHTML = '';
+            let hasAny = false;
+            for (let key in state.unlockedSkills) {
+                if (state.unlockedSkills[key]) {
+                    hasAny = true;
+                    const skill = state.skills[key]; const now = Date.now(); const elapsed = now - skill.lastUsed; const canUse = elapsed >= skill.cooldown;
+                    const progress = Math.min((elapsed / skill.cooldown) * 100, 100);
+                    const container = document.createElement('div'); container.className = "relative w-full h-10 bg-gray-100 rounded-xl overflow-hidden border border-gray-200 shadow-inner mb-2";
+                    const bar = document.createElement('div'); bar.className = `absolute top-0 left-0 h-full transition-all duration-300 ${canUse ? 'bg-blue-400' : 'bg-gray-300'}`;
+                    bar.style.width = `${progress}%`;
+                    const btn = document.createElement('button'); btn.disabled = !canUse;
+                    btn.className = "absolute top-0 left-0 w-full h-full flex justify-between items-center px-4 font-bold text-xs text-gray-800 transition-colors font-sans";
+                    btn.innerHTML = `<span>${skill.name}</span><span class="text-[9px] font-bold opacity-60">${canUse ? 'READY' : Math.ceil((skill.cooldown - elapsed)/1000) + 's'}</span>`;
+                    btn.onclick = () => {
+                        state.skills[key].lastUsed = Date.now();
+                        if(key==='hyunwoo'){ state.currentNumber *= 2; state.baseCpc = state.currentNumber; showMessage("현우 버프! 숫자가 2배로 상승!"); }
+                        else if(key==='daero'){ showMessage("대로 해킹! 무료 뽑기 진행."); drawCoupon(); }
+                        else if(key==='sangjun'){ state.points *= 2; showMessage("상준 떡상! 포인트가 2배로 상승!"); }
+                        else if(key==='teacher'){ state.homeworkTimer = 60; document.getElementById('homework-tag').classList.remove('hidden'); showMessage("쌤의 숙제 공격! 자동 상승!"); }
+                        updateUI(); updateFactors(); updateMultiples(); updateSkillsUI();
+                    };
+                    container.appendChild(bar); container.appendChild(btn); ownedSkillsArea.appendChild(container);
+                }
+            }
+            if (!hasAny) ownedSkillsArea.innerHTML = '<p class="text-xs text-gray-400 text-center py-4 font-sans leading-tight">난제 해결 시 전용 스킬을 획득합니다.</p>';
+        }
+
+        // --- 숫자 최적화 (Top 20 약수만 계산) ---
+        function getOptimizedDivisors(n) {
+            const divisors = [];
+            const sqrt = Math.sqrt(n);
+            // 너무 큰 숫자의 모든 약수를 구하는 것은 비효율적이므로 sqrt까지만 탐색 후 상위 20개 선정
+            for (let i = 1; i <= sqrt; i++) {
+                if (n % i === 0) {
+                    divisors.push(i);
+                    if (i !== n / i) divisors.push(n / i);
+                }
+                // 약수가 이미 충분히 많다면 연산 중지 (성능 보호)
+                if (divisors.length > 500) break;
+            }
+            return divisors.sort((a, b) => b - a).slice(0, 20);
+        }
+
+        function openHardMathModal() {
+            const cost = 10000 * Math.pow(100, state.hardQuizCount);
+            if (state.points < cost) { showMessage("포인트가 부족합니다!"); return; }
+            state.points -= cost;
+            
+            const qType = Math.floor(Math.random() * 4);
+            let question = "", answer = 0;
+            const seed = Math.floor(Math.random() * 10) + 5;
+
+            if (qType === 0) {
+                const c = [6, 8, 12, 16][Math.floor(Math.random()*4)];
+                question = `${c*2}, ${c*3}, ${c*4}의 최대공약수를 $G$라 할 때, $G$의 약수는 몇 개인가?`;
+                answer = getDivisorCount(c);
+            } else if (qType === 1) {
+                const a = [10, 12, 15, 20][Math.floor(Math.random()*4)];
+                const b = [4, 6, 8, 9].filter(x=>x!==a)[Math.floor(Math.random()*3)];
+                const lcm = getLCM(a, b);
+                question = `가로 ${a}cm, 세로 ${b}cm인 타일로 가장 작은 정사각형을 만들 때, 타일은 총 몇 장이 필요한가?`;
+                answer = (lcm / a) * (lcm / b);
+            } else if (qType === 2) {
+                const g = [4, 5, 8, 10][Math.floor(Math.random()*4)];
+                const p = g*3*g*7; const l = getLCM(g*3, g*7);
+                question = `두 자연수의 곱이 ${p.toLocaleString()}이고 최소공배수가 ${l.toLocaleString()}일 때, 두 수의 최대공약수는?`;
+                answer = g;
+            } else {
+                const t1 = [4, 5, 6][Math.floor(Math.random()*3)], t2 = [8, 10, 12][Math.floor(Math.random()*3)];
+                const lcm = getLCM(t1, t2);
+                question = `${t1}분 주기 버스와 ${t2}분 주기 지하철이 12시에 동시 출발했다. 다음 동시 출발까지 몇 분이 걸리는가?`;
+                answer = lcm;
+            }
+
+            document.getElementById('math-question').innerHTML = question;
+            const container = document.getElementById('math-options'); container.innerHTML = '';
+            const opts = [answer, answer + 2, Math.floor(answer*1.2), Math.max(1, answer - 5)].sort(() => Math.random() - 0.5);
+            opts.forEach(opt => {
+                const b = document.createElement('button'); b.className = "w-full py-4 bg-red-50 hover:bg-red-100 rounded-xl font-bold border-2 border-red-100 transition-all font-sans";
+                b.innerText = Math.floor(opt).toLocaleString();
+                b.onclick = () => {
+                    closeMathModal();
+                    if (Math.floor(opt) == answer) { showMessage("✨ 난제 해결 성공! 보상을 추첨합니다."); state.hardQuizCount++; rollHardSkill(); }
+                    else { state.currentNumber = Math.max(2, Math.floor(state.currentNumber / 2)); state.baseCpc = state.currentNumber; showMessage("❌ 오답! 바이러스 습격으로 숫자가 파괴됨."); updateUI(); updateFactors(); updateMultiples(); }
+                };
+                container.appendChild(b);
+            });
+            mathModal.classList.remove('hidden');
+        }
+
+        function rollHardSkill() {
+            const rand = Math.random() * 100;
+            if (rand <= 5) state.unlockedSkills.hyunwoo = true;
+            else if (rand <= 10) state.unlockedSkills.daero = true;
+            else if (rand <= 15) state.unlockedSkills.sangjun = true;
+            else if (rand <= 20) state.unlockedSkills.teacher = true;
+            else { const cost = 10000 * Math.pow(100, state.hardQuizCount-1); state.points += (cost * 0.5); showMessage("스킬 획득 실패 (포인트 50% 환급)"); }
+            updateSkillsUI(); updateUI();
+        }
+
+        function updateShapeShop() {
+            const shapes = [{n:"삼각형", i:"▲", c:100, b:0.1, d: "자동 수익 +10%"}, {n:"사각형", i:"■", c:1000, b:0.25, d: "자동 수익 +25%"}, {n:"오각형", i:"⬠", c:10000, b:0.5, d: "자동 수익 +50%"}, {n:"원형", i:"●", c:100000, b:1.0, d: "자동 수익 +100%"}];
+            shapeList.innerHTML = '';
+            shapes.forEach(s => {
+                const count = state[`shape_${s.n}`] || 0; const cost = s.c * Math.pow(2.5, count);
+                const btn = document.createElement('button'); btn.dataset.cost = cost;
+                btn.className = "w-full p-2 bg-blue-50 border-2 border-gray-200 rounded-lg flex justify-between items-center transition-all opacity-60 grayscale text-[10px]";
+                btn.innerHTML = `<div class="text-left font-bold"><span class="text-blue-600">${s.i} ${s.n}</span><span class="block text-[8px] text-gray-400 font-normal font-sans">${s.d}</span></div><span class="font-bold font-sans">💰${formatNumber(cost)}</span>`;
+                btn.onclick = () => { if(state.points >= cost){ state.points -= cost; state[`shape_${s.n}`] = count + 1; state.globalMultiplier += s.b; updateShapeShop(); } };
+                shapeList.appendChild(btn);
+            });
+        }
+        function updatePrimeShop() {
+            const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29];
+            primeList.innerHTML = '';
+            primes.forEach(p => {
+                const count = state[`prime_${p}`] || 0; const cost = 50 * p * Math.pow(3, count);
+                const btn = document.createElement('button'); btn.dataset.cost = cost;
+                btn.className = "p-1.5 bg-pink-50 border-2 border-gray-200 rounded flex flex-col items-center opacity-60 grayscale transition-all text-[9px]";
+                btn.innerHTML = `<span class="font-bold text-pink-500 font-sans">소수 ${p}</span><span class="text-[8px] text-gray-400 font-bold font-sans">CPC +${p*2}</span><span class="font-bold mt-1 font-sans">💰${formatNumber(cost)}</span>`;
+                btn.onclick = () => { if(state.points >= cost){ state.points -= cost; state[`prime_${p}`] = count + 1; state.primeBonus += (p * 2); updatePrimeShop(); } };
+                primeList.appendChild(btn);
+            });
+        }
+        function updateFactors() {
+            factorsList.innerHTML = '';
+            const n = state.currentNumber;
+            const divisors = getOptimizedDivisors(n);
+            
+            divisors.forEach(div => {
+                const count = state.hiredFactors[div] || 0; const cost = Math.floor(15 * Math.pow(1.6, count) * div);
+                const btn = document.createElement('button'); btn.dataset.cost = cost;
+                btn.className = "guardian-btn flex flex-col items-center p-1.5 rounded-lg border-2 border-gray-200 transition-all opacity-60 grayscale text-[9px]";
+                btn.innerHTML = `<span class="font-bold text-gray-400 text-[8px] tracking-tighter font-sans">${formatNumber(div)}</span><span class="font-bold text-lg my-1 font-sans">${formatNumber(div)}</span><span class="text-green-600 bg-green-50 px-1 rounded border border-green-100 font-bold">Lv.${count}</span><span class="mt-1 font-bold">💰${formatNumber(cost)}</span>`;
+                btn.onclick = () => { if (state.points >= cost) { state.points -= cost; state.hiredFactors[div] = count + 1; updateFactors(); } };
+                factorsList.appendChild(btn);
+            });
+        }
+        function updateMultiples() {
+            multiplesList.innerHTML = ''; const base = state.currentNumber;
+            const options = [{ val: base * 2, isCorrect: true, cost: base * 10 }, { val: base * 5, isCorrect: true, cost: base * 40 }, { val: base + 1, isCorrect: false, cost: base * 5 }].sort(() => Math.random() - 0.5);
+            options.forEach(opt => {
+                const btn = document.createElement('button'); btn.dataset.cost = opt.cost;
+                btn.className = "p-2 rounded-lg border-2 border-gray-200 flex flex-col items-center transition-all opacity-60 grayscale text-[10px] font-bold";
+                btn.innerHTML = `<span class="text-purple-700 text-lg font-sans">${formatNumber(opt.val)}</span><span class="text-[9px] text-gray-400 font-bold font-sans">배수 점프</span><span class="mt-1 font-sans">💰${formatNumber(opt.cost)}</span>`;
+                btn.onclick = () => { if (state.points >= opt.cost) { state.points -= opt.cost; if (opt.isCorrect || state.freeJumpActive) { state.currentNumber = opt.val; state.baseCpc = opt.val; state.freeJumpActive = false; showMessage("점프 성공!"); updateUI(); updateFactors(); updateMultiples(); } else { showMessage("실패!"); updateMultiples(); } } };
+                multiplesList.appendChild(btn);
+            });
+        }
+
+        function closeMathModal() { mathModal.classList.add('hidden'); }
+        function openProbModal() { document.getElementById('prob-modal').classList.remove('hidden'); }
+        function closeProbModal() { document.getElementById('prob-modal').classList.add('hidden'); }
+        window.onload = init;
+    </script>
+</body>
+</html>

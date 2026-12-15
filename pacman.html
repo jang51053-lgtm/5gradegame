@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>약분통분 팩맨 (8 Stages)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap');
+        
+        body {
+            background-color: #050505;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: none;
+            overscroll-behavior: none;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .retro-font { font-family: 'Press Start 2P', cursive; }
+        .kr-font { font-family: 'Do Hyeon', sans-serif; }
+
+        canvas {
+            background: #000;
+            image-rendering: pixelated;
+            box-shadow: 0 0 25px rgba(25, 25, 166, 0.4);
+            border-radius: 4px;
+            transition: filter 0.2s ease-in-out;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .roulette-item {
+            width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;
+            border: 2px solid #555; margin: 0 5px; font-size: 24px; background-color: #222; transition: all 0.2s;
+        }
+        .roulette-item.active {
+            border-color: #FFD700; background-color: #444; box-shadow: 0 0 15px #FFD700; transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+<div id="layout-wrapper" class="flex flex-col items-center origin-center transition-all duration-300 w-max">
+    <!-- 게임 컨테이너 -->
+    <div id="game-container" class="relative w-[380px] h-[480px] bg-black overflow-hidden shadow-2xl rounded ring-2 ring-gray-800 shrink-0">
+        
+        <!-- 메인 메뉴 -->
+        <div id="main-menu" class="absolute inset-0 bg-black/90 flex flex-col items-center justify-center z-30 transition-opacity">
+            <h1 class="text-5xl text-yellow-400 kr-font mb-2 text-center drop-shadow-[0_0_10px_rgba(255,255,0,0.8)]">약분통분</h1>
+            <h2 class="text-3xl text-white font-bold mb-10 retro-font text-center tracking-widest">PACMAN</h2>
+            <button id="btn-start" class="px-8 py-4 w-64 bg-blue-700 text-white border-2 border-blue-400 rounded hover:bg-blue-600 mb-4 retro-font text-lg shadow-[0_0_20px_rgba(0,0,255,0.5)] active:scale-95 transition-transform animate-pulse">게임 시작</button>
+            <!-- 스테이지 선택창 버튼은 퍼블리싱을 위해 숨김 처리 -->
+            <button id="btn-stage-select" class="hidden"></button>
+        </div>
+
+        <!-- 룰렛 보상 모달 -->
+        <div id="roulette-modal" class="absolute inset-0 bg-black/95 flex flex-col items-center justify-center z-40 hidden">
+            <h2 class="text-xl text-yellow-400 font-bold mb-8 kr-font text-center">스테이지 클리어 보상!</h2>
+            <div class="w-full overflow-hidden py-4 bg-gray-900/50 mb-8 relative">
+                <div id="roulette-strip" class="flex justify-center items-center transition-transform duration-300 ease-out"></div>
+                <div class="absolute top-0 bottom-0 left-1/2 w-1 bg-red-600 z-50 -translate-x-1/2"></div>
+            </div>
+            <button id="btn-spin-roulette" class="px-6 py-3 w-48 bg-yellow-600 text-white border-2 border-yellow-400 rounded hover:bg-yellow-500 mb-4 kr-font text-xl shadow-[0_0_15px_rgba(255,215,0,0.5)] active:scale-95 transition-transform">룰렛 돌리기!</button>
+            <button id="btn-next-stage-roulette" class="px-6 py-3 w-48 bg-blue-700 text-white border-2 border-blue-400 rounded hover:bg-blue-600 kr-font text-xl hidden active:scale-95 transition-transform">다음 스테이지</button>
+        </div>
+
+        <!-- 수학 문제 모달 -->
+        <div id="math-modal" class="absolute inset-0 bg-black/95 flex flex-col items-center justify-center z-50 hidden">
+            <h2 class="text-2xl text-green-400 mb-6 kr-font text-center drop-shadow-[0_0_10px_rgba(0,255,0,0.5)]">보너스 수학 퀴즈!</h2>
+            <div id="math-question" class="text-white mb-6 text-center text-sm leading-relaxed bg-gray-800 p-4 rounded border border-gray-600 w-11/12 kr-font text-lg"></div>
+            <div id="math-input-container" class="mb-4 flex space-x-2 items-center text-black"></div>
+            <p id="math-feedback" class="text-red-400 mb-6 text-sm font-bold kr-font h-4"></p>
+            <button id="btn-submit-math" class="px-6 py-3 w-48 bg-green-700 text-white border-2 border-green-400 rounded hover:bg-green-600 mb-3 kr-font text-xl shadow-[0_0_15px_rgba(0,255,0,0.5)] active:scale-95 transition-transform">정답 제출</button>
+            <button id="btn-skip-math" class="px-6 py-2 w-48 bg-gray-700 text-white border border-gray-500 rounded hover:bg-gray-600 kr-font text-lg active:scale-95 transition-transform">넘어가기 (보상 포기)</button>
+        </div>
+
+        <!-- 게임 오버 결과창 모달 -->
+        <div id="game-over-modal" class="absolute inset-0 bg-black/95 flex flex-col items-center justify-center z-50 hidden">
+            <h2 class="text-5xl text-red-600 mb-8 kr-font font-bold drop-shadow-[0_0_15px_rgba(255,0,0,0.8)]">게임 오버</h2>
+            <div class="bg-gray-800 border-2 border-gray-600 rounded-lg p-6 w-3/4 flex flex-col items-center mb-8 shadow-lg">
+                <div class="text-gray-300 text-lg kr-font mb-1">최종 점수</div>
+                <div class="text-yellow-400 text-3xl retro-font mb-4"><span id="final-score">0</span></div>
+                <div class="w-full h-px bg-gray-600 mb-4"></div>
+                <div class="text-gray-300 text-lg kr-font mb-1">누적 경험치</div>
+                <div class="text-cyan-400 text-3xl retro-font"><span id="final-exp">0</span> <span class="text-lg">EXP</span></div>
+            </div>
+            <button id="btn-gameover-main" class="px-6 py-3 w-48 bg-gray-700 text-white border-2 border-gray-500 rounded hover:bg-gray-600 kr-font text-xl active:scale-95 transition-transform">메인으로</button>
+        </div>
+
+        <!-- ALL CLEAR 결과창 모달 -->
+        <div id="all-clear-modal" class="absolute inset-0 bg-black/95 flex flex-col items-center justify-center z-50 hidden">
+            <h2 class="text-5xl text-cyan-400 mb-6 kr-font font-bold drop-shadow-[0_0_15px_rgba(0,255,255,0.8)] animate-pulse">ALL CLEAR!!</h2>
+            <div class="bg-gray-800 border-2 border-cyan-800 rounded-lg p-6 w-5/6 flex flex-col items-center mb-6 shadow-[0_0_20px_rgba(0,255,255,0.2)]">
+                <div class="text-gray-300 text-sm kr-font mb-1">최종 점수</div>
+                <div class="text-yellow-400 text-2xl retro-font mb-3"><span id="clear-score">0</span></div>
+                <div class="text-gray-300 text-sm kr-font mb-1">누적 경험치</div>
+                <div class="text-cyan-400 text-2xl retro-font mb-4"><span id="clear-exp">0</span> <span class="text-sm">EXP</span></div>
+                <div class="w-full h-px bg-gray-600 mb-4"></div>
+                <div class="text-yellow-300 text-lg kr-font mb-2">🎉 최종 클리어 특별 보상 🎉</div>
+                <div class="text-white text-3xl kr-font animate-bounce mt-2">
+                    은화(🪙) <span id="clear-coins" class="text-yellow-400 text-4xl">0</span>개
+                </div>
+            </div>
+            <button id="btn-allclear-main" class="px-6 py-3 w-48 bg-blue-700 text-white border-2 border-blue-400 rounded hover:bg-blue-600 kr-font text-xl active:scale-95 transition-transform shadow-[0_0_15px_rgba(0,0,255,0.5)]">메인으로</button>
+        </div>
+
+        <canvas id="gameCanvas" width="380" height="480" class="block w-[380px] h-[480px]"></canvas>
+        
+        <button id="btn-exit-stage" class="absolute bottom-2 right-2 px-3 py-2 bg-red-800/80 text-white border border-red-500 rounded hover:bg-red-700 kr-font text-sm z-20 hidden active:scale-95 transition-transform">나가기</button>
+        <button id="btn-pause" class="absolute top-2 right-2 px-3 py-2 bg-gray-800/80 text-white border border-gray-500 rounded hover:bg-gray-700 kr-font text-sm z-20 hidden active:scale-95 transition-transform">정지</button>
+    </div>
+
+    <!-- 모바일 터치 패드 (D-Pad) 변경: 가로/세로 모드에 따라 게임 화면의 우측 또는 하단으로 자동 배치되는 아케이드 레버 (조이스틱) -->
+    <div id="dpad-container" class="touch-manipulation select-none shrink-0 z-30 relative">
+        <div class="w-[220px] h-[220px] p-4 bg-gray-800/90 rounded-full border-4 border-gray-600 shadow-[0_0_30px_rgba(0,0,0,0.9)] flex justify-center items-center relative">
+            <!-- 방향키 안내 텍스트 -->
+            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-sm font-bold px-4 py-1 rounded-full kr-font tracking-widest shadow-lg border-2 border-blue-300 pointer-events-none z-10">조이스틱</div>
+            
+            <!-- 조이스틱 베이스 -->
+            <div id="joystick-base" class="relative w-36 h-36 bg-black rounded-full border-4 border-gray-700 shadow-[inset_0_0_20px_rgba(0,0,0,1)] cursor-pointer touch-none">
+                <!-- 조이스틱 레버 (노브) -->
+                <div id="joystick-knob" class="absolute w-16 h-16 bg-blue-600 rounded-full border-[3px] border-blue-300 shadow-[0_0_25px_rgba(0,100,255,0.8)] z-20 top-1/2 left-1/2 -mt-8 -ml-8 transition-transform duration-75">
+                    <div class="absolute inset-2 bg-blue-500 rounded-full shadow-[inset_0_4px_4px_rgba(255,255,255,0.4)] pointer-events-none"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /** 상수 및 게임 환경 설정 **/
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const CANVAS_W = 380; const CANVAS_H = 480; const MAP_OFFSET_Y = 40; const TS = 20;
+
+    function adjustScale() {
+        const wrapper = document.getElementById('layout-wrapper');
+        if (!wrapper) return;
+        const availableW = window.innerWidth; 
+        const availableH = window.innerHeight;
+        
+        // 가로가 더 긴 패드/PC 환경 (Landscape) - 조이스틱을 게임 화면 우측에 배치
+        if (availableW > availableH * 1.1) { 
+            wrapper.className = "flex flex-row items-center justify-center gap-12 transition-all duration-300 origin-center w-max";
+            const requiredW = 380 + 48 + 220; // 게임(380) + 간격(48) + 패드(220) = 648
+            const requiredH = 480; 
+            let scale = Math.min(availableW / requiredW, availableH / requiredH) * 0.95;
+            if (scale > 1.3) scale = 1.3;
+            wrapper.style.transform = `scale(${scale})`;
+        } else { 
+            // 세로가 더 긴 스마트폰 환경 (Portrait) - 조이스틱을 게임 화면 하단에 배치
+            wrapper.className = "flex flex-col items-center justify-center gap-8 transition-all duration-300 origin-center w-max";
+            const requiredW = 380;
+            const requiredH = 480 + 32 + 220; // 게임(480) + 간격(32) + 패드(220) = 732
+            let scale = Math.min(availableW / requiredW, availableH / requiredH) * 0.95;
+            if (scale > 1.2) scale = 1.2;
+            wrapper.style.transform = `scale(${scale})`;
+        }
+    }
+    window.addEventListener('resize', adjustScale);
+    adjustScale();
+
+    // 게임 상태
+    let state = 'MENU';
+    let currentStage = 1; let score = 0; let exp = 0; let silverCoins = 0; let lives = 3; let dotsLeft = 0; let frameCount = 0;
+    let pacman = {}; let ghosts = []; let spikes = []; let portals = [];
+
+    // 맵 구조 정의
+    const STAGE_MAPS = [
+        [
+            "1111111111111111111", "1000000001000000001", "1011101101011011101", "1000000000000000001",
+            "1011101011101011101", "1000001001001000001", "1111101101011011111", "2222101000001012222",
+            "1111101011101011111", "2222200099900022222", "1111101011101011111", "2222101008001012222",
+            "1111101011101011111", "1000000001000000001", "1011101101011011101", "1000100009000010001",
+            "1110101011101010111", "1000001001001000001", "1011111101011111101", "1000000000000000001", "1111111111111111111"
+        ],
+        [
+            "1111111111111111111", "100000S00100S000001", "1011101101011011101", "2220000000000000222",
+            "1011101011101011101", "1000001001001000001", "1000101101011010001", "100010S00000S010001",
+            "1111101011101011111", "2222200099900022222", "1111101011101011111", "1000101008001010001",
+            "1000101011101010001", "1000000001000000001", "1011101101011011101", "100010S00900S010001",
+            "1110101011101010111", "1000001001001000001", "1011111101011111101", "100000S00000S000001", "1111111111111111111"
+        ],
+        [
+            "1111111111111111111", "1000000001000000001", "1011111101011111101", "1000000000000000001",
+            "1110110111110110111", "2220000001000000222", "1011011101011011101", "1010000000000000101",
+            "1010111000001110101", "1010100099900010101", "1010111000001110101", "1010000008000000101",
+            "1010111111111110101", "1000000000000000001", "1110111011101110111", "2220000000000000222",
+            "1011111011101111101", "1000000001000000001", "1111111101011111111", "1000000000000000001", "1111111111111111111"
+        ],
+        [
+            "1111111111111111111", "1S000S0001000S000S1", "1011101101011011101", "1000000000000000001",
+            "1011101011101011101", "1S000010010010000S1", "1111101101011011111", "222210S00000S012222",
+            "1111101011101011111", "2222200099900022222", "1111101011101011111", "2222101008001012222",
+            "1111101011101011111", "1S000000010000000S1", "1011101101011011101", "100010S00900S010001",
+            "1110101011101010111", "1000001001001000001", "1011111101011111101", "1S000S0000000S000S1", "1111111111111111111"
+        ],
+        [
+            "1111111111111111111", "1000100001000010001", "1010101101011010101", "1010000000000000101",
+            "1011101011101011101", "2220001001001000222", "1111101101011011111", "2222101000001012222",
+            "1111101011101011111", "2222200099900022222", "1111101011101011111", "2222101008001012222",
+            "1111101011101011111", "1000000001000000001", "1011101101011011101", "1010100009000010101",
+            "1010101011101010101", "2220001001001000222", "1010111101011110101", "1000100000000010001", "1111111111111111111"
+        ],
+        [
+            "1111111111111111111", "1P000000000000000P1", "1011111011101111101", "1010000001000000101",
+            "1010111001001110101", "2220000000000000222", "1111111011101111111", "1000000000000000001",
+            "1011111101011111101", "100000S09990S000001", "1011111101011111101", "1000000008000000001",
+            "1111111011101111111", "1010000000000000101", "2220000001000000222", "1010111001001110101",
+            "1010000001000000101", "1011111011101111101", "1000000000000000001", "1111111111111111111", "1111111111111111111"
+        ],
+        [
+            "1111111111111111111", "1P000000010000000P1", "1011111101011111101", "1000000000000000001",
+            "1111101111111011111", "222000100S001000222", "1111101011101011111", "1000000000000000001",
+            "1011101122211011101", "2220001099901000222", "1011101111111011101", "1000000000000000001",
+            "1111101111111011111", "2220001000001000222", "1111101011101011111", "1000000008000000001",
+            "1011111101011111101", "1000000001000000001", "1111101111111011111", "2220000000000000222", "1111111111111111111"
+        ],
+        [
+            "1111111111111111111", "1P000000010000000P1", "1011111101011111101", "1010000000000000101",
+            "1010111111111110101", "10001S0000000S10001", "1110101111111010111", "2220000001000000222",
+            "1110111122211110111", "2220000199910000222", "1110111111111110111", "1000000000000000001",
+            "1011111101011111101", "10000S0001000S00001", "1111101111111011111", "2220000008000000222",
+            "1111101101011011111", "1000001000001000001", "1011111111111111101", "1000000000000000001", "1111111111111111111"
+        ]
+    ];
+
+    const STAGES = [
+        { num: 1, pSpeed: 1.5, gSpeed: 1.0, color: '#1919A6', ghosts: [{color:'#FF0000', type:'aggro'}] },
+        { num: 2, pSpeed: 1.5, gSpeed: 1.05, color: '#1919A6', ghosts: [{color:'#FF0000', type:'aggro'}, {color:'#FFFFFF', type:'patrol'}] }, 
+        { num: 3, pSpeed: 1.55, gSpeed: 1.1, color: '#008B8B', ghosts: [{color:'#FF0000', type:'aggro'}, {color:'#FFFFFF', type:'patrol'}, {color:'#00FFFF', type:'flee'}] },
+        { num: 4, pSpeed: 1.55, gSpeed: 1.15, color: '#008B8B', ghosts: [{color:'#FF0000', type:'aggro'}, {color:'#FF0000', type:'aggro'}, {color:'#00FFFF', type:'flee'}] }, 
+        { num: 5, pSpeed: 1.6, gSpeed: 1.15, color: '#8B008B', ghosts: [{color:'#FF0000', type:'aggro'}, {color:'#FF0000', type:'aggro'}, {color:'#FFFFFF', type:'patrol'}, {color:'#00FFFF', type:'flee'}] },
+        { num: 6, pSpeed: 1.6, gSpeed: 1.2, color: '#8B008B', ghosts: [{color:'#FF0000', type:'aggro'}, {color:'#FF0000', type:'aggro'}, {color:'#FF0000', type:'aggro'}, {color:'#00FFFF', type:'flee'}] }, 
+        { num: 7, pSpeed: 1.65, gSpeed: 1.25, color: '#B8860B', ghosts: [{color:'#FF0000', type:'aggro'}, {color:'#FF0000', type:'aggro'}, {color:'#FF0000', type:'aggro'}, {color:'#FFFFFF', type:'patrol'}, {color:'#00FFFF', type:'flee'}] },
+        { num: 8, pSpeed: 1.7, gSpeed: 1.3, color: '#FF0000', ghosts: [{color:'#FF0000', type:'aggro'}, {color:'#FF0000', type:'aggro'}, {color:'#FF0000', type:'aggro'}, {color:'#FFFFFF', type:'patrol'}, {color:'#00FFFF', type:'flee'}, {color:'#00FFFF', type:'flee'}] }
+    ];
+
+    const ROULETTE_ITEMS = ["💎", "🍎", "🍌", "🍒", "💰", "🎁", "💩"];
+    let rouletteSpinning = false;
+    let currentMathAnswer = {}; let currentMathType = '';
+
+    /** DOM UI **/
+    function showScreen(id) {
+        ['main-menu', 'stage-select-menu', 'roulette-modal', 'math-modal', 'game-over-modal', 'all-clear-modal', 'btn-exit-stage', 'btn-pause'].forEach(elId => {
+            const el = document.getElementById(elId);
+            if (el) el.classList.add('hidden');
+        });
+        
+        if (id) {
+            const targetEl = document.getElementById(id);
+            if (targetEl) targetEl.classList.remove('hidden');
+        }
+        
+        if (id === null) { 
+            const exitBtn = document.getElementById('btn-exit-stage');
+            if (exitBtn) exitBtn.classList.remove('hidden'); 
+            const pauseBtn = document.getElementById('btn-pause');
+            if (pauseBtn) pauseBtn.classList.remove('hidden'); 
+        }
+    }
+
+    const rouletteStrip = document.getElementById('roulette-strip');
+    if (rouletteStrip) {
+        for (let i = 0; i < 30; i++) {
+            let item = document.createElement('div'); item.className = 'roulette-item'; item.innerText = ROULETTE_ITEMS[i % ROULETTE_ITEMS.length];
+            rouletteStrip.appendChild(item);
+        }
+    }
+
+    // 이벤트를 안전하게 바인딩하는 유틸 함수
+    function bindClick(id, handler) {
+        const el = document.getElementById(id);
+        if (el) el.onclick = handler;
+    }
+
+    bindClick('btn-start', () => { showScreen(null); startStage(1); });
+    bindClick('btn-exit-stage', () => { state = 'MENU'; canvas.style.filter = 'none'; showScreen('main-menu'); });
+    
+    const togglePause = () => {
+        if (state === 'PLAYING') { 
+            state = 'PAUSE'; 
+            const pBtn = document.getElementById('btn-pause');
+            if (pBtn) pBtn.innerText = '재개'; 
+        } else if (state === 'PAUSE') { 
+            state = 'PLAYING'; 
+            const pBtn = document.getElementById('btn-pause');
+            if (pBtn) pBtn.innerText = '정지'; 
+        }
+    };
+    bindClick('btn-pause', togglePause);
+    bindClick('btn-spin-roulette', spinRoulette);
+    bindClick('btn-next-stage-roulette', () => {
+        showScreen(null);
+        if (currentStage >= 8) { 
+            state = 'ALL_CLEAR'; 
+            const scoreEl = document.getElementById('clear-score');
+            if(scoreEl) scoreEl.innerText = score;
+            const expEl = document.getElementById('clear-exp');
+            if(expEl) expEl.innerText = exp;
+            const coinsEl = document.getElementById('clear-coins');
+            if(coinsEl) coinsEl.innerText = silverCoins;
+            showScreen('all-clear-modal'); 
+        }
+        else startStage(currentStage + 1);
+    });
+    
+    bindClick('btn-submit-math', checkMathAnswer);
+    bindClick('btn-skip-math', skipMathProblem);
+    bindClick('btn-gameover-main', () => { state = 'MENU'; showScreen('main-menu'); });
+    bindClick('btn-allclear-main', () => { state = 'MENU'; showScreen('main-menu'); });
+
+    /** 키보드 & 터치 입력 **/
+    let activeKeys = new Set();
+    const getActiveDir = () => { let arr = Array.from(activeKeys); return arr.length > 0 ? arr[arr.length - 1] : null; };
+    const handleInput = (dir) => { if(state === 'PLAYING' || state === 'READY') { pacman.nextDir = dir; activeKeys.add(dir); } };
+    const handleInputRelease = (dir) => { activeKeys.delete(dir); if (activeKeys.size > 0) pacman.nextDir = getActiveDir(); };
+
+    window.addEventListener('keydown', (e) => {
+        if(['ArrowUp', 'w', 'W'].includes(e.key)) handleInput(3);
+        if(['ArrowDown', 's', 'S'].includes(e.key)) handleInput(1);
+        if(['ArrowLeft', 'a', 'A'].includes(e.key)) handleInput(2);
+        if(['ArrowRight', 'd', 'D'].includes(e.key)) handleInput(0);
+        if(['p', 'P', 'Escape', ' '].includes(e.key)) togglePause();
+    });
+    window.addEventListener('keyup', (e) => {
+        if(['ArrowUp', 'w', 'W'].includes(e.key)) handleInputRelease(3);
+        if(['ArrowDown', 's', 'S'].includes(e.key)) handleInputRelease(1);
+        if(['ArrowLeft', 'a', 'A'].includes(e.key)) handleInputRelease(2);
+        if(['ArrowRight', 'd', 'D'].includes(e.key)) handleInputRelease(0);
+    });
+
+    /** 가상 조이스틱 (레버) 조작 로직 **/
+    const joystickBase = document.getElementById('joystick-base');
+    const joystickKnob = document.getElementById('joystick-knob');
+    let isJoystickDragging = false;
+    let jsCenterX = 0, jsCenterY = 0;
+    const maxJsDist = 45; // 레버가 움직일 수 있는 최대 반경
+
+    function updateJoystickCenter() {
+        if (!joystickBase) return;
+        const rect = joystickBase.getBoundingClientRect();
+        jsCenterX = rect.left + rect.width / 2;
+        jsCenterY = rect.top + rect.height / 2;
+    }
+
+    function startJoystick(clientX, clientY) {
+        if (state !== 'PLAYING' && state !== 'READY') return;
+        isJoystickDragging = true;
+        updateJoystickCenter();
+        if(joystickKnob) joystickKnob.style.transition = 'none'; // 드래그 중 애니메이션 끄기 (빠른 반응속도)
+        moveJoystick(clientX, clientY);
+    }
+
+    function moveJoystick(clientX, clientY) {
+        if (!isJoystickDragging) return;
+        
+        let dx = clientX - jsCenterX;
+        let dy = clientY - jsCenterY;
+        let dist = Math.sqrt(dx*dx + dy*dy);
+        
+        // 조이스틱을 최대 반경(maxJsDist) 내로 이동 제한
+        if (dist > maxJsDist) {
+            dx = (dx / dist) * maxJsDist;
+            dy = (dy / dist) * maxJsDist;
+        }
+        
+        if(joystickKnob) joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        
+        // 중심에서 일정 거리(15px) 이상 밀었을 때만 방향 입력 인식
+        if (Math.abs(dx) > 15 || Math.abs(dy) > 15) {
+            let dir = (Math.abs(dx) > Math.abs(dy)) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3);
+            activeKeys.clear(); // 이전 방향 초기화
+            handleInput(dir);   // 새로운 방향 입력
+        } else {
+            activeKeys.clear(); // 레버가 중앙에 가까워지면 이동 정지
+        }
+    }
+
+    function endJoystick() {
+        isJoystickDragging = false;
+        if(joystickKnob) {
+            // 손을 떼면 부드럽게 원래 자리로 튕겨 돌아가도록 트랜지션 복구
+            joystickKnob.style.transition = 'transform 0.2s cubic-bezier(0.1, 0.7, 0.1, 1)';
+            joystickKnob.style.transform = `translate(0px, 0px)`;
+        }
+        activeKeys.clear(); // 손 떼면 게임 캐릭터도 정지
+    }
+
+    if (joystickBase) {
+        // 마우스 조작 대응 (PC 환경)
+        joystickBase.addEventListener('mousedown', (e) => { e.preventDefault(); startJoystick(e.clientX, e.clientY); });
+        document.addEventListener('mousemove', (e) => { if(isJoystickDragging) { e.preventDefault(); moveJoystick(e.clientX, e.clientY); } }, {passive: false});
+        document.addEventListener('mouseup', () => { if(isJoystickDragging) endJoystick(); });
+
+        // 터치 조작 대응 (모바일/태블릿 환경)
+        joystickBase.addEventListener('touchstart', (e) => { e.preventDefault(); startJoystick(e.touches[0].clientX, e.touches[0].clientY); }, {passive: false});
+        document.addEventListener('touchmove', (e) => { 
+            if(isJoystickDragging) { 
+                e.preventDefault(); 
+                moveJoystick(e.touches[0].clientX, e.touches[0].clientY); 
+            } 
+        }, {passive: false});
+        document.addEventListener('touchend', () => { if(isJoystickDragging) endJoystick(); }, {passive: false});
+        document.addEventListener('touchcancel', () => { if(isJoystickDragging) endJoystick(); }, {passive: false});
+    }
+
+    let touchStartX = 0; let touchStartY = 0;
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); touchStartX = e.touches[0].screenX; touchStartY = e.touches[0].screenY; activeKeys.clear(); }, {passive: false});
+    canvas.addEventListener('touchmove', e => {
+        e.preventDefault(); if (state !== 'PLAYING') return;
+        let cx = e.touches[0].screenX; let cy = e.touches[0].screenY;
+        let dx = cx - touchStartX; let dy = cy - touchStartY;
+        if (Math.abs(dx) > 12 || Math.abs(dy) > 12) {
+            let dir = (Math.abs(dx) > Math.abs(dy)) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3);
+            activeKeys.clear(); handleInput(dir); touchStartX = cx; touchStartY = cy;
+        }
+    }, {passive: false});
+    canvas.addEventListener('touchend', e => { e.preventDefault(); activeKeys.clear(); }, {passive: false});
+
+    /** 코어 게임 로직 **/
+    function startStage(num) {
+        document.getElementById('btn-pause').innerText = '정지';
+        canvas.style.filter = 'none';
+        if (num === 1 || state === 'GAMEOVER' || state === 'ALL_CLEAR' || state === 'MENU') {
+            score = 0; exp = 0; silverCoins = 0; lives = 3;
+        }
+        currentStage = num; dotsLeft = 0; currentMap = []; spikes = []; portals = []; frameCount = 0;
+
+        let mapData = STAGE_MAPS[num-1];
+        for(let r=0; r<21; r++) {
+            let row = [];
+            for(let c=0; c<19; c++) {
+                let char = mapData[r][c];
+                if (char === '0') { row.push(0); dotsLeft++; }
+                else if (char === '1') { row.push(1); }
+                else if (char === 'S') { row.push(2); spikes.push({r: r, c: c, active: false, timer: 0}); }
+                else if (char === 'P') { row.push(2); portals.push({r: r, c: c}); }
+                else { row.push(2); }
+            }
+            currentMap.push(row);
+        }
+
+        let heartCount = num >= 7 ? 3 : (num >= 4 ? 2 : 1);
+        let dotPositions = [];
+        for(let r=0; r<21; r++) {
+            for(let c=0; c<19; c++) { if(currentMap[r][c] === 0) dotPositions.push({r, c}); }
+        }
+        for(let i=0; i<heartCount && dotPositions.length > 0; i++) {
+            let idx = Math.floor(Math.random() * dotPositions.length);
+            let pos = dotPositions.splice(idx, 1)[0];
+            currentMap[pos.r][pos.c] = 3; dotsLeft--;
+        }
+        if(dotPositions.length > 0) {
+            let idx = Math.floor(Math.random() * dotPositions.length);
+            let pos = dotPositions.splice(idx, 1)[0];
+            currentMap[pos.r][pos.c] = 5; dotsLeft--;
+        }
+        if(dotPositions.length > 0) {
+            let idx = Math.floor(Math.random() * dotPositions.length);
+            let pos = dotPositions.splice(idx, 1)[0];
+            currentMap[pos.r][pos.c] = 6; dotsLeft--; 
+        }
+
+        resetPositions();
+        state = 'READY';
+        setTimeout(() => { if(state === 'READY') state = 'PLAYING'; }, 2000);
+    }
+
+    function resetPositions() {
+        let config = STAGES[currentStage-1];
+        let mapData = STAGE_MAPS[currentStage-1];
+        pacman = { x: 0, y: 0, dir: 0, nextDir: null, speed: config.pSpeed, moveAcc: 0, mouthOpen: 0, mouthDir: 1, invincible: 60, isDisguised: 0, warpCooldown: 0, boosterTimer: 0 };
+        ghosts = [];
+        if (typeof activeKeys !== 'undefined') activeKeys.clear();
+        canvas.style.filter = 'none';
+
+        let gSpawns = [];
+        for(let r=0; r<21; r++) {
+            for(let c=0; c<19; c++) {
+                if (mapData[r][c] === '8') { pacman.x = c * TS; pacman.y = r * TS; }
+                if (mapData[r][c] === '9') gSpawns.push({x: c*TS, y: r*TS});
+            }
+        }
+
+        for (let i=0; i<config.ghosts.length; i++) {
+            let spawn = gSpawns[i % gSpawns.length];
+            let gInfo = config.ghosts[i];
+            let ghost = {
+                x: spawn.x, y: spawn.y, spawnX: spawn.x, spawnY: spawn.y,
+                dir: 0, speed: config.gSpeed, moveAcc: 0, color: gInfo.color, type: gInfo.type,
+                isDead: false, respawnTimer: 0, warpCooldown: 0
+            };
+            for(let d=0; d<4; d++) {
+                if(canMoveGrid(ghost.x/TS, ghost.y/TS, d)) { ghost.dir = d; break; }
+            }
+            ghosts.push(ghost);
+        }
+    }
+
+    function canMoveGrid(gx, gy, d) {
+        let nx = gx; let ny = gy;
+        if(d===0) nx++; if(d===1) ny++; if(d===2) nx--; if(d===3) ny--;
+        if(nx < 0) nx = 18; if(nx > 18) nx = 0;
+        if(ny < 0 || ny > 20) return false; 
+        return currentMap[ny][nx] !== 1;
+    }
+
+    function updateEntities() {
+        frameCount++;
+        if(pacman.invincible > 0) pacman.invincible--;
+        if(pacman.isDisguised > 0) pacman.isDisguised--;
+        if(pacman.warpCooldown > 0) pacman.warpCooldown--;
+        if(pacman.boosterTimer > 0) {
+            pacman.boosterTimer--;
+            if (pacman.boosterTimer === 0) canvas.style.filter = 'none';
+        }
+
+        for(let spike of spikes) {
+            spike.timer++;
+            if(spike.timer > 120) { spike.active = !spike.active; spike.timer = 0; }
+            if(spike.active && pacman.invincible <= 0) {
+                let px = Math.round(pacman.x / TS); let py = Math.round(pacman.y / TS);
+                if(px === spike.c && py === spike.r) { takeDamage(false); return; }
+            }
+        }
+
+        let activeDir = getActiveDir();
+        let isAligned = (pacman.x % TS === 0 && pacman.y % TS === 0);
+        let isMoving = activeDir !== null || !isAligned;
+
+        if (isMoving) {
+            pacman.mouthOpen += 0.05 * pacman.mouthDir;
+            if (pacman.mouthOpen >= 0.4) { pacman.mouthOpen = 0.4; pacman.mouthDir = -1; }
+            else if (pacman.mouthOpen <= 0) { pacman.mouthOpen = 0; pacman.mouthDir = 1; }
+
+            let currentPacSpeed = pacman.boosterTimer > 0 ? pacman.speed * 1.6 : pacman.speed;
+            pacman.moveAcc += currentPacSpeed;
+            
+            while (pacman.moveAcc >= 1) {
+                pacman.moveAcc -= 1;
+                if (pacman.nextDir !== null && pacman.nextDir === (pacman.dir + 2) % 4) pacman.dir = pacman.nextDir;
+                if (pacman.x % TS === 0 && pacman.y % TS === 0) {
+                    let gx = Math.round(pacman.x / TS); let gy = Math.round(pacman.y / TS);
+                    if (pacman.warpCooldown <= 0 && portals.length === 2) {
+                        for (let i = 0; i < portals.length; i++) {
+                            if (gx === portals[i].c && gy === portals[i].r) {
+                                let other = portals[1 - i]; pacman.x = other.c * TS; pacman.y = other.r * TS;
+                                pacman.warpCooldown = 60; gx = other.c; gy = other.r; break;
+                            }
+                        }
+                    }
+                    if (activeDir === null) { pacman.moveAcc = 0; break; }
+                    if (pacman.nextDir !== null && canMoveGrid(gx, gy, pacman.nextDir)) pacman.dir = pacman.nextDir;
+                    if (!canMoveGrid(gx, gy, pacman.dir)) { pacman.moveAcc = 0; break; }
+                }
+                if (pacman.dir===0) pacman.x++; if (pacman.dir===1) pacman.y++;
+                if (pacman.dir===2) pacman.x--; if (pacman.dir===3) pacman.y--;
+                if (pacman.x < 0) pacman.x = 18 * TS; if (pacman.x > 18 * TS) pacman.x = 0;
+            }
+        }
+
+        let gx = Math.round(pacman.x / TS); let gy = Math.round(pacman.y / TS);
+        if (gx >= 0 && gx <= 18 && gy >= 0 && gy <= 20) {
+            if (currentMap[gy][gx] === 0) {
+                currentMap[gy][gx] = 2; score += 10; dotsLeft--;
+                if (dotsLeft === 0) { triggerStageClear(); return; }
+            } else if (currentMap[gy][gx] === 3) {
+                currentMap[gy][gx] = 2; score += 50; lives++;
+            } else if (currentMap[gy][gx] === 4) {
+                currentMap[gy][gx] = 2; score += 300;
+            } else if (currentMap[gy][gx] === 5) {
+                currentMap[gy][gx] = 2; score += 100; pacman.isDisguised = 300;
+            } else if (currentMap[gy][gx] === 6) {
+                currentMap[gy][gx] = 2; score += 200; pacman.boosterTimer = 300; 
+                canvas.style.filter = 'invert(1) hue-rotate(180deg)'; 
+            }
+        }
+
+        for (let g of ghosts) {
+            if (g.isDead) {
+                g.respawnTimer--;
+                if (g.respawnTimer <= 0 && g.type !== 'flee') {
+                    g.isDead = false; g.x = g.spawnX; g.y = g.spawnY;
+                    for(let d=0; d<4; d++) { if(canMoveGrid(g.x/TS, g.y/TS, d)) { g.dir = d; break; } }
+                }
+                continue;
+            }
+
+            if (g.type === 'aggro') {
+                let gcx = Math.round(g.x / TS); let gcy = Math.round(g.y / TS);
+                let onSpike = spikes.some(s => s.active && s.c === gcx && s.r === gcy);
+                if (onSpike) { g.isDead = true; g.respawnTimer = 120; continue; }
+            }
+
+            if(g.warpCooldown > 0) g.warpCooldown--;
+
+            let currentGSpeed = pacman.boosterTimer > 0 ? g.speed * 1.6 : g.speed;
+            g.moveAcc += currentGSpeed;
+            
+            while (g.moveAcc >= 1) {
+                g.moveAcc -= 1;
+                if (g.x % TS === 0 && g.y % TS === 0) {
+                    let gcx = Math.round(g.x / TS); let gcy = Math.round(g.y / TS);
+                    if (g.warpCooldown <= 0 && portals.length === 2) {
+                        for (let i = 0; i < portals.length; i++) {
+                            if (gcx === portals[i].c && gcy === portals[i].r) {
+                                let other = portals[1 - i]; g.x = other.c * TS; g.y = other.r * TS;
+                                g.warpCooldown = 60; gcx = other.c; gcy = other.r; break;
+                            }
+                        }
+                    }
+
+                    if (g.type === 'patrol') {
+                        let possibleDirs = [];
+                        for(let d=0; d<4; d++) {
+                            if (d === (g.dir + 2) % 4) continue;
+                            if (canMoveGrid(gcx, gcy, d)) possibleDirs.push(d);
+                        }
+                        if (possibleDirs.length === 0) g.dir = (g.dir + 2) % 4;
+                        else {
+                            if (possibleDirs.length > 1 && possibleDirs.includes(g.dir) && Math.random() < 0.4) {}
+                            else g.dir = possibleDirs[Math.floor(Math.random() * possibleDirs.length)];
+                        }
+                    } else if (g.type === 'flee') {
+                        let possibleDirs = [];
+                        for(let d=0; d<4; d++) {
+                            if (d === (g.dir + 2) % 4) continue;
+                            if (canMoveGrid(gcx, gcy, d)) possibleDirs.push(d);
+                        }
+                        if (possibleDirs.length === 0) g.dir = (g.dir + 2) % 4;
+                        else {
+                            let distToPacman = Math.abs(pacman.x - g.x) + Math.abs(pacman.y - g.y);
+                            if (distToPacman < 12 * TS) {
+                                let targetX = pacman.x / TS; let targetY = pacman.y / TS; let maxD = -1; let bestDirs = [];
+                                for(let d of possibleDirs) {
+                                    let nx = gcx; let ny = gcy;
+                                    if(d===0) nx++; if(d===1) ny++; if(d===2) nx--; if(d===3) ny--;
+                                    if(nx < 0) nx = 18; if(nx > 18) nx = 0;
+                                    let dist = (nx - targetX)**2 + (ny - targetY)**2;
+                                    if (dist > maxD) { maxD = dist; bestDirs = [d]; } else if (dist === maxD) bestDirs.push(d);
+                                }
+                                g.dir = bestDirs[Math.floor(Math.random() * bestDirs.length)];
+                            } else {
+                                g.dir = possibleDirs[Math.floor(Math.random() * possibleDirs.length)];
+                            }
+                        }
+                    } else { 
+                        let possibleDirs = [];
+                        for(let d=0; d<4; d++) {
+                            if (d === (g.dir + 2) % 4) continue;
+                            if (canMoveGrid(gcx, gcy, d)) {
+                                let nx = gcx; let ny = gcy;
+                                if(d===0) nx++; if(d===1) ny++; if(d===2) nx--; if(d===3) ny--;
+                                if(nx < 0) nx = 18; if(nx > 18) nx = 0;
+                                let blockedBySpike = false;
+                                for (let spike of spikes) { if (spike.active && spike.c === nx && spike.r === ny) { blockedBySpike = true; break; } }
+                                if (!blockedBySpike) possibleDirs.push(d);
+                            }
+                        }
+                        if (possibleDirs.length === 0) g.dir = (g.dir + 2) % 4;
+                        else {
+                            let distToPacman = Math.abs(pacman.x - g.x) + Math.abs(pacman.y - g.y);
+                            if (distToPacman < 8 * TS && pacman.isDisguised <= 0) {
+                                let targetX = pacman.x / TS; let targetY = pacman.y / TS; let minD = Infinity; let bestDirs = [];
+                                for(let d of possibleDirs) {
+                                    let nx = gcx; let ny = gcy;
+                                    if(d===0) nx++; if(d===1) ny++; if(d===2) nx--; if(d===3) ny--;
+                                    if(nx < 0) nx = 18; if(nx > 18) nx = 0;
+                                    let dist = (nx - targetX)**2 + (ny - targetY)**2;
+                                    if (dist < minD) { minD = dist; bestDirs = [d]; } else if (dist === minD) bestDirs.push(d);
+                                }
+                                g.dir = bestDirs[Math.floor(Math.random() * bestDirs.length)];
+                            } else {
+                                g.dir = possibleDirs[Math.floor(Math.random() * possibleDirs.length)];
+                            }
+                        }
+                    }
+                }
+                
+                if (g.dir===0) g.x++; if (g.dir===1) g.y++;
+                if (g.dir===2) g.x--; if (g.dir===3) g.y--;
+                if (g.x < 0) g.x = 18 * TS; if (g.x > 18 * TS) g.x = 0;
+            }
+        }
+
+        for (let g of ghosts) {
+            if (g.isDead) continue;
+            let dx = pacman.x - g.x; let dy = pacman.y - g.y;
+            if (Math.sqrt(dx*dx + dy*dy) < TS * 0.7) { 
+                if (g.type === 'flee') {
+                    g.isDead = true; g.respawnTimer = 999999;
+                    let gx = Math.round(g.x / TS); let gy = Math.round(g.y / TS);
+                    if(gx >= 0 && gx <= 18 && gy >= 0 && gy <= 20) {
+                        if(currentMap[gy][gx] === 0) dotsLeft--;
+                        currentMap[gy][gx] = (lives <= 1) ? 3 : 4;
+                    }
+                } else if (pacman.invincible <= 0) {
+                    if (g.type === 'aggro' && pacman.isDisguised > 0) continue;
+                    takeDamage(true); break; 
+                }
+            }
+        }
+    }
+
+    function takeDamage(resetPosition) {
+        lives--;
+        if (lives < 0) {
+            state = 'GAMEOVER'; 
+            setTimeout(() => { 
+                canvas.style.filter = 'none'; 
+                const fScore = document.getElementById('final-score');
+                if (fScore) fScore.innerText = score;
+                const fExp = document.getElementById('final-exp');
+                if (fExp) fExp.innerText = exp;
+                showScreen('game-over-modal'); 
+            }, 2000);
+        } else {
+            if (resetPosition) { state = 'READY'; resetPositions(); setTimeout(() => { if (state === 'READY') state = 'PLAYING'; }, 2000); } 
+            else { pacman.invincible = 60; }
+        }
+    }
+
+    function triggerStageClear() { state = 'CLEAR'; canvas.style.filter = 'none'; setTimeout(() => { showMathProblem(); }, 2000); }
+
+    /** 수학 & 룰렛 UI **/
+    function getGCD(a, b) { return b === 0 ? a : getGCD(b, a % b); }
+    function getLCM(a, b) { return (a * b) / getGCD(a, b); }
+
+    function showMathProblem() {
+        state = 'MATH_PROBLEM'; showScreen('math-modal');
+        const fb = document.getElementById('math-feedback');
+        if (fb) {
+            fb.innerText = ''; 
+            fb.className = "text-red-400 mb-6 text-sm font-bold kr-font h-4";
+        }
+        
+        // 매번 다른 문제 유형과 수치가 생성됨
+        const type = Math.random() < 0.5 ? 'reduce' : 'lcm'; 
+        currentMathType = type;
+        const qEl = document.getElementById('math-question'); 
+        const iEl = document.getElementById('math-input-container');
+
+        if (type === 'reduce') {
+            // 난수 범위 확대하여 더 다양한 문제 출제
+            let gcdVal = Math.floor(Math.random() * 8) + 2; // 2~9의 공약수
+            let a, b;
+            do { 
+                a = Math.floor(Math.random() * 8) + 1; // 1~8
+                b = Math.floor(Math.random() * 11) + 2; // 2~12
+            } while (a >= b || getGCD(a, b) !== 1);
+            
+            let num = a * gcdVal; let den = b * gcdVal; 
+            currentMathAnswer = { num: a, den: b };
+            
+            if (qEl) qEl.innerHTML = `다음 분수를 <b>기약분수</b>로 약분하세요:<br><br>
+                <div class="inline-flex flex-col items-center justify-center align-middle mt-2">
+                    <span class="text-4xl font-bold text-yellow-300 px-4 pb-1 border-b-4 border-yellow-300 leading-none">${num}</span>
+                    <span class="text-4xl font-bold text-yellow-300 px-4 pt-2 leading-none">${den}</span>
+                </div>`;
+            if (iEl) iEl.innerHTML = `<div class="flex flex-col items-center">
+                <input type="number" id="math-ans-num" class="w-20 h-10 text-center text-lg font-bold rounded outline-none border border-gray-400 bg-white" placeholder="분자">
+                <div class="w-24 h-[3px] bg-white my-2 rounded-full"></div>
+                <input type="number" id="math-ans-den" class="w-20 h-10 text-center text-lg font-bold rounded outline-none border border-gray-400 bg-white" placeholder="분모">
+            </div>`;
+        } else {
+            // 통분 난이도 다양화
+            let den1, den2;
+            do { 
+                den1 = Math.floor(Math.random() * 11) + 2; // 2~12
+                den2 = Math.floor(Math.random() * 11) + 2; 
+            } while (den1 === den2 || getLCM(den1, den2) > 60); // 너무 큰 수는 제외 (최대 60이하)
+            
+            let num1 = Math.floor(Math.random() * (den1 - 1)) + 1; 
+            let num2 = Math.floor(Math.random() * (den2 - 1)) + 1;
+            
+            let lcmVal = getLCM(den1, den2); 
+            currentMathAnswer = { lcm: lcmVal };
+            
+            if (qEl) qEl.innerHTML = `다음 두 분수를 통분할 때<br>가장 작은 <b>공통분모(최소공배수)</b>를 구하세요:<br><br>
+                <div class="flex justify-center items-center mt-2 space-x-5">
+                    <div class="inline-flex flex-col items-center justify-center align-middle">
+                        <span class="text-4xl font-bold text-yellow-300 px-3 pb-1 border-b-4 border-yellow-300 leading-none">${num1}</span>
+                        <span class="text-4xl font-bold text-yellow-300 px-3 pt-2 leading-none">${den1}</span>
+                    </div>
+                    <span class="text-3xl text-white font-bold pb-2">,</span>
+                    <div class="inline-flex flex-col items-center justify-center align-middle">
+                        <span class="text-4xl font-bold text-yellow-300 px-3 pb-1 border-b-4 border-yellow-300 leading-none">${num2}</span>
+                        <span class="text-4xl font-bold text-yellow-300 px-3 pt-2 leading-none">${den2}</span>
+                    </div>
+                </div>`;
+            if (iEl) iEl.innerHTML = `<input type="number" id="math-ans-lcm" class="w-28 h-12 text-center text-xl font-bold rounded outline-none border-2 border-blue-400 bg-white" placeholder="공통분모">`;
+        }
+        
+        // 입력창 초기화
+        setTimeout(() => {
+            const firstInput = document.querySelector('input[type="number"]');
+            if (firstInput) firstInput.focus();
+        }, 100);
+    }
+
+    function checkMathAnswer() {
+        const fb = document.getElementById('math-feedback');
+        if (currentMathType === 'reduce') {
+            const numAnsEl = document.getElementById('math-ans-num');
+            const denAnsEl = document.getElementById('math-ans-den');
+            if (!numAnsEl || !denAnsEl) return;
+            const numAns = parseInt(numAnsEl.value); 
+            const denAns = parseInt(denAnsEl.value);
+            if (numAns === currentMathAnswer.num && denAns === currentMathAnswer.den) mathSuccess(); 
+            else if (fb) fb.innerText = "틀렸습니다. 다시 계산해보세요!";
+        } else {
+            const lcmAnsEl = document.getElementById('math-ans-lcm');
+            if (!lcmAnsEl) return;
+            const lcmAns = parseInt(lcmAnsEl.value);
+            if (lcmAns === currentMathAnswer.lcm) mathSuccess(); 
+            else if (fb) fb.innerText = "틀렸습니다. 다시 계산해보세요!";
+        }
+    }
+
+    function mathSuccess() { 
+        const fb = document.getElementById('math-feedback');
+        if (currentStage === 8) {
+            silverCoins += 1;
+            if (fb) fb.innerText = "정답입니다! 8 스테이지 보상 은화(🪙) 1개 획득!"; 
+        } else {
+            exp += 1; 
+            if (fb) fb.innerText = "정답입니다! 경험치(EXP) +1 획득!"; 
+        }
+        if (fb) fb.className = "text-green-400 mb-6 text-lg font-bold kr-font h-4"; 
+        setTimeout(() => proceedAfterMath(), 1500); 
+    }
+    
+    function skipMathProblem() { proceedAfterMath(); }
+    
+    function proceedAfterMath() {
+        if (currentStage >= 8) { 
+            state = 'ALL_CLEAR'; 
+            canvas.style.filter = 'none';
+            const scoreEl = document.getElementById('clear-score');
+            if(scoreEl) scoreEl.innerText = score;
+            const expEl = document.getElementById('clear-exp');
+            if(expEl) expEl.innerText = exp;
+            const coinsEl = document.getElementById('clear-coins');
+            if(coinsEl) coinsEl.innerText = silverCoins;
+            showScreen('all-clear-modal'); 
+        }
+        else if (currentStage >= 4) { state = 'ROULETTE'; showScreen('roulette-modal'); resetRouletteUI(); }
+        else { showScreen(null); startStage(currentStage + 1); }
+    }
+
+    function resetRouletteUI() {
+        rouletteSpinning = false; rouletteResult = null; 
+        const spinBtn = document.getElementById('btn-spin-roulette');
+        if (spinBtn) spinBtn.classList.remove('hidden'); 
+        const nextBtn = document.getElementById('btn-next-stage-roulette');
+        if (nextBtn) nextBtn.classList.add('hidden');
+        
+        const strip = document.getElementById('roulette-strip');
+        if (strip) strip.style.transform = 'translateX(0px)'; 
+        
+        document.querySelectorAll('.roulette-item').forEach(item => item.classList.remove('active'));
+    }
+
+    function spinRoulette() {
+        if (rouletteSpinning) return; rouletteSpinning = true; 
+        const spinBtn = document.getElementById('btn-spin-roulette');
+        if (spinBtn) spinBtn.classList.add('hidden');
+        
+        let strip = document.getElementById('roulette-strip'); 
+        let items = document.querySelectorAll('.roulette-item');
+        let rIndex = Math.floor(Math.random() * ROULETTE_ITEMS.length) + ROULETTE_ITEMS.length;
+        
+        if (strip && strip.parentElement) {
+            let cOffset = (strip.parentElement.offsetWidth / 2) - 35; let finalPos = -(rIndex * 70) + cOffset;
+            strip.style.transition = 'transform 3s cubic-bezier(0.1, 0.7, 0.1, 1)'; 
+            strip.style.transform = `translateX(${finalPos}px)`;
+        }
+        
+        setTimeout(() => { 
+            rouletteSpinning = false; 
+            if (items[rIndex]) items[rIndex].classList.add('active'); 
+            score += 500; 
+            const nextBtn = document.getElementById('btn-next-stage-roulette');
+            if (nextBtn) nextBtn.classList.remove('hidden'); 
+        }, 3000);
+    }
+
+    /** 렌더링 **/
+    function drawMap() {
+        ctx.strokeStyle = STAGES[currentStage-1].color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+        for(let r=0; r<21; r++) { for(let c=0; c<19; c++) { if (currentMap[r][c] === 1) ctx.strokeRect(c*TS + 3, r*TS + MAP_OFFSET_Y + 3, TS - 6, TS - 6); } }
+        for(let p of portals) {
+            let cx = p.c * TS + TS/2; let cy = p.r * TS + TS/2 + MAP_OFFSET_Y;
+            ctx.strokeStyle = '#00FFFF'; ctx.lineWidth = 2; ctx.beginPath(); let pulse = Math.abs(Math.sin(frameCount * 0.05)) * 3;
+            ctx.arc(cx, cy, 6 + pulse, 0, Math.PI*2); ctx.stroke();
+            ctx.fillStyle = 'rgba(0, 255, 255, 0.3)'; ctx.beginPath(); ctx.arc(cx, cy, 6 + pulse, 0, Math.PI*2); ctx.fill();
+        }
+        for(let spike of spikes) {
+            let x = spike.c * TS; let y = spike.r * TS + MAP_OFFSET_Y; ctx.fillStyle = spike.active ? '#FF0000' : '#550000'; ctx.beginPath();
+            if(spike.active) { ctx.moveTo(x+TS/2, y+2); ctx.lineTo(x+TS-2, y+TS-2); ctx.lineTo(x+2, y+TS-2); }
+            else { ctx.moveTo(x+TS/2, y+TS-5); ctx.lineTo(x+TS-2, y+TS-2); ctx.lineTo(x+2, y+TS-2); }
+            ctx.fill();
+        }
+    }
+
+    function drawDots() {
+        for(let r=0; r<21; r++) {
+            for(let c=0; c<19; c++) {
+                let cx = c * TS + TS/2; let cy = r * TS + TS/2 + MAP_OFFSET_Y;
+                if (currentMap[r][c] === 0) {
+                    ctx.fillStyle = '#FFD700'; ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI*2); ctx.fill();
+                } else if (currentMap[r][c] === 3) {
+                    ctx.fillStyle = '#FF3333'; ctx.beginPath(); ctx.arc(cx - 3, cy - 2, 3.5, Math.PI, 0); ctx.arc(cx + 3, cy - 2, 3.5, Math.PI, 0); ctx.lineTo(cx, cy + 5); ctx.fill();
+                } else if (currentMap[r][c] === 4) {
+                    ctx.fillStyle = '#00FFFF'; ctx.beginPath(); ctx.moveTo(cx, cy - 4); ctx.lineTo(cx + 4, cy); ctx.lineTo(cx, cy + 4); ctx.lineTo(cx - 4, cy); ctx.fill();
+                } else if (currentMap[r][c] === 5) {
+                    ctx.fillStyle = '#8A2BE2'; ctx.beginPath(); ctx.arc(cx, cy + 1, 4, 0, Math.PI*2); ctx.fill();
+                    ctx.fillStyle = '#DDDDDD'; ctx.fillRect(cx - 1.5, cy - 5, 3, 4);
+                } else if (currentMap[r][c] === 6) {
+                    ctx.fillStyle = '#00FF00'; ctx.beginPath();
+                    ctx.moveTo(cx, cy - 6); ctx.lineTo(cx + 4, cy); ctx.lineTo(cx - 2, cy + 1); ctx.lineTo(cx, cy + 6); ctx.lineTo(cx - 4, cy); ctx.lineTo(cx + 2, cy - 1); ctx.fill();
+                }
+            }
+        }
+    }
+
+    function drawPacman(x, y, dir, mouth, radius) {
+        ctx.fillStyle = '#FFFF00'; ctx.beginPath(); let base = 0;
+        if (dir === 0) base = 0; else if (dir === 1) base = 0.5 * Math.PI; else if (dir === 2) base = Math.PI; else if (dir === 3) base = 1.5 * Math.PI;
+        let angle = mouth * Math.PI; ctx.arc(x, y, radius, base + angle, base + 2 * Math.PI - angle); ctx.lineTo(x, y); ctx.fill();
+    }
+
+    function drawGhost(x, y, color) {
+        ctx.fillStyle = color; ctx.beginPath(); let r = 8.5; ctx.arc(x, y-1, r, Math.PI, 0); 
+        ctx.lineTo(x + r, y + r + 1); ctx.lineTo(x + r*0.33, y + r - 2); ctx.lineTo(x - r*0.33, y + r + 1); ctx.lineTo(x - r, y + r - 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(x - 3, y - 3, 2.5, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(x + 3, y - 3, 2.5, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#0000AA'; ctx.beginPath(); ctx.arc(x - 3, y - 3, 1.2, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(x + 3, y - 3, 1.2, 0, Math.PI*2); ctx.fill();
+    }
+
+    function drawHUD() {
+        ctx.fillStyle = '#FFF'; ctx.font = '10px "Press Start 2P"'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText("SCORE", 10, 8); ctx.fillStyle = '#FFD700'; ctx.fillText(score, 10, 22);
+        ctx.fillStyle = '#FFF'; ctx.textAlign = 'center'; ctx.fillText("EXP", CANVAS_W / 2, 8); ctx.fillStyle = '#00FFFF'; ctx.fillText(exp, CANVAS_W / 2, 22);
+        ctx.fillStyle = '#FFF'; ctx.textAlign = 'right'; ctx.fillText("STAGE", CANVAS_W - 10, 8); ctx.fillStyle = '#FFD700'; ctx.fillText(currentStage, CANVAS_W - 10, 22);
+        let lifeY = CANVAS_H - 12; for(let i=0; i<lives; i++) drawPacman(20 + i*20, lifeY, 2, 0.2, 6);
+    }
+
+    function drawCenterText(text, color) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.8)'; ctx.fillRect(0, CANVAS_H / 2 - 25, CANVAS_W, 50);
+        ctx.fillStyle = color; ctx.font = '16px "Press Start 2P"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, CANVAS_W / 2, CANVAS_H / 2 + 2); 
+    }
+
+    function drawEntities() {
+        if (pacman.invincible <= 0 || Math.floor(frameCount / 5) % 2 === 0) {
+            if (pacman.isDisguised > 0) {
+                drawGhost(pacman.x + TS/2, pacman.y + TS/2 + MAP_OFFSET_Y, '#FF0000');
+                ctx.strokeStyle = 'rgba(255, 255, 0, 0.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pacman.x + TS/2, pacman.y + TS/2 + MAP_OFFSET_Y, 11, 0, Math.PI*2); ctx.stroke();
+            } else { drawPacman(pacman.x + TS/2, pacman.y + TS/2 + MAP_OFFSET_Y, pacman.dir, pacman.mouthOpen, 7.5); }
+        }
+        for (let g of ghosts) if (!g.isDead) drawGhost(g.x + TS/2, g.y + TS/2 + MAP_OFFSET_Y, g.color);
+    }
+
+    /** 루프 **/
+    function loop() {
+        requestAnimationFrame(loop);
+        if (state === 'MENU' || state === 'ROULETTE' || state === 'MATH_PROBLEM') return;
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        drawMap(); drawDots(); drawHUD();
+        if (state === 'READY') { drawEntities(); drawCenterText("READY!", "#FFFF00"); } 
+        else if (state === 'PLAYING') { updateEntities(); drawEntities(); } 
+        else if (state === 'PAUSE') { drawEntities(); drawCenterText("PAUSED", "#AAAAAA"); } 
+        else if (state === 'GAMEOVER') { drawEntities(); drawCenterText("GAME OVER", "#FF0000"); } 
+        else if (state === 'CLEAR') { drawEntities(); drawCenterText("STAGE CLEAR!", "#00FF00"); } 
+        else if (state === 'ALL_CLEAR') { drawEntities(); drawCenterText("ALL CLEAR WIN!!", "#00FFFF"); }
+    }
+    requestAnimationFrame(loop);
+</script>
+</body>
+</html>

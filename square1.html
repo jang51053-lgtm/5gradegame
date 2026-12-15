@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>직사각형 넓이 구하기</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 구글 폰트 (단정하고 가독성 높은 Noto Sans KR 사용) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Confetti 효과 라이브러리 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #e2e8f0; /* 차분한 회색 배경 */
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* 1cm² 타일 스타일 (실제 플라스틱 교구 느낌의 각진 형태) */
+        .tile {
+            width: 40px;
+            height: 40px;
+            box-sizing: border-box; /* 타일 사이의 틈이 생기지 않도록 테두리 포함 */
+            background-color: #fbbf24; /* 단단한 노란색 */
+            /* 테두리를 box-shadow로 변경하여 레이아웃 공간(픽셀)을 차지하지 않게 함 */
+            /* 플라스틱 윗면이 튀어나온 듯한 3D 베벨 효과 함께 적용 */
+            box-shadow: inset 0 0 0 1px #b45309, inset 2px 2px 0px rgba(255, 255, 255, 0.4), inset -2px -2px 0px rgba(0, 0, 0, 0.1), 2px 2px 4px rgba(0,0,0,0.2);
+            cursor: grab;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #78350f;
+            position: absolute;
+            z-index: 10;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        /* 드래그 중인 타일 */
+        .tile:active, .tile.dragging {
+            cursor: grabbing;
+            transform: scale(1.05);
+            z-index: 50;
+            box-shadow: inset 0 0 0 1px #b45309, inset 2px 2px 0px rgba(255, 255, 255, 0.4), inset -2px -2px 0px rgba(0, 0, 0, 0.1), 5px 5px 10px rgba(0,0,0,0.3);
+        }
+
+        /* 그리드 안에 안착된 타일 */
+        .tile.in-grid {
+            position: static;
+            width: 100%; /* 셀 공간을 완벽하게 꽉 채우도록 변경 */
+            height: 100%;
+            cursor: default;
+            /* 틈을 완전히 없애기 위해 시각적으로 아주 미세하게 확대하여 겹치게 함 (시각적 해결) */
+            transform: scale(1.03); 
+            z-index: 1;
+            /* 안착되었을 때는 그림자를 줄여 바닥에 붙은 느낌 강조 */
+            box-shadow: inset 0 0 0 1px #b45309, inset 1px 1px 0px rgba(255, 255, 255, 0.4), inset -1px -1px 0px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 완성된 줄 강조 (교육적 피드백) */
+        .tile.row-completed { background-color: #6ee7b7; box-shadow: inset 0 0 0 1px #047857, inset 1px 1px 0px rgba(255, 255, 255, 0.4), inset -1px -1px 0px rgba(0, 0, 0, 0.1); color: #064e3b; }
+        .tile.col-completed { background-color: #93c5fd; box-shadow: inset 0 0 0 1px #1d4ed8, inset 1px 1px 0px rgba(255, 255, 255, 0.4), inset -1px -1px 0px rgba(0, 0, 0, 0.1); color: #1e3a8a; }
+        .tile.both-completed { background-color: #c4b5fd; box-shadow: inset 0 0 0 1px #6d28d9, inset 1px 1px 0px rgba(255, 255, 255, 0.4), inset -1px -1px 0px rgba(0, 0, 0, 0.1); color: #4c1d95; }
+
+        /* 팔레트 (타일 보관함) */
+        #palette {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            border: 2px dashed #94a3b8;
+            background-color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 목표 직사각형 영역 (실제 카드 이미지 배경) */
+        #target-rect {
+            display: grid;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.15);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px; /* 실제 카드와 유사한 약간의 둥근 모서리 */
+        }
+
+        /* 그리드의 각 셀 (희미한 점선으로 칸 구분) */
+        .grid-cell {
+            width: 40px;
+            height: 40px;
+            /* border 대신 outline을 써서 타일이 들어갈 내부 크기(40px)를 깎아먹지 않도록 수정 */
+            outline: 1px dashed rgba(148, 163, 184, 0.4);
+            outline-offset: -1px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 애니메이션 */
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        .pop-anim { animation: popIn 0.2s ease-out forwards; }
+
+        @keyframes highlight {
+            0% { background-color: #fef08a; }
+            100% { background-color: transparent; }
+        }
+        .highlight-anim { animation: highlight 1s ease-out; }
+
+        /* 탭 활성/비활성 스타일 */
+        .tab-active { background-color: #1e293b; color: white; }
+        .tab-inactive { background-color: #cbd5e1; color: #475569; cursor: pointer; }
+        .tab-inactive:hover { background-color: #94a3b8; color: white; }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 0; }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center py-6 px-4 text-slate-800">
+
+    <!-- 헤더 -->
+    <header class="text-center mb-6 w-full max-w-5xl">
+        <h1 class="text-3xl font-black text-slate-800 mb-2 tracking-tight">직사각형 넓이 구하기</h1>
+        <p class="text-base text-slate-600 font-medium">1cm² 교구를 이용하여 넓이의 개념을 학습해 봅시다.</p>
+    </header>
+
+    <main class="flex flex-col w-full max-w-5xl gap-4">
+        
+        <!-- 상단 탭 (단계 선택) -->
+        <div class="flex w-full overflow-hidden rounded border border-slate-300 shadow-sm">
+            <div id="tab-stage1" class="flex-1 py-3 text-center font-bold text-sm md:text-base transition-colors tab-active">
+                1단계: 크기 지정 및 기초 채우기
+            </div>
+            <div id="tab-stage2" class="flex-1 py-3 text-center font-bold text-sm md:text-base transition-colors tab-inactive">
+                2단계: 모양 선택 및 줄 단위 붙여넣기
+            </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-4 items-start w-full">
+            
+            <!-- 왼쪽 패널: 컨트롤 도구 -->
+            <section class="flex flex-col gap-4 w-full lg:w-1/3">
+                
+                <!-- 설정 카드 -->
+                <div class="bg-white p-5 shadow-sm border border-slate-200 rounded">
+                    <h2 class="text-lg font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100" id="controls-title">
+                        직사각형 크기 설정
+                    </h2>
+                    
+                    <!-- 1단계 전용 컨트롤: 가로/세로 직접 입력 -->
+                    <div id="stage1-controls" class="space-y-4">
+                        <div class="flex items-center justify-between bg-slate-50 p-2 border border-slate-200 rounded">
+                            <label for="width-input" class="font-bold text-slate-700 text-sm">가로 (cm)</label>
+                            <input type="number" id="width-input" min="1" max="15" value="8" class="w-16 h-8 text-center border border-slate-300 rounded focus:outline-none focus:border-slate-500 font-bold">
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-50 p-2 border border-slate-200 rounded">
+                            <label for="height-input" class="font-bold text-slate-700 text-sm">세로 (cm)</label>
+                            <input type="number" id="height-input" min="1" max="10" value="5" class="w-16 h-8 text-center border border-slate-300 rounded focus:outline-none focus:border-slate-500 font-bold">
+                        </div>
+                        <button id="apply-size-btn" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-4 rounded transition-colors text-sm">
+                            크기 적용
+                        </button>
+                    </div>
+
+                    <!-- 2단계 전용 컨트롤: 모양 프리셋 선택 -->
+                    <div id="stage2-controls" class="space-y-4 hidden">
+                        <div class="flex flex-col gap-2">
+                            <label for="shape-select" class="font-bold text-slate-700 text-sm">알아볼 카드 모양을 선택하세요</label>
+                            <select id="shape-select" class="w-full p-2 border border-slate-300 rounded bg-slate-50 focus:outline-none focus:border-slate-500 font-bold text-slate-700">
+                                <option value="9,5">명함 (가로 9cm × 세로 5cm)</option>
+                                <option value="5,8">포토카드 (가로 5cm × 세로 8cm)</option>
+                                <option value="6,9">트럼프카드 (가로 6cm × 세로 9cm)</option>
+                                <option value="7,7">정사각형 종이 (가로 7cm × 세로 7cm)</option>
+                            </select>
+                        </div>
+                        <p class="text-xs text-slate-500 bg-blue-50 p-2 rounded border border-blue-100">
+                            💡 가로 한 줄이나 세로 한 줄을 완성하면 붙여넣기 기능을 사용할 수 있습니다.
+                        </p>
+                    </div>
+                    
+                    <button id="reset-btn" class="w-full mt-2 bg-white border-2 border-slate-200 hover:bg-slate-50 text-slate-600 font-bold py-2 px-4 rounded transition-colors text-sm">
+                        비우기 (다시 하기)
+                    </button>
+                </div>
+
+                <!-- 모형 보관함 및 복사 액션 영역 -->
+                <div class="bg-white p-5 shadow-sm border border-slate-200 rounded flex flex-col items-center">
+                    <h2 class="text-sm font-bold text-slate-500 mb-4 uppercase tracking-wider">1cm² 단위 넓이 교구</h2>
+                    
+                    <div id="palette" class="mb-3 hover:border-slate-500 transition-colors">
+                        <!-- 기본 타일 렌더링 위치 -->
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4 text-center">교구를 드래그하여<br>카드 위에 올려놓으세요.</p>
+                </div>
+            </section>
+
+            <!-- 오른쪽 패널: 보드 영역 -->
+            <section class="flex flex-col w-full lg:w-2/3">
+                
+                <!-- 점수판 (상태 표시) -->
+                <div class="bg-white p-4 shadow-sm border border-slate-200 rounded mb-4 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">놓인 교구 개수</p>
+                        <p class="text-2xl font-black text-slate-800"><span id="count-display">0</span> <span class="text-base text-slate-500 font-bold">개</span></p>
+                    </div>
+                    <div class="w-px h-10 bg-slate-200 hidden sm:block"></div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">구해진 넓이</p>
+                        <p class="text-2xl font-black text-slate-800"><span id="area-display">0</span> <span class="text-base text-slate-500 font-bold">cm²</span></p>
+                    </div>
+                    
+                    <!-- 1단계에서 완료 시 '다음 단계로' 유도 버튼 -->
+                    <button id="next-stage-btn" class="hidden ml-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded shadow-md transition-all text-sm animate-pulse">
+                        2단계로 넘어가기 &rarr;
+                    </button>
+                </div>
+
+                <!-- 공식 도출 패널 (2단계 전용) -->
+                <div id="formula-panel" class="hidden w-full bg-indigo-50 border-2 border-indigo-200 rounded p-4 mb-4 shadow-sm transition-all duration-300">
+                    <h3 class="text-indigo-800 font-black mb-2 text-center text-lg">💡 넓이 구하는 공식 발견하기</h3>
+                    <p id="formula-desc" class="text-center text-slate-700 font-bold mb-3">가로 또는 세로 한 줄을 1cm² 교구로 가득 채워보세요!</p>
+                    
+                    <div id="copy-action-buttons" class="flex flex-wrap gap-2 justify-center hidden mb-3">
+                        <button id="copy-row-btn" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 px-4 rounded shadow transition-colors flex items-center gap-2">
+                            <span id="copy-row-text">가로 한 줄 붙여넣기</span>
+                        </button>
+                        <button id="copy-col-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded shadow transition-colors flex items-center gap-2">
+                            <span id="copy-col-text">세로 한 줄 붙여넣기</span>
+                        </button>
+                    </div>
+                    
+                    <div id="current-formula" class="text-center text-xl sm:text-2xl font-black text-indigo-600 hidden bg-white py-2 rounded border border-indigo-100">
+                        <!-- 공식 표시 영역 -->
+                    </div>
+                </div>
+
+                <!-- 직사각형 작업 보드 -->
+                <div class="bg-slate-300 p-8 shadow-inner border border-slate-400 rounded w-full flex justify-center items-center overflow-x-auto min-h-[400px]">
+                    
+                    <div class="relative inline-block mt-6 ml-6">
+                        <!-- 가로 치수선 -->
+                        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-full pb-2 flex flex-col items-center w-full">
+                            <div class="text-sm font-bold text-slate-800 mb-1 z-10">
+                                가로 <span id="label-width">8</span> cm
+                            </div>
+                            <div class="w-full border-t border-slate-600 relative">
+                                <div class="absolute left-0 top-1/2 transform -translate-y-1/2 w-0.5 h-2 bg-slate-600"></div>
+                                <div class="absolute right-0 top-1/2 transform -translate-y-1/2 w-0.5 h-2 bg-slate-600"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- 세로 치수선 -->
+                        <div class="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-full pr-2 flex flex-row items-center h-full">
+                            <div class="h-full border-l border-slate-600 relative mr-1">
+                                <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-2 h-0.5 bg-slate-600"></div>
+                                <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-2 h-0.5 bg-slate-600"></div>
+                            </div>
+                            <div class="text-sm font-bold text-slate-800 transform -rotate-90 origin-right whitespace-nowrap z-10 mr-4">
+                                세로 <span id="label-height">5</span> cm
+                            </div>
+                        </div>
+                        
+                        <!-- 실제 카드가 렌더링되는 그리드 -->
+                        <div id="target-rect">
+                            <!-- JS를 통해 동적 셀 생성 -->
+                        </div>
+
+                        <!-- 완성 축하 오버레이 -->
+                        <div id="success-overlay" class="absolute inset-0 bg-white/90 backdrop-blur-sm z-20 flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 rounded border-2 border-emerald-500">
+                            <div class="text-4xl mb-2">🎉</div>
+                            <h3 class="text-xl font-black text-emerald-700 mb-1">완성입니다!</h3>
+                            <p class="text-lg font-bold text-slate-800">
+                                <span id="msg-width"></span> × <span id="msg-height"></span> = <span id="msg-area" class="text-2xl text-emerald-600"></span> cm²
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM 참조
+            const palette = document.getElementById('palette');
+            const targetRect = document.getElementById('target-rect');
+            const countDisplay = document.getElementById('count-display');
+            const areaDisplay = document.getElementById('area-display');
+            
+            // 컨트롤 및 탭
+            const tabStage1 = document.getElementById('tab-stage1');
+            const tabStage2 = document.getElementById('tab-stage2');
+            const stage1Controls = document.getElementById('stage1-controls');
+            const stage2Controls = document.getElementById('stage2-controls');
+            const controlsTitle = document.getElementById('controls-title');
+            
+            // 입력 및 버튼
+            const widthInput = document.getElementById('width-input');
+            const heightInput = document.getElementById('height-input');
+            const applySizeBtn = document.getElementById('apply-size-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const shapeSelect = document.getElementById('shape-select');
+            const nextStageBtn = document.getElementById('next-stage-btn');
+            
+            // 복사(붙여넣기) 및 공식 도출 도구
+            const formulaPanel = document.getElementById('formula-panel');
+            const formulaDesc = document.getElementById('formula-desc');
+            const copyActionButtons = document.getElementById('copy-action-buttons');
+            const copyRowBtn = document.getElementById('copy-row-btn');
+            const copyColBtn = document.getElementById('copy-col-btn');
+            const copyRowText = document.getElementById('copy-row-text');
+            const copyColText = document.getElementById('copy-col-text');
+            const currentFormula = document.getElementById('current-formula');
+
+            // 라벨 및 결과
+            const labelWidth = document.getElementById('label-width');
+            const labelHeight = document.getElementById('label-height');
+            const successOverlay = document.getElementById('success-overlay');
+            const msgWidth = document.getElementById('msg-width');
+            const msgHeight = document.getElementById('msg-height');
+            const msgArea = document.getElementById('msg-area');
+
+            // 전역 상태 변수
+            let currentStage = 1; // 1 or 2
+            let currentWidth = 8;
+            let currentHeight = 5;
+            let totalCells = currentWidth * currentHeight;
+            let filledCount = 0;
+            const TILE_SIZE = 40; 
+            
+            // 줄 완성 여부 캐싱 (붙여넣기 활성화용)
+            let hasCompletedRow = false;
+            let hasCompletedCol = false;
+
+            // 드래그 상태 관리
+            let activeDraggable = null;
+            let offsetX = 0;
+            let offsetY = 0;
+            let isDragging = false;
+
+            // 탭 전환 로직
+            function switchStage(stage) {
+                currentStage = stage;
+                if (stage === 1) {
+                    tabStage1.className = 'flex-1 py-3 text-center font-bold text-sm md:text-base transition-colors tab-active';
+                    tabStage2.className = 'flex-1 py-3 text-center font-bold text-sm md:text-base transition-colors tab-inactive';
+                    stage1Controls.classList.remove('hidden');
+                    stage2Controls.classList.add('hidden');
+                    formulaPanel.classList.add('hidden');
+                    controlsTitle.textContent = "직사각형 크기 직접 설정";
+                    
+                    // 1단계 배경: 제공된 실생활 카드 이미지
+                    targetRect.style.backgroundImage = "url('https://i.imgur.com/VlrKLJG.png')";
+                    targetRect.style.backgroundSize = "100% 100%";
+                    targetRect.style.backgroundRepeat = "no-repeat";
+                    targetRect.style.backgroundPosition = "center";
+                    
+                    applySize(); // 1단계 값으로 리셋
+                } else {
+                    tabStage1.className = 'flex-1 py-3 text-center font-bold text-sm md:text-base transition-colors tab-inactive';
+                    tabStage2.className = 'flex-1 py-3 text-center font-bold text-sm md:text-base transition-colors tab-active';
+                    stage1Controls.classList.add('hidden');
+                    stage2Controls.classList.remove('hidden');
+                    formulaPanel.classList.remove('hidden');
+                    controlsTitle.textContent = "실생활 모양 선택";
+                    nextStageBtn.classList.add('hidden');
+                    
+                    // 2단계 배경: 종이/카드 질감 패턴
+                    targetRect.style.backgroundImage = "url('https://www.transparenttextures.com/patterns/clean-gray-paper.png')";
+                    targetRect.style.backgroundSize = "auto";
+                    targetRect.style.backgroundRepeat = "repeat";
+                    
+                    applyPresetShape(); // 2단계 값으로 리셋
+                }
+            }
+
+            tabStage1.addEventListener('click', () => switchStage(1));
+            tabStage2.addEventListener('click', () => switchStage(2));
+            nextStageBtn.addEventListener('click', () => switchStage(2));
+
+            // 보드 렌더링
+            function createGrid(width, height) {
+                targetRect.innerHTML = '';
+                targetRect.style.gridTemplateColumns = `repeat(${width}, ${TILE_SIZE}px)`;
+                targetRect.style.gridTemplateRows = `repeat(${height}, ${TILE_SIZE}px)`;
+                
+                labelWidth.textContent = width;
+                labelHeight.textContent = height;
+
+                for (let i = 0; i < width * height; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'grid-cell';
+                    cell.dataset.index = i;
+                    cell.dataset.filled = 'false';
+                    targetRect.appendChild(cell);
+                }
+            }
+
+            // 팔레트 타일 보충
+            function spawnTileInPalette() {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.textContent = '1cm²';
+                
+                // 이벤트 바인딩
+                tile.addEventListener('mousedown', startDrag);
+                tile.addEventListener('touchstart', startDrag, { passive: false });
+                
+                palette.appendChild(tile);
+            }
+
+            // 상태 점검 (완료 체크, 복사 버튼 활성화)
+            function updateState() {
+                countDisplay.textContent = filledCount;
+                areaDisplay.textContent = filledCount;
+                
+                // 완성 시
+                if (filledCount === totalCells && totalCells > 0) {
+                    msgWidth.textContent = currentWidth;
+                    msgHeight.textContent = currentHeight;
+                    msgArea.textContent = totalCells;
+                    
+                    successOverlay.classList.remove('opacity-0', 'pointer-events-none');
+                    triggerConfetti();
+
+                    // 1단계 클리어 시 2단계 유도 버튼 표시
+                    if (currentStage === 1) {
+                        nextStageBtn.classList.remove('hidden');
+                    }
+                } else {
+                    successOverlay.classList.add('opacity-0', 'pointer-events-none');
+                    nextStageBtn.classList.add('hidden');
+                }
+                
+                // 줄 완성 상태에 따라 복사 버튼 및 공식 텍스트 활성화
+                evaluateCopyButtons();
+            }
+
+            // 복사(붙여넣기) 버튼 활성/비활성 및 공식 텍스트 평가
+            function evaluateCopyButtons() {
+                if (currentStage !== 2) return;
+                
+                const canAddRow = getFirstEmptyRowIndex() !== -1;
+                const canAddCol = getFirstEmptyColIndex() !== -1;
+
+                // 채워진 줄 수 계산 (공식 도출용)
+                let fullRows = 0;
+                for (let r = 0; r < currentHeight; r++) {
+                    let isRowComplete = true;
+                    for (let c = 0; c < currentWidth; c++) {
+                        if (targetRect.children[r * currentWidth + c].dataset.filled === 'false') isRowComplete = false;
+                    }
+                    if (isRowComplete) fullRows++;
+                }
+                
+                let fullCols = 0;
+                for (let c = 0; c < currentWidth; c++) {
+                    let isColComplete = true;
+                    for (let r = 0; r < currentHeight; r++) {
+                        if (targetRect.children[r * currentWidth + c].dataset.filled === 'false') isColComplete = false;
+                    }
+                    if (isColComplete) fullCols++;
+                }
+
+                const isCompleted = (filledCount === totalCells && totalCells > 0);
+
+                if (isCompleted) {
+                    formulaDesc.textContent = "🎉 직사각형의 넓이를 구하는 공식을 완성했습니다!";
+                    copyActionButtons.classList.add('hidden');
+                    currentFormula.classList.remove('hidden');
+                    currentFormula.innerHTML = `<span class="text-slate-600 text-lg">직사각형의 넓이 =</span> <span class="text-rose-500">가로(${currentWidth})</span> × <span class="text-blue-500">세로(${currentHeight})</span> = <span class="text-indigo-700">${totalCells} cm²</span>`;
+                    return;
+                }
+
+                if (hasCompletedRow || hasCompletedCol) {
+                    copyActionButtons.classList.remove('hidden');
+                    currentFormula.classList.remove('hidden');
+                    
+                    let descText = "";
+                    let formulaHtml = "";
+
+                    // Show row paste if row is complete and space available
+                    if (hasCompletedRow && canAddRow) {
+                        copyRowBtn.style.display = 'flex';
+                        copyRowText.textContent = `가로 ${currentWidth}개씩 1줄 붙여넣기`;
+                        descText = "가로 한 줄이 완성되었어요! 덧셈 대신 곱셈으로 빠르게 채워볼까요?";
+                        formulaHtml = `<span class="text-rose-500">가로 ${currentWidth}개</span> × <span class="text-slate-600">${fullRows}줄</span> = <span class="text-indigo-600">${currentWidth * fullRows}개</span>`;
+                    } else {
+                        copyRowBtn.style.display = 'none';
+                    }
+
+                    // Show col paste if col is complete and space available
+                    if (hasCompletedCol && canAddCol) {
+                        copyColBtn.style.display = 'flex';
+                        copyColText.textContent = `세로 ${currentHeight}개씩 1줄 붙여넣기`;
+                        if(!descText) descText = "세로 한 줄이 완성되었어요! 덧셈 대신 곱셈으로 빠르게 채워볼까요?";
+                        if(!formulaHtml) formulaHtml = `<span class="text-blue-500">세로 ${currentHeight}개</span> × <span class="text-slate-600">${fullCols}줄</span> = <span class="text-indigo-600">${currentHeight * fullCols}개</span>`;
+                    } else {
+                        copyColBtn.style.display = 'none';
+                    }
+
+                    formulaDesc.textContent = descText;
+                    currentFormula.innerHTML = formulaHtml;
+
+                } else {
+                    // Neither complete
+                    copyActionButtons.classList.add('hidden');
+                    currentFormula.classList.add('hidden');
+                    formulaDesc.textContent = "가로 또는 세로 한 줄을 1cm² 교구로 가득 채워보세요!";
+                }
+            }
+
+            function triggerConfetti() {
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 100,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#fcd34d', '#34d399', '#60a5fa']
+                    });
+                }
+            }
+
+            // 초기화
+            function reset() {
+                filledCount = 0;
+                hasCompletedRow = false;
+                hasCompletedCol = false;
+                createGrid(currentWidth, currentHeight);
+                palette.innerHTML = ''; 
+                spawnTileInPalette(); 
+                updateState();
+            }
+
+            // 1단계 수동 크기 적용
+            function applySize() {
+                let w = parseInt(widthInput.value);
+                let h = parseInt(heightInput.value);
+                
+                w = isNaN(w) || w < 1 ? 1 : (w > 15 ? 15 : w);
+                h = isNaN(h) || h < 1 ? 1 : (h > 10 ? 10 : h);
+                
+                widthInput.value = w;
+                heightInput.value = h;
+                
+                currentWidth = w;
+                currentHeight = h;
+                totalCells = w * h;
+                
+                reset();
+            }
+
+            // 2단계 프리셋 도형 적용
+            function applyPresetShape() {
+                const dims = shapeSelect.value.split(',');
+                currentWidth = parseInt(dims[0]);
+                currentHeight = parseInt(dims[1]);
+                totalCells = currentWidth * currentHeight;
+                reset();
+            }
+
+            applySizeBtn.addEventListener('click', applySize);
+            resetBtn.addEventListener('click', () => {
+                if(currentStage === 1) applySize();
+                else applyPresetShape();
+            });
+            shapeSelect.addEventListener('change', applyPresetShape);
+
+            function startDrag(e) {
+                if (e.target.classList.contains('in-grid')) return;
+                if (e.type === 'touchstart') e.preventDefault();
+
+                activeDraggable = e.target;
+                isDragging = true;
+                activeDraggable.classList.add('dragging');
+                
+                const clientX = e.type === 'mousedown' ? e.clientX : e.touches[0].clientX;
+                const clientY = e.type === 'mousedown' ? e.clientY : e.touches[0].clientY;
+
+                const rect = activeDraggable.getBoundingClientRect();
+                offsetX = clientX - rect.left;
+                offsetY = clientY - rect.top;
+
+                activeDraggable.style.position = 'fixed';
+                moveElement(clientX, clientY);
+                document.body.appendChild(activeDraggable);
+
+                spawnTileInPalette();
+
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('mouseup', endDrag);
+                document.addEventListener('touchmove', drag, { passive: false });
+                document.addEventListener('touchend', endDrag);
+            }
+
+            function drag(e) {
+                if (!isDragging || !activeDraggable) return;
+                if (e.type === 'touchmove') e.preventDefault();
+
+                const clientX = e.type === 'mousemove' ? e.clientX : e.touches[0].clientX;
+                const clientY = e.type === 'mousemove' ? e.clientY : e.touches[0].clientY;
+
+                moveElement(clientX, clientY);
+            }
+
+            function moveElement(clientX, clientY) {
+                activeDraggable.style.left = `${clientX - offsetX}px`;
+                activeDraggable.style.top = `${clientY - offsetY}px`;
+            }
+
+            function endDrag(e) {
+                if (!isDragging || !activeDraggable) return;
+                isDragging = false;
+                activeDraggable.classList.remove('dragging');
+
+                const clientX = e.type === 'mouseup' ? e.clientX : e.changedTouches[0].clientX;
+                const clientY = e.type === 'mouseup' ? e.clientY : e.changedTouches[0].clientY;
+
+                activeDraggable.style.display = 'none';
+                const elemBelow = document.elementFromPoint(clientX, clientY);
+                activeDraggable.style.display = 'flex';
+
+                let placed = false;
+                let targetCell = null;
+
+                if (elemBelow) {
+                    if (elemBelow.classList.contains('grid-cell')) {
+                        targetCell = elemBelow;
+                    } else if (elemBelow.closest('.grid-cell')) {
+                        targetCell = elemBelow.closest('.grid-cell');
+                    }
+                }
+
+                if (targetCell && targetCell.dataset.filled === 'false') {
+                    placeTileInCell(targetCell, activeDraggable);
+                    placed = true;
+                }
+
+                if (!placed) {
+                    activeDraggable.style.transform = 'scale(0)';
+                    activeDraggable.style.opacity = '0';
+                    setTimeout(() => { if(activeDraggable) activeDraggable.remove(); }, 200);
+                } else {
+                    activeDraggable.remove(); // 원본 제거하고 복제본이 cell에 들어감
+                }
+
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', endDrag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('touchend', endDrag);
+                activeDraggable = null;
+            }
+
+            // 타일을 특정 셀에 논리적/시각적으로 배치
+            function placeTileInCell(cell, originalTile = null) {
+                if (cell.dataset.filled === 'true') return;
+
+                cell.dataset.filled = 'true';
+                
+                const tile = document.createElement('div');
+                tile.className = 'tile in-grid pop-anim';
+                tile.textContent = '1cm²';
+                
+                cell.appendChild(tile);
+
+                filledCount++;
+                checkLinesCompletion();
+                updateState();
+            }
+
+            // 가로/세로 완성 여부 판단 (스타일 변경 및 상태 갱신)
+            function checkLinesCompletion() {
+                const completedRows = new Set();
+                const completedCols = new Set();
+                
+                hasCompletedRow = false;
+                hasCompletedCol = false;
+
+                // 행 단위 검사
+                for (let r = 0; r < currentHeight; r++) {
+                    let isRowComplete = true;
+                    for (let c = 0; c < currentWidth; c++) {
+                        const index = r * currentWidth + c;
+                        const cell = targetRect.querySelector(`[data-index="${index}"]`);
+                        if (cell.dataset.filled === 'false') {
+                            isRowComplete = false;
+                            break;
+                        }
+                    }
+                    if (isRowComplete) {
+                        completedRows.add(r);
+                        hasCompletedRow = true;
+                    }
+                }
+
+                // 열 단위 검사
+                for (let c = 0; c < currentWidth; c++) {
+                    let isColComplete = true;
+                    for (let r = 0; r < currentHeight; r++) {
+                        const index = r * currentWidth + c;
+                        const cell = targetRect.querySelector(`[data-index="${index}"]`);
+                        if (cell.dataset.filled === 'false') {
+                            isColComplete = false;
+                            break;
+                        }
+                    }
+                    if (isColComplete) {
+                        completedCols.add(c);
+                        hasCompletedCol = true;
+                    }
+                }
+
+                // 색상 클래스 적용
+                for (let r = 0; r < currentHeight; r++) {
+                    for (let c = 0; c < currentWidth; c++) {
+                        const index = r * currentWidth + c;
+                        const cell = targetRect.querySelector(`[data-index="${index}"]`);
+                        const tile = cell.querySelector('.tile');
+                        
+                        if (tile) {
+                            const isRow = completedRows.has(r);
+                            const isCol = completedCols.has(c);
+                            
+                            tile.classList.remove('row-completed', 'col-completed', 'both-completed');
+                            
+                            if (isRow && isCol) tile.classList.add('both-completed');
+                            else if (isRow) tile.classList.add('row-completed');
+                            else if (isCol) tile.classList.add('col-completed');
+                        }
+                    }
+                }
+            }
+
+            // 가장 먼저 비어있는 행(가로줄) 인덱스 찾기 (단 하나라도 비어있으면 대상)
+            function getFirstEmptyRowIndex() {
+                for (let r = 0; r < currentHeight; r++) {
+                    let isCompletelyFull = true;
+                    for (let c = 0; c < currentWidth; c++) {
+                        const idx = r * currentWidth + c;
+                        if (targetRect.children[idx].dataset.filled === 'false') {
+                            isCompletelyFull = false;
+                        }
+                    }
+                    // 빈 칸이 하나라도 있는 줄이면 거기에 채워넣음
+                    if (!isCompletelyFull) return r;
+                }
+                return -1;
+            }
+
+            // 가장 먼저 비어있는 열(세로줄) 인덱스 찾기
+            function getFirstEmptyColIndex() {
+                for (let c = 0; c < currentWidth; c++) {
+                    let isCompletelyFull = true;
+                    for (let r = 0; r < currentHeight; r++) {
+                        const idx = r * currentWidth + c;
+                        if (targetRect.children[idx].dataset.filled === 'false') {
+                            isCompletelyFull = false;
+                        }
+                    }
+                    if (!isCompletelyFull) return c;
+                }
+                return -1;
+            }
+
+            // 가로줄 붙여넣기 실행
+            copyRowBtn.addEventListener('click', () => {
+                const targetRow = getFirstEmptyRowIndex();
+                if (targetRow !== -1) {
+                    let delay = 0;
+                    for (let c = 0; c < currentWidth; c++) {
+                        const idx = targetRow * currentWidth + c;
+                        const cell = targetRect.children[idx];
+                        if (cell.dataset.filled === 'false') {
+                            // 순차적 애니메이션을 위해 약간의 딜레이
+                            setTimeout(() => {
+                                placeTileInCell(cell);
+                            }, delay * 50);
+                            delay++;
+                        }
+                    }
+                }
+            });
+
+            // 세로줄 붙여넣기 실행
+            copyColBtn.addEventListener('click', () => {
+                const targetCol = getFirstEmptyColIndex();
+                if (targetCol !== -1) {
+                    let delay = 0;
+                    for (let r = 0; r < currentHeight; r++) {
+                        const idx = r * currentWidth + targetCol;
+                        const cell = targetRect.children[idx];
+                        if (cell.dataset.filled === 'false') {
+                            setTimeout(() => {
+                                placeTileInCell(cell);
+                            }, delay * 50);
+                            delay++;
+                        }
+                    }
+                }
+            });
+
+            // 초기 기동 시 1단계 세팅
+            switchStage(1);
+        });
+    </script>
+</body>
+</html>

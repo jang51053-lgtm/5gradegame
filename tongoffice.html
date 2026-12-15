@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>분수 탐정 사무소</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel for in-browser JSX transpilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* 탐정 사무소 전용 스타일 */
+    @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap');
+    body { margin: 0; padding: 0; background-color: #1a1a1a; }
+    .dt-container { font-family: 'Gowun Dodum', sans-serif; user-select: none; }
+    .dt-font { font-family: 'Jua', sans-serif; }
+    .dt-bg { background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), repeating-linear-gradient(45deg, #34495e 25%, transparent 25%, transparent 75%, #34495e 75%, #34495e), repeating-linear-gradient(45deg, #34495e 25%, #2c3e50 25%, #2c3e50 75%, #34495e 75%, #34495e); background-position: 0 0, 20px 20px; background-size: 40px 40px; }
+    .dt-window { box-shadow: inset 0 0 20px rgba(0,0,0,0.5); border: 10px solid #4a3b32; }
+    .dt-window::before { content: ''; position: absolute; background: #4a3b32; top: 50%; left: 0; width: 100%; height: 10px; transform: translateY(-50%); }
+    .dt-window::after { content: ''; position: absolute; background: #4a3b32; left: 50%; top: 0; height: 100%; width: 10px; transform: translateX(-50%); }
+    .dt-cloud { animation: float 15s linear infinite; }
+    @keyframes float { 100% { left: 150px; } }
+    .dt-desk { background: linear-gradient(to bottom, #795548, #5D4037); border-top: 15px solid #4E342E; box-shadow: 0 -10px 30px rgba(0,0,0,0.6); }
+    .dt-char { animation: bounce 2s infinite ease-in-out; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+    .dt-char.active { transform: scale(1.2); color: #f1c40f; animation: bounce 1s infinite ease-in-out; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    .dt-cursor::after { content: '▼'; display: inline-block; margin-left: 10px; color: #f39c12; animation: blink 1s infinite; font-size: 1rem; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+    .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+    const { createPortal } = ReactDOM;
+
+    // ==========================================
+    // 0. 단일 HTML을 위한 SVG 아이콘 컴포넌트들
+    // ==========================================
+    const IconHome = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>;
+    const IconStar = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
+    const IconRefreshCw = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>;
+    const IconCalculator = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>;
+    const IconAward = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>;
+    const IconInfo = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>;
+    const IconAlertCircle = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>;
+    const IconCheckCircle2 = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>;
+    const IconArrowRightLeft = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>;
+    const IconLock = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>;
+    const IconUnlock = ({className}) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>;
+
+    // ==========================================
+    // 1. 공통 유틸리티 및 함수
+    // ==========================================
+    const getGCD = (a, b) => { let temp; while (b !== 0) { temp = b; b = a % b; a = temp; } return a; };
+    const getLCM = (a, b) => (a * b) / getGCD(a, b);
+    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    function polarToCartesian(cx, cy, r, angleInDegrees) {
+      const angleInRadians = (angleInDegrees * Math.PI) / 180.0;
+      return { x: cx + r * Math.cos(angleInRadians), y: cy + r * Math.sin(angleInRadians) };
+    }
+
+    function getPieSlicePath(cx, cy, r, startAngle, endAngle) {
+      if (endAngle - startAngle >= 360) return `M ${cx + r} ${cy} A ${r} ${r} 0 1 1 ${cx + r - 0.01} ${cy} Z`;
+      const start = polarToCartesian(cx, cy, r, startAngle);
+      const end = polarToCartesian(cx, cy, r, endAngle);
+      const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+      return ["M", cx, cy, "L", start.x, start.y, "A", r, r, 0, largeArcFlag, 1, end.x, end.y, "Z"].join(" ");
+    }
+
+    // ==========================================
+    // 2. 피자/파이 렌더링 컴포넌트
+    // ==========================================
+    const FractionPie = ({ d, filledCount, color = "#4f46e5", size = "w-20 h-20" }) => {
+      const slices = [];
+      const angle = 360 / d;
+      for (let i = 0; i < d; i++) {
+        const isFilled = i < filledCount;
+        slices.push(
+          <path key={i} d={getPieSlicePath(0, 0, 40, i * angle, (i + 1) * angle)}
+            fill={isFilled ? color : "transparent"} stroke={color} strokeWidth="1.5"
+            className="transition-opacity duration-300" style={{ opacity: isFilled ? 1 : 0.15 }} />
+        );
+      }
+      return <svg viewBox="-42 -42 84 84" className={`${size} transform -rotate-90 drop-shadow-sm`}>{slices}</svg>;
+    };
+
+    // ==========================================
+    // 3. 탐정 사무소 미니게임
+    // ==========================================
+    const DetectiveOfficeGame = ({ onBack }) => {
+      const [currentDay, setCurrentDay] = useState(1);
+      const dayDuration = 120;
+      const [timeElapsed, setTimeElapsed] = useState(0);
+      const [isActive, setIsActive] = useState(false);
+      const [solvedToday, setSolvedToday] = useState({ blue: 0, red: 0, black: 0 });
+      const [totalSolved, setTotalSolved] = useState({ blue: 0, red: 0, black: 0 });
+      const [skipUnlocked, setSkipUnlocked] = useState(false);
+      const [notes, setNotes] = useState([]);
+      const [currentCase, setCurrentCase] = useState(null);
+      const [caseStep, setCaseStep] = useState('desk');
+      const [modal, setModal] = useState('title');
+      const [storyLine, setStoryLine] = useState([]);
+      const [storyIndex, setStoryIndex] = useState(0);
+      const [dialogue, setDialogue] = useState({ text: '', typedText: '', isTyping: false });
+      const [inputs, setInputs] = useState({
+        blue_ln: '', blue_ld: '', blue_sign: '', blue_rn: '', blue_rd: '',
+        red_ln: '', red_ld: '', red_rn: '', red_rd: '', red_ans_n: '', red_ans_d: '',
+        black_ln: '', black_ld: '', black_rn: '', black_rd: ''
+      });
+
+      useEffect(() => {
+        let interval = null;
+        if (isActive && timeElapsed < dayDuration) {
+          interval = setInterval(() => setTimeElapsed(prev => prev + 1), 1000);
+        } else if (timeElapsed >= dayDuration && isActive) {
+          setIsActive(false);
+          endOfDay();
+        }
+        return () => clearInterval(interval);
+      }, [isActive, timeElapsed]);
+
+      useEffect(() => {
+        if (dialogue.isTyping) {
+          let idx = 0;
+          const timer = setInterval(() => {
+            setDialogue(prev => ({ ...prev, typedText: prev.text.slice(0, idx + 1) }));
+            idx++;
+            if (idx >= dialogue.text.length) {
+              clearInterval(timer);
+              setDialogue(prev => ({ ...prev, isTyping: false }));
+              checkDialogueAction();
+            }
+          }, 30);
+          return () => clearInterval(timer);
+        }
+      }, [dialogue.text, dialogue.isTyping]);
+
+      const checkDialogueAction = () => {
+        if (storyLine[storyIndex]?.action === 'INPUT') setTimeout(() => setCaseStep('input'), 500);
+        else if (storyLine[storyIndex]?.action === 'EXPLAIN') setTimeout(() => setCaseStep('board'), 2000);
+      };
+
+      const handleInput = (e) => setInputs(prev => ({ ...prev, [e.target.name]: e.target.value }));
+
+      const initGame = () => { setCurrentDay(1); setTotalSolved({ blue: 0, red: 0, black: 0 }); setSkipUnlocked(false); startDay(); };
+      const startDay = () => { setTimeElapsed(0); setSolvedToday({ blue: 0, red: 0, black: 0 }); setCaseStep('desk'); setModal(null); spawnNotes(); setIsActive(true); };
+      const endOfDay = () => { setCaseStep('desk'); if (solvedToday.blue > 0 && solvedToday.red > 0 && solvedToday.black > 0) setModal('reward'); else setModal('game-over'); };
+      const takeRest = () => { setIsActive(false); setModal('reward'); };
+      const nextDay = () => { setCurrentDay(prev => prev + 1); startDay(); };
+
+      const spawnNotes = () => {
+        let types = ['blue', 'red', 'black'];
+        for(let i=0; i<2; i++) types.push(['blue', 'red', 'black'][rand(0,2)]);
+        types.sort(() => Math.random() - 0.5);
+        setNotes(types.map((t, i) => ({ id: i, type: t, left: rand(10, 80) + '%', top: rand(10, 80) + 'px', rot: rand(-25, 25), visible: true })));
+      };
+
+      const generateProblem = (type) => {
+        let d1, d2, n1, n2;
+        if (type === 'blue' || type === 'red') {
+          do {
+            d1 = rand(2, 9); d2 = rand(2, 9);
+            n1 = rand(1, d1 - 1); n2 = rand(1, d2 - 1);
+          } while (d1 === d2 || getGCD(n1, d1) > 1 || getGCD(n2, d2) > 1 || (n1/d1 === n2/d2));
+        } else if (type === 'black') {
+          d1 = rand(2, 5); n1 = rand(1, d1 - 1);
+          while(getGCD(n1, d1) > 1) n1 = rand(1, d1 - 1);
+          let k1 = rand(2, 4); d1 *= k1; n1 *= k1;
+          d2 = rand(2, 5); n2 = rand(1, d2 - 1);
+          while(getGCD(n2, d2) > 1) n2 = rand(1, d2 - 1);
+          let k2 = rand(2, 4); d2 *= k2; n2 *= k2;
+        }
+        return { n1, d1, n2, d2 };
+      };
+
+      const startCase = (id, type) => {
+        setNotes(prev => prev.map(n => n.id === id ? { ...n, visible: false } : n));
+        const problem = generateProblem(type);
+        setCurrentCase({ type, problem });
+        
+        let intro1, intro2, detective, question;
+        if(type === 'blue') {
+          intro1 = "내가 숫자가 작으니까 덜 잘못한 거 맞지?"; intro2 = "아니지, 내 조각이 더 작으니까 내가 덜 잘못했지!";
+          detective = "거짓말 마라! 두 분수를 직접 통분해서 분모를 같게 만들면 팩트가 드러난다!";
+          question = "두 분수를 공통분모로 각각 통분하여 입력하고, 누가 더 큰지 비교 기호를 선택해라!";
+        } else if(type === 'red') {
+          intro1 = "우리 둘의 힘을 합쳐야 의뢰비를 낼 수 있어요!"; intro2 = "그런데 분모가 달라서 어떻게 더해야 할지 모르겠어요.";
+          detective = "걱정 마라. 통분을 해서 기준을 맞춘 다음, 분자끼리 더하면 힘을 합칠 수 있지!";
+          question = "두 분수를 먼저 공통분모로 통분하여 식을 완성하고, 최종 덧셈 결과를 입력해라!";
+        } else if(type === 'black') {
+          intro1 = "우린 덩치가 아주 무서운 분수들이라고!"; intro2 = "우하하! 숫자가 크니까 우리가 최고다!";
+          detective = "겉멋만 잔뜩 들었군. 더 이상 나눌 수 없는 '기약분수'로 만들면 진짜 모습이 드러나지!";
+          question = "두 분수를 각각 분자와 분모를 똑같은 수로 나누어 기약분수로 약분해라!";
+        }
+
+        const newStory = [
+          { speaker: `의뢰인 (${problem.n1}/${problem.d1})`, text: intro1, highlight: 1 },
+          { speaker: `의뢰인 (${problem.n2}/${problem.d2})`, text: intro2, highlight: 2 },
+          { speaker: "탐정", text: detective, highlight: 0 },
+          { speaker: "탐정 (나)", text: question, highlight: 0, action: 'INPUT' }
+        ];
+        setStoryLine(newStory); setStoryIndex(0); setCaseStep('dialogue');
+        setDialogue({ text: newStory[0].text, typedText: '', isTyping: true });
+      };
+
+      const advanceDialogue = () => {
+        if (dialogue.isTyping) {
+          if (skipUnlocked) { setDialogue(prev => ({ ...prev, isTyping: false, typedText: prev.text })); checkDialogueAction(); }
+          return;
+        }
+        const currLine = storyLine[storyIndex];
+        if (currLine.action === 'INPUT' || currLine.action === 'EXPLAIN') return;
+        if (storyIndex + 1 < storyLine.length) {
+          const nextIndex = storyIndex + 1;
+          setStoryIndex(nextIndex); setDialogue({ text: storyLine[nextIndex].text, typedText: '', isTyping: true });
+        }
+      };
+
+      const fail = (msg) => {
+        setCaseStep('dialogue');
+        const newStory = [...storyLine, { speaker: "탐정", text: msg, highlight: 0, action: 'INPUT' }];
+        setStoryLine(newStory); setStoryIndex(newStory.length - 1);
+        setDialogue({ text: msg, typedText: '', isTyping: true });
+      };
+
+      const success = (msg) => {
+        const type = currentCase.type;
+        setSolvedToday(prev => ({ ...prev, [type]: prev[type] + 1 }));
+        setTotalSolved(prev => {
+          const updated = { ...prev, [type]: prev[type] + 1 };
+          if (!skipUnlocked && updated.blue >= 20 && updated.red >= 20 && updated.black >= 20) {
+            setSkipUnlocked(true); setTimeout(() => setModal('special-reward'), 4000);
+          }
+          return updated;
+        });
+        setCaseStep('dialogue');
+        const newStory = [...storyLine, { speaker: "탐정", text: msg, highlight: 0, action: 'EXPLAIN' }];
+        setStoryLine(newStory); setStoryIndex(newStory.length - 1);
+        setDialogue({ text: msg, typedText: '', isTyping: true });
+      };
+
+      const checkBlue = () => {
+        const ln = parseInt(inputs.blue_ln), ld = parseInt(inputs.blue_ld);
+        const sign = inputs.blue_sign;
+        const rn = parseInt(inputs.blue_rn), rd = parseInt(inputs.blue_rd);
+        if (!ln || !ld || !sign || !rn || !rd) return;
+        const { n1, d1, n2, d2 } = currentCase.problem;
+        const realSign = (n1/d1) > (n2/d2) ? '>' : '<';
+        if (ld !== rd) return fail("두 분수의 분모가 같지 않잖아! '공통분모'로 맞춰서 통분해야지!");
+        if (ln*d1 !== ld*n1) return fail("왼쪽 분수를 통분하는 과정에서 분모나 분자에 곱한 수가 틀렸어!");
+        if (rn*d2 !== rd*n2) return fail("오른쪽 분수를 통분하는 과정에서 분모나 분자에 곱한 수가 틀렸어!");
+        if (sign !== realSign) return fail("통분은 잘했는데 크기 비교가 틀렸어. 다시 잘 살펴봐!");
+        success("완벽해! 통분해서 비교해보니 누가 더 많이 잘못했는지(큰지) 확실히 알겠군!");
+      };
+
+      const checkRed = () => {
+        const ln = parseInt(inputs.red_ln), ld = parseInt(inputs.red_ld);
+        const rn = parseInt(inputs.red_rn), rd = parseInt(inputs.red_rd);
+        const ansN = parseInt(inputs.red_ans_n), ansD = parseInt(inputs.red_ans_d);
+        if (!ln || !ld || !rn || !rd || !ansN || !ansD) return;
+        const { n1, d1, n2, d2 } = currentCase.problem;
+        if (ld !== rd) return fail("두 분수의 분모가 같지 않잖아! 우선 '공통분모'로 맞춰서 통분해야지!");
+        if (ln*d1 !== ld*n1) return fail("왼쪽 분수를 통분하는 과정이 틀렸어. 분모와 분자에 똑같은 수를 곱해야지!");
+        if (rn*d2 !== rd*n2) return fail("오른쪽 분수를 통분하는 과정이 틀렸어. 분모와 분자에 똑같은 수를 곱해야지!");
+        const expectedAnsN = ln + rn;
+        if (ansN * ld === ansD * expectedAnsN) {
+          success("완벽해! 두 분수를 통분해서 분모를 맞춘 뒤 아주 잘 더했구나!");
+        } else {
+          if (ansD !== ld) return fail("덧셈할 때는 우선 분모는 그대로 두고 분자(위)끼리 더하는 거야!");
+          return fail("통분은 잘했는데 덧셈이 틀렸어. 분자(위)끼리 잘 더해봐!");
+        }
+      };
+
+      const checkBlack = () => {
+        const ln = parseInt(inputs.black_ln), ld = parseInt(inputs.black_ld);
+        const rn = parseInt(inputs.black_rn), rd = parseInt(inputs.black_rd);
+        if (!ln || !ld || !rn || !rd) return;
+        const { n1, d1, n2, d2 } = currentCase.problem;
+        if (ln*d1 !== ld*n1) return fail("왼쪽 분수의 크기가 변해버렸어! 똑같은 수로 나누어야지.");
+        if (getGCD(ln, ld) > 1) return fail("왼쪽 분수가 아직 덜 약분되었어. '기약분수'가 될 때까지 끝까지 나눠봐!");
+        if (rn*d2 !== rd*n2) return fail("오른쪽 분수의 크기가 변해버렸어!");
+        if (getGCD(rn, rd) > 1) return fail("오른쪽 분수가 아직 덜 약분되었어. 더 이상 안 나눠질 때까지!");
+        success("최고야! 기약분수로 약분하니까 저 녀석들의 초라한 진짜 덩치가 다 드러났군!");
+      };
+
+      const resetToDesk = () => {
+        setCaseStep('desk');
+        setInputs({ blue_ln: '', blue_ld: '', blue_sign: '', blue_rn: '', blue_rd: '', red_ln: '', red_ld: '', red_rn: '', red_rd: '', red_ans_n: '', red_ans_d: '', black_ln: '', black_ld: '', black_rn: '', black_rd: '' });
+      };
+
+      const progress = timeElapsed / dayDuration;
+      const overlayOpacity = Math.min(progress * 0.7, 0.7);
+      const windowColor = progress > 0.8 ? '#2c3e50' : progress > 0.5 ? '#e67e22' : '#87CEEB';
+      const isRestAvailable = (solvedToday.blue > 0 && solvedToday.red > 0 && solvedToday.black > 0 && notes.every(n => !n.visible));
+      const activeChar1 = storyLine[storyIndex]?.highlight === 1;
+      const activeChar2 = storyLine[storyIndex]?.highlight === 2;
+
+      return (
+        <div className="w-full h-[600px] max-w-4xl bg-[#1a1a1a] relative overflow-hidden rounded-xl border-4 border-gray-800 shadow-2xl dt-container flex flex-col">
+          <button onClick={onBack} className="absolute top-2 right-2 z-[200] bg-gray-800 text-white p-2 rounded-full hover:bg-gray-700 shadow-lg">
+            <IconHome className="w-5 h-5" />
+          </button>
+
+          {modal === 'title' && (
+            <div className="absolute inset-0 bg-gradient-to-br from-[#1f2a38] to-[#2c3e50] z-[100] flex flex-col items-center justify-center text-[#ecf0f1]">
+              <h1 className="dt-font text-6xl text-[#f39c12] mb-4 drop-shadow-md">분수 탐정 사무소</h1>
+              <p className="text-xl mb-10">오늘 할당된 쪽지들을 선택해 제한시간 안에 사건을 해결하세요!</p>
+              <button onClick={initGame} className="dt-font bg-[#f39c12] text-white px-10 py-4 text-2xl rounded-full shadow-lg hover:scale-105 hover:bg-[#e67e22] transition-transform">
+                사무소 오픈
+              </button>
+            </div>
+          )}
+
+          {modal !== 'title' && (
+            <div className="absolute inset-0 dt-bg">
+              <div className="absolute inset-0 bg-black pointer-events-none z-[12] transition-opacity duration-1000" style={{ opacity: overlayOpacity }} />
+              
+              <div className="absolute top-0 left-0 w-full bg-black/70 flex justify-between items-center px-4 py-2 z-50 text-white dt-font">
+                <div className="flex items-center gap-4 text-[#f39c12] text-2xl">
+                  <span>DAY {currentDay}</span>
+                  <span className="text-sm text-gray-400">(누적: 🟦 {totalSolved.blue} 🟥 {totalSolved.red} ⬛ {totalSolved.black})</span>
+                  <div className="w-32 h-4 bg-gray-800 rounded-full border-2 border-gray-600 overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-yellow-400 to-red-500 transition-all duration-1000 linear" style={{ width: `${progress * 100}%` }} />
+                  </div>
+                </div>
+                <div className="flex gap-4 text-xl">
+                  <span className="text-blue-400 flex items-center gap-1">🟦 {solvedToday.blue}</span>
+                  <span className="text-red-400 flex items-center gap-1">🟥 {solvedToday.red}</span>
+                  <span className="text-gray-400 flex items-center gap-1">⬛ {solvedToday.black}</span>
+                </div>
+              </div>
+
+              <button onClick={() => setModal('hint')} className="absolute top-[70px] left-5 bg-yellow-400 text-gray-900 dt-font px-4 py-2 rounded-full border-4 border-yellow-600 text-lg z-50 hover:bg-yellow-500 shadow-md">
+                💡 힌트
+              </button>
+              
+              {isRestAvailable && caseStep === 'desk' && (
+                <button onClick={takeRest} className="absolute top-1/2 right-5 -translate-y-1/2 bg-green-500 text-white dt-font px-6 py-4 rounded-2xl border-4 border-green-700 text-2xl z-50 hover:bg-green-600 shadow-xl animate-pulse">
+                  ☕ 휴식하기
+                </button>
+              )}
+
+              <div className="absolute top-[70px] right-[50px] w-[150px] h-[200px] dt-window overflow-hidden transition-colors duration-1000" style={{ backgroundColor: windowColor }}>
+                <div className="absolute w-[60px] h-[20px] bg-white/80 rounded-full top-[30px] -left-[60px] dt-cloud" />
+              </div>
+
+              <div className="absolute bottom-0 left-0 w-full h-[180px] dt-desk z-10">
+                {caseStep === 'desk' && notes.filter(n => n.visible).map(n => (
+                  <div key={n.id} onClick={() => startCase(n.id, n.type)}
+                    className={`absolute w-[90px] h-[90px] flex flex-col justify-center items-center dt-font text-lg cursor-pointer rounded shadow-lg transition-transform hover:scale-110 hover:z-20 text-center leading-tight p-2 ${n.type === 'blue' ? 'bg-blue-400 text-white' : n.type === 'red' ? 'bg-red-500 text-white' : 'bg-gray-800 text-yellow-400 border-2 border-gray-700'}`}
+                    style={{ left: n.left, top: n.top, transform: `rotate(${n.rot}deg)` }}>
+                    {n.type === 'blue' ? '파랑 쪽지' : n.type === 'red' ? '빨강 쪽지' : '검정 쪽지'}<br/>
+                    <span className="text-sm">{n.type === 'blue' ? '[잘못비교]' : n.type === 'red' ? '[문제해결]' : '[팩트폭행]'}</span>
+                  </div>
+                ))}
+              </div>
+
+              {caseStep !== 'desk' && currentCase && (
+                <>
+                  {(caseStep === 'dialogue' || caseStep === 'input') && (
+                    <div className="absolute bottom-[270px] left-0 w-full flex justify-center gap-32 z-[13]">
+                      <div className={`flex flex-col items-center dt-font text-white dt-char ${activeChar1 ? 'active' : ''}`}>
+                        <div className="absolute -top-4 text-2xl">👀</div>
+                        <div className="text-6xl px-4 py-1 border-b-8 border-[#f39c12] rounded drop-shadow">{currentCase.problem.n1}</div>
+                        <div className="text-6xl px-4 py-1">{currentCase.problem.d1}</div>
+                      </div>
+                      <div className={`flex flex-col items-center dt-font text-white dt-char ${activeChar2 ? 'active' : ''}`}>
+                        <div className="absolute -top-4 text-2xl">👀</div>
+                        <div className="text-6xl px-4 py-1 border-b-8 border-[#f39c12] rounded drop-shadow">{currentCase.problem.n2}</div>
+                        <div className="text-6xl px-4 py-1">{currentCase.problem.d2}</div>
+                      </div>
+                    </div>
+                  )}
+
+                  {(caseStep === 'dialogue' || caseStep === 'input') && (
+                    <div onClick={advanceDialogue} className={`absolute bottom-4 left-1/2 -translate-x-1/2 w-[90%] h-[100px] bg-black/85 border-4 border-[#f39c12] rounded-xl z-20 p-5 pt-6 text-[#ecf0f1] text-lg leading-relaxed cursor-pointer ${dialogue.isTyping ? 'dt-cursor' : ''}`}>
+                      <div className="absolute -top-5 left-4 bg-[#f39c12] text-white px-4 py-1 rounded dt-font text-lg font-bold">{storyLine[storyIndex]?.speaker}</div>
+                      {dialogue.typedText}
+                    </div>
+                  )}
+
+                  {/* UI OVERLAP FIX : z-30 적용 및 위치 상향 조정 */}
+                  {caseStep === 'input' && (
+                    <div className="absolute bottom-[150px] left-1/2 -translate-x-1/2 w-[95%] bg-black/90 p-4 rounded-xl border-4 border-[#f39c12] flex justify-center items-center z-30 gap-4 shadow-2xl">
+                      {currentCase.type === 'blue' && (
+                        <>
+                          <div className="text-white dt-font text-xl">직접 통분:</div>
+                          <div className="flex flex-col items-center w-16">
+                            <input name="blue_ln" value={inputs.blue_ln} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                            <div className="w-full h-1 bg-[#f39c12] my-1 rounded" />
+                            <input name="blue_ld" value={inputs.blue_ld} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                          </div>
+                          <select name="blue_sign" value={inputs.blue_sign} onChange={handleInput} className="text-2xl dt-font rounded border-2 border-[#f39c12] p-1">
+                            <option value="">비교</option><option value=">">&gt; (왼쪽 큼)</option><option value="<">&lt; (오른쪽 큼)</option>
+                          </select>
+                          <div className="flex flex-col items-center w-16">
+                            <input name="blue_rn" value={inputs.blue_rn} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                            <div className="w-full h-1 bg-[#f39c12] my-1 rounded" />
+                            <input name="blue_rd" value={inputs.blue_rd} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                          </div>
+                          <button onClick={checkBlue} className="bg-green-600 hover:bg-green-500 text-white dt-font px-6 py-2 text-2xl rounded-xl shadow ml-4">판결!</button>
+                        </>
+                      )}
+                      {currentCase.type === 'red' && (
+                        <>
+                          <div className="flex flex-col items-center w-16">
+                            <input name="red_ln" value={inputs.red_ln} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                            <div className="w-full h-1 bg-[#f39c12] my-1 rounded" />
+                            <input name="red_ld" value={inputs.red_ld} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                          </div>
+                          <div className="text-white dt-font text-2xl">+</div>
+                          <div className="flex flex-col items-center w-16">
+                            <input name="red_rn" value={inputs.red_rn} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                            <div className="w-full h-1 bg-[#f39c12] my-1 rounded" />
+                            <input name="red_rd" value={inputs.red_rd} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                          </div>
+                          <div className="text-white dt-font text-2xl">=</div>
+                          <div className="flex flex-col items-center w-16">
+                            <input name="red_ans_n" value={inputs.red_ans_n} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                            <div className="w-full h-1 bg-[#f39c12] my-1 rounded" />
+                            <input name="red_ans_d" value={inputs.red_ans_d} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                          </div>
+                          <button onClick={checkRed} className="bg-green-600 hover:bg-green-500 text-white dt-font px-6 py-2 text-2xl rounded-xl shadow ml-4">합치기!</button>
+                        </>
+                      )}
+                      {currentCase.type === 'black' && (
+                        <>
+                          <div className="text-white dt-font text-xl">기약분수로 약분:</div>
+                          <div className="flex flex-col items-center w-16">
+                            <input name="black_ln" value={inputs.black_ln} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                            <div className="w-full h-1 bg-[#f39c12] my-1 rounded" />
+                            <input name="black_ld" value={inputs.black_ld} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                          </div>
+                          <div className="text-white dt-font text-2xl">,</div>
+                          <div className="flex flex-col items-center w-16">
+                            <input name="black_rn" value={inputs.black_rn} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                            <div className="w-full h-1 bg-[#f39c12] my-1 rounded" />
+                            <input name="black_rd" value={inputs.black_rd} onChange={handleInput} type="number" className="w-full text-center text-xl dt-font rounded border-2 border-[#f39c12] outline-none" />
+                          </div>
+                          <button onClick={checkBlack} className="bg-green-600 hover:bg-green-500 text-white dt-font px-6 py-2 text-2xl rounded-xl shadow ml-4">팩트폭행!</button>
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {caseStep === 'board' && (() => {
+                    const { n1, d1, n2, d2 } = currentCase.problem;
+                    const cd = getLCM(d1, d2);
+                    const mul1 = cd / d1, mul2 = cd / d2;
+                    const newN1 = n1 * mul1, newN2 = n2 * mul2;
+                    let title = "", step1 = null, step2 = null, step3 = null;
+
+                    const MathFrac = ({n, d, op}) => (
+                      <div className="flex flex-col items-center dt-font text-2xl">
+                        <div className="p-1">{n} {op && <span className="text-red-400 text-lg">{op}</span>}</div>
+                        <div className="w-full h-1 bg-white my-1" />
+                        <div className="p-1">{d} {op && <span className="text-red-400 text-lg">{op}</span>}</div>
+                      </div>
+                    );
+
+                    if (currentCase.type === 'blue' || currentCase.type === 'red') {
+                      step1 = <div className="flex items-center gap-4"><MathFrac n={n1} d={d1}/> <span>=</span> <MathFrac n={n1} d={d1} op={`× ${mul1}`}/> <span>=</span> <MathFrac n={<span className="text-[#e74c3c] font-bold">{newN1}</span>} d={<span className="text-[#e74c3c] font-bold">{cd}</span>}/></div>;
+                      step2 = <div className="flex items-center gap-4"><MathFrac n={n2} d={d2}/> <span>=</span> <MathFrac n={n2} d={d2} op={`× ${mul2}`}/> <span>=</span> <MathFrac n={<span className="text-[#e74c3c] font-bold">{newN2}</span>} d={<span className="text-[#e74c3c] font-bold">{cd}</span>}/></div>;
+                      if (currentCase.type === 'blue') {
+                        title = "[잘못비교] 통분으로 크기 비교 완료!";
+                        let sign = newN1 > newN2 ? ">" : "<"; let culprit = newN1 > newN2 ? "왼쪽" : "오른쪽";
+                        step3 = <div className="flex items-center gap-6 bg-white/10 p-4 rounded-xl mt-4"><MathFrac n={newN1} d={cd}/> <span className="text-red-500 text-5xl">{sign}</span> <MathFrac n={newN2} d={cd}/> <span className="text-xl ml-4">( {culprit}이 더 큽니다! )</span></div>;
+                      } else {
+                        title = "[문제해결] 통분 후 덧셈 완료!";
+                        step3 = <div className="flex items-center gap-6 bg-white/10 p-4 rounded-xl mt-4"><MathFrac n={newN1} d={cd}/> <span>+</span> <MathFrac n={newN2} d={cd}/> <span>=</span> <MathFrac n={<span className="text-[#e74c3c] font-bold">{newN1 + newN2}</span>} d={<span className="text-[#e74c3c] font-bold">{cd}</span>}/></div>;
+                      }
+                    } else if (currentCase.type === 'black') {
+                      title = "[팩트폭행] 약분으로 덩치 줄이기 성공!";
+                      let div1 = getGCD(n1, d1), div2 = getGCD(n2, d2);
+                      step1 = <div className="flex items-center gap-4"><MathFrac n={n1} d={d1}/> <span>=</span> <MathFrac n={n1} d={d1} op={`÷ ${div1}`}/> <span>=</span> <MathFrac n={<span className="text-[#e74c3c] font-bold">{n1/div1}</span>} d={<span className="text-[#e74c3c] font-bold">{d1/div1}</span>}/></div>;
+                      step2 = <div className="flex items-center gap-4"><MathFrac n={n2} d={d2}/> <span>=</span> <MathFrac n={n2} d={d2} op={`÷ ${div2}`}/> <span>=</span> <MathFrac n={<span className="text-[#e74c3c] font-bold">{n2/div2}</span>} d={<span className="text-[#e74c3c] font-bold">{d2/div2}</span>}/></div>;
+                      step3 = <p className="text-lg text-gray-400 mt-4">분모와 분자를 가장 큰 공약수로 나누면 기약분수가 됩니다.</p>;
+                    }
+
+                    return (
+                      <div className="absolute top-[70px] left-1/2 -translate-x-1/2 w-[85%] bg-[#2c3e50] border-8 border-[#8e44ad] rounded-2xl z-30 flex flex-col items-center p-6 shadow-2xl text-white">
+                        <h2 className="dt-font text-yellow-400 text-3xl border-b-2 border-dashed border-yellow-400 pb-2 mb-4 w-full text-center">{title}</h2>
+                        <div className="flex flex-col gap-4 w-full items-center">{step1} {step2} {step3}</div>
+                        <button onClick={resetToDesk} className="mt-8 bg-gray-200 hover:bg-white text-gray-900 dt-font px-8 py-3 rounded-full text-xl shadow">사무소로 돌아가기</button>
+                      </div>
+                    );
+                  })()}
+                </>
+              )}
+
+              {modal === 'hint' && (
+                <div className="absolute inset-0 bg-black/80 z-[100] flex justify-center items-center">
+                  <div className="w-[70%] bg-white p-8 rounded-2xl border-8 border-[#f39c12] text-center text-gray-800">
+                    <h2 className="dt-font text-4xl text-[#e67e22] mb-4">💡 탐정의 비밀 노트</h2>
+                    <p className="text-lg mb-2 text-left">1. <span className="font-bold text-red-600">통분:</span> 분모와 분자에 <b>0이 아닌 같은 수를 곱하면</b> 크기는 변하지 않아요!</p>
+                    <p className="text-lg mb-4 text-left">2. <span className="font-bold text-red-600">약분:</span> 분모와 분자를 <b>0이 아닌 같은 수로 나누어도</b> 크기는 같습니다!</p>
+                    <p className="text-gray-500 mb-6">(주의: 시간이 흐르기 전에 3가지 유형의 사건을 모두 최소 한 번씩 해결하세요!)</p>
+                    <button onClick={() => setModal(null)} className="dt-font bg-[#f39c12] text-white px-8 py-2 text-xl rounded-full">닫기</button>
+                  </div>
+                </div>
+              )}
+
+              {modal === 'game-over' && (
+                <div className="absolute inset-0 bg-black/80 z-[100] flex justify-center items-center">
+                  <div className="w-[70%] bg-white p-8 rounded-2xl border-8 border-red-600 text-center text-gray-800">
+                    <h2 className="dt-font text-4xl text-red-600 mb-4">💥 영업 종료 (게임 오버)</h2>
+                    <p className="text-lg mb-2"><span className="font-bold text-red-600">사건을 골고루 해결하지 못했거나 시간이 초과되었습니다.</span></p>
+                    <p className="text-lg mb-6">불만을 품은 의뢰인들이 탐정 사무소에 항의하고 있습니다!</p>
+                    <button onClick={initGame} className="dt-font bg-red-600 text-white px-8 py-2 text-xl rounded-full">다시 시작하기</button>
+                  </div>
+                </div>
+              )}
+
+              {modal === 'reward' && (
+                <div className="absolute inset-0 bg-black/80 z-[100] flex justify-center items-center">
+                  <div className="w-[70%] bg-white p-8 rounded-2xl border-8 border-yellow-400 text-center text-gray-800">
+                    <h2 className="dt-font text-4xl text-yellow-500 mb-4">✨ 하루 일과 무사 종료!</h2>
+                    <p className="text-lg mb-4">수고하셨습니다 탐정님! 푹 쉬고 내일도 힘내봅시다.</p>
+                    <div className="text-6xl mb-4">🎁</div>
+                    <p className="text-green-600 font-bold text-xl mb-6">[보상] 탐정의 명성이 올랐습니다!</p>
+                    <button onClick={nextDay} className="dt-font bg-[#f39c12] text-white px-8 py-2 text-xl rounded-full">다음 날 출근하기</button>
+                  </div>
+                </div>
+              )}
+
+              {modal === 'special-reward' && (
+                <div className="absolute inset-0 bg-black/80 z-[100] flex justify-center items-center">
+                  <div className="w-[70%] bg-white p-8 rounded-2xl border-8 border-[#8e44ad] text-center text-gray-800">
+                    <h2 className="dt-font text-4xl text-[#8e44ad] mb-4">🎉 베테랑 탐정 등극!</h2>
+                    <p className="text-lg mb-4">세 가지 사건을 각각 20번 이상 완벽하게 해결했습니다!</p>
+                    <div className="text-6xl mb-4">🏅</div>
+                    <p className="text-orange-600 font-bold text-lg mb-6">[특전] 대화 스킵 기능이 해금되었습니다! (대화 출력 중 클릭)</p>
+                    <button onClick={() => setModal(null)} className="dt-font bg-[#8e44ad] text-white px-8 py-2 text-xl rounded-full">계속 일하기</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // ==========================================
+    // 4. 기존 미니게임들 (자격증 모드) - 랜덤 생성 적용
+    // ==========================================
+    const TongbunGame = ({ onSolve }) => {
+      const [fractions, setFractions] = useState({ f1: { n: 1, d: 2 }, f2: { n: 1, d: 6 } });
+      const [result, setResult] = useState(null);
+      const [step, setStep] = useState('playing'); 
+      const [feedback, setFeedback] = useState({ text: '통분 칸의 숫자를 분수로 드래그해서 분모를 같게 만드세요!', type: 'info' });
+      const [isDragging, setIsDragging] = useState(false);
+      const [dragItem, setDragItem] = useState(null);
+      const [dragPos, setDragPos] = useState({ x: 0, y: 0 });
+
+      // 문제 랜덤 생성 기능 강화
+      const loadNewProblem = () => {
+        let n1, d1, n2, d2;
+        do {
+          d1 = rand(2, 9);
+          d2 = rand(2, 9);
+          n1 = rand(1, d1 - 1);
+          n2 = rand(1, d2 - 1);
+        } while (d1 === d2 || (n1/d1 === n2/d2));
+        
+        setFractions({ f1: { n: n1, d: d1 }, f2: { n: n2, d: d2 } });
+        setResult(null); setStep('playing');
+        setFeedback({ text: '새로운 문제입니다. 두 분수의 분모를 같게 만들어주세요.', type: 'info' });
+      };
+
+      useEffect(() => { loadNewProblem(); }, []);
+
+      useEffect(() => {
+        if (step === 'playing' || step === 'ready_to_calc') {
+          if (fractions.f1.d === fractions.f2.d) {
+            setStep('ready_to_calc'); setFeedback({ text: '분모가 같아졌습니다! 이제 [계산하기] 버튼을 누르세요.', type: 'success' });
+          } else { setStep('playing'); }
+        }
+      }, [fractions, step]);
+
+      const handleCalculateClick = () => {
+        const resN = fractions.f1.n + fractions.f2.n, resD = fractions.f1.d;
+        setResult({ n: resN, d: resD });
+        if (getGCD(resN, resD) === 1) {
+          setStep('success'); setFeedback({ text: `정답입니다! 결과가 이미 완벽한 기약분수 ${resN}/${resD} 입니다! 🎉`, type: 'success' }); onSolve();
+        } else {
+          setStep('need_reduction'); setFeedback({ text: `계산 결과: ${resN}/${resD}. 이제 [약분 칸]을 이용해 기약분수로 만드세요!`, type: 'info' });
+        }
+      };
+
+      const handleDragStart = (e, type, val) => {
+        if (e.cancelable) e.preventDefault();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        setIsDragging(true); setDragItem({ type, val }); setDragPos({ x: clientX, y: clientY });
+      };
+
+      useEffect(() => {
+        if (!isDragging) return;
+        const handlePointerMove = (e) => {
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX, clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          setDragPos({ x: clientX, y: clientY });
+        };
+        const handlePointerUp = (e) => {
+          const clientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX, clientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+          const dropTarget = document.elementFromPoint(clientX, clientY)?.closest('[data-droptarget]');
+          if (dropTarget) applyMathLogic(dropTarget.dataset.droptarget, dragItem.type, dragItem.val);
+          else setFeedback({ text: "정확히 분수 위에 드롭해주세요!", type: 'error' });
+          setIsDragging(false); setDragItem(null);
+        };
+        window.addEventListener('mousemove', handlePointerMove); window.addEventListener('touchmove', handlePointerMove, { passive: false });
+        window.addEventListener('mouseup', handlePointerUp); window.addEventListener('touchend', handlePointerUp);
+        return () => { window.removeEventListener('mousemove', handlePointerMove); window.removeEventListener('touchmove', handlePointerMove); window.removeEventListener('mouseup', handlePointerUp); window.removeEventListener('touchend', handlePointerUp); };
+      }, [isDragging, dragItem, fractions, result, step]);
+
+      const applyMathLogic = (targetId, type, val) => {
+        if (step === 'success') return;
+        if (targetId === 'f1' || targetId === 'f2') {
+          if (step === 'need_reduction') { setFeedback({ text: "이제 계산 결과를 약분할 차례입니다!", type: 'error' }); return; }
+          const prevF = fractions[targetId];
+          if (type === 'mul') {
+            if (prevF.d * val > 300) { setFeedback({ text: "숫자가 너무 커집니다! 다른 숫자를 곱해보세요.", type: 'error' }); return; }
+            setFractions({ ...fractions, [targetId]: { n: prevF.n * val, d: prevF.d * val } }); setFeedback({ text: `${val}을 곱했습니다.`, type: 'info' });
+          } else if (type === 'div') {
+            if (prevF.n % val === 0 && prevF.d % val === 0) { setFractions({ ...fractions, [targetId]: { n: prevF.n / val, d: prevF.d / val } }); setFeedback({ text: `${val}로 나누었습니다.`, type: 'info' }); } 
+            else setFeedback({ text: "분자와 분모 모두 나누어 떨어지지 않아요!", type: 'error' });
+          }
+        } else if (targetId === 'result') {
+          if (step !== 'need_reduction') { setFeedback({ text: "먼저 두 분수를 더해 계산해야 합니다.", type: 'error' }); return; }
+          if (type === 'mul') { setFeedback({ text: "계산 결과는 약분(나누기)만 가능합니다!", type: 'error' }); return; }
+          if (type === 'div') {
+            if (result.n % val === 0 && result.d % val === 0) {
+              const newRes = { n: result.n / val, d: result.d / val }; setResult(newRes);
+              if (getGCD(newRes.n, newRes.d) === 1) { setStep('success'); setFeedback({ text: "성공! 최종 기약분수를 만들었습니다! 🎉", type: 'success' }); onSolve(); } 
+              else setFeedback({ text: `${val}로 약분 성공! 더 나눌 수 있는 숫자가 있을까요?`, type: 'info' });
+            } else setFeedback({ text: `결과가 ${val}로 나누어 떨어지지 않아요!`, type: 'error' });
+          }
+        }
+      };
+
+      const FractionBox = ({ targetId, frac, disabled = false, highlight = false }) => {
+        if (!frac) return null;
+        return (
+          <div data-droptarget={disabled ? null : targetId}
+            className={`flex flex-col items-center justify-center w-28 h-36 bg-white rounded-2xl shadow-md border-4 transition-all duration-300 select-none ${disabled ? 'opacity-80 border-gray-200' : 'border-indigo-100 hover:border-indigo-300'} ${highlight ? 'ring-4 ring-yellow-400 border-yellow-400 scale-105' : ''} ${!disabled && 'cursor-pointer'}`}>
+            <span className="text-4xl font-extrabold text-gray-800 border-b-4 border-gray-800 px-4 pb-1 mb-1">{frac.n}</span>
+            <span className="text-4xl font-extrabold text-gray-800 px-4 pt-1">{frac.d}</span>
+          </div>
+        );
+      };
+
+      const numberPads = [2, 3, 4, 5, 6, 7, 8, 9];
+
+      return (
+        <div className="flex flex-col items-center w-full touch-none animate-fadeIn">
+          <div className="max-w-3xl w-full flex justify-between items-center mb-6">
+            <h2 className="text-xl font-black text-indigo-900 flex items-center gap-2"><IconCalculator className="w-7 h-7 text-indigo-600" /> 통분 & 약분 미니게임</h2>
+            <button onClick={loadNewProblem} className="flex items-center gap-2 px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 font-bold transition-colors"><IconRefreshCw className="w-5 h-5" /> 새 문제</button>
+          </div>
+
+          <div className={`max-w-3xl w-full p-4 mb-10 rounded-xl shadow-sm border flex items-center gap-3 transition-colors duration-300 ${feedback.type === 'error' ? 'bg-red-50 border-red-200 text-red-700' : feedback.type === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-blue-50 border-blue-200 text-blue-700'}`}>
+            {feedback.type === 'error' && <IconAlertCircle className="w-6 h-6 shrink-0" />}
+            {feedback.type === 'success' && <IconCheckCircle2 className="w-6 h-6 shrink-0" />}
+            {feedback.type === 'info' && <IconInfo className="w-6 h-6 shrink-0" />}
+            <span className="font-semibold text-lg">{feedback.text}</span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-6 mb-12 min-h-[160px]">
+            <FractionBox targetId="f1" frac={fractions.f1} disabled={step === 'need_reduction' || step === 'success'} />
+            <span className="text-5xl font-black text-gray-400">+</span>
+            <FractionBox targetId="f2" frac={fractions.f2} disabled={step === 'need_reduction' || step === 'success'} />
+            
+            {!result && (
+              <div className="flex flex-col items-center ml-4">
+                <span className="text-5xl font-black text-gray-400 mb-2">=</span>
+                <button onClick={handleCalculateClick} disabled={step !== 'ready_to_calc'}
+                  className={`px-6 py-3 rounded-xl font-bold text-lg shadow-md transition-all ${step === 'ready_to_calc' ? 'bg-yellow-400 hover:bg-yellow-500 text-yellow-900 hover:scale-105 active:scale-95 animate-bounce' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}>
+                  계산하기
+                </button>
+              </div>
+            )}
+            {result && (
+              <>
+                <span className="text-5xl font-black text-gray-800 ml-4">=</span>
+                <FractionBox targetId="result" frac={result} disabled={step === 'playing' || step === 'ready_to_calc' || step === 'success'} highlight={step === 'need_reduction'} />
+              </>
+            )}
+            {step === 'success' && <div className="ml-4 animate-[spin_0.5s_ease-out]"><IconAward className="w-20 h-20 text-yellow-500 drop-shadow-lg" /></div>}
+          </div>
+
+          <div className="w-full max-w-4xl grid md:grid-cols-2 gap-8 px-4">
+            <div className={`p-6 rounded-3xl border-4 transition-colors ${step === 'playing' ? 'bg-indigo-50 border-indigo-200' : 'bg-gray-50 border-gray-100 opacity-60 pointer-events-none'}`}>
+              <div className="flex items-center gap-2 mb-4"><h2 className="text-xl font-black text-indigo-800">통분 칸 (곱하기)</h2></div>
+              <div className="flex flex-wrap gap-3">
+                {numberPads.map(num => (
+                  <div key={`mul-${num}`} onMouseDown={(e) => handleDragStart(e, 'mul', num)} onTouchStart={(e) => handleDragStart(e, 'mul', num)} style={{ touchAction: 'none' }}
+                    className="w-14 h-14 rounded-full bg-white border-2 border-indigo-300 text-indigo-700 font-extrabold text-xl flex items-center justify-center shadow-sm cursor-grab active:cursor-grabbing hover:bg-indigo-100 hover:scale-105 transition-transform">x{num}</div>
+                ))}
+              </div>
+            </div>
+            <div className={`p-6 rounded-3xl border-4 transition-colors ${(step === 'playing' || step === 'need_reduction') ? 'bg-emerald-50 border-emerald-200' : 'bg-gray-50 border-gray-100 opacity-60 pointer-events-none'}`}>
+              <div className="flex items-center gap-2 mb-4"><h2 className="text-xl font-black text-emerald-800">약분 칸 (나누기)</h2></div>
+              <div className="flex flex-wrap gap-3">
+                {numberPads.map(num => (
+                  <div key={`div-${num}`} onMouseDown={(e) => handleDragStart(e, 'div', num)} onTouchStart={(e) => handleDragStart(e, 'div', num)} style={{ touchAction: 'none' }}
+                    className="w-14 h-14 rounded-full bg-white border-2 border-emerald-300 text-emerald-700 font-extrabold text-xl flex items-center justify-center shadow-sm cursor-grab active:cursor-grabbing hover:bg-emerald-100 hover:scale-105 transition-transform">÷{num}</div>
+                ))}
+              </div>
+            </div>
+          </div>
+          {isDragging && dragItem && createPortal(
+            <div className={`fixed pointer-events-none z-[9999] rounded-full w-20 h-20 flex items-center justify-center text-3xl font-black shadow-2xl transition-transform duration-75 ${dragItem.type === 'mul' ? 'bg-indigo-600 text-white shadow-indigo-500/50' : 'bg-emerald-500 text-white shadow-emerald-500/50'}`} style={{ left: dragPos.x, top: dragPos.y, transform: 'translate(-50%, -50%) scale(1.1)' }}>
+              {dragItem.type === 'mul' ? 'x' : '÷'}{dragItem.val}
+            </div>,
+            document.body
+          )}
+        </div>
+      );
+    };
+
+    const MixedFractionGame = ({ onSolve }) => {
+      const [problem, setProblem] = useState({ n: 0, d: 0, wholes: 0, rem: 0 });
+      const [pieces, setPieces] = useState([]);
+      const [step, setStep] = useState('gathering');
+      const [feedback, setFeedback] = useState({ text: '조각을 하나씩 터치해서 완전한 원을 만들어보세요!', type: 'info' });
+      const [ansW, setAnsW] = useState(''); const [ansN, setAnsN] = useState(''); const [ansD, setAnsD] = useState('');
+
+      const initProblem = () => {
+        const d = Math.floor(Math.random() * 4) + 3; const wholes = Math.floor(Math.random() * 3) + 1; const rem = Math.floor(Math.random() * (d - 1)) + 1; const n = wholes * d + rem;
+        setProblem({ n, d, wholes, rem }); setStep('gathering'); setAnsW(''); setAnsN(''); setAnsD('');
+        setFeedback({ text: '화면에 흩어진 분수 조각들을 모두 터치하여 모아보세요!', type: 'info' });
+        setPieces(Array.from({ length: n }).map((_, i) => ({ id: i, rot: Math.random() * 360, x: 10 + Math.random() * 75, y: 10 + Math.random() * 75, gathered: false })));
+      };
+      useEffect(() => { initProblem(); }, []);
+
+      const handlePieceClick = (id) => {
+        if (step !== 'gathering') return;
+        const updatedPieces = pieces.map(p => p.id === id ? { ...p, gathered: true } : p); setPieces(updatedPieces);
+        const gatheredCount = updatedPieces.filter(p => p.gathered).length;
+        if (gatheredCount === problem.n) { setStep('solving'); setFeedback({ text: '조각을 모두 모았습니다! 가분수가 어떤 대분수로 변하는지 식을 완성해보세요.', type: 'success' }); } 
+        else setFeedback({ text: `${problem.n}개 중 ${gatheredCount}개 모음! 계속 터치하세요.`, type: 'info' });
+      };
+
+      const handleSolveSubmit = () => {
+        if (parseInt(ansW) === problem.wholes && parseInt(ansN) === problem.rem && parseInt(ansD) === problem.d) {
+          setStep('success'); setFeedback({ text: `정답입니다! 가분수 ${problem.n}/${problem.d} 는 대분수 ${problem.wholes}와 ${problem.rem}/${problem.d} 입니다! 🎉`, type: 'success' }); onSolve();
+        } else setFeedback({ text: '아쉽지만 정답이 아닙니다. 모인 원의 개수와 남은 조각 수를 다시 확인해보세요!', type: 'error' });
+      };
+
+      const gatheredCount = pieces.filter(p => p.gathered).length;
+      const currentWholes = Math.floor(gatheredCount / problem.d);
+      const currentRem = gatheredCount % problem.d;
+
+      return (
+        <div className="flex flex-col items-center w-full animate-fadeIn">
+          <div className="max-w-4xl w-full flex justify-between items-center mb-6">
+            <h2 className="text-xl font-black text-orange-600 flex items-center gap-2"><IconCalculator className="w-7 h-7" /> 가분수 → 대분수 미니게임</h2>
+            <button onClick={initProblem} className="flex items-center gap-2 px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 font-bold transition-colors"><IconRefreshCw className="w-5 h-5" /> 새 문제</button>
+          </div>
+
+          {step === 'gathering' && (
+            <div className="flex flex-col items-center mb-6 animate-fadeIn">
+              <span className="text-xl font-bold text-gray-500 mb-2">목표 가분수</span>
+              <div className="flex flex-col items-center bg-white px-8 py-4 rounded-2xl shadow-sm border-2 border-orange-200">
+                <span className="text-5xl font-black text-gray-800 border-b-4 border-gray-800 px-4 pb-1 mb-1">{problem.n}</span>
+                <span className="text-5xl font-black text-gray-800 px-4 pt-1">{problem.d}</span>
+              </div>
+            </div>
+          )}
+
+          <div className={`max-w-4xl w-full p-4 mb-6 rounded-xl shadow-sm border flex items-center gap-3 transition-colors duration-300 ${feedback.type === 'error' ? 'bg-red-50 border-red-200 text-red-700' : feedback.type === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-blue-50 border-blue-200 text-blue-700'}`}>
+            {feedback.type === 'error' && <IconAlertCircle className="w-6 h-6 shrink-0" />}
+            {feedback.type === 'success' && <IconCheckCircle2 className="w-6 h-6 shrink-0" />}
+            {feedback.type === 'info' && <IconInfo className="w-6 h-6 shrink-0" />}
+            <span className="font-semibold text-lg">{feedback.text}</span>
+          </div>
+
+          {step === 'gathering' && (
+            <div className="relative w-full max-w-2xl h-80 bg-orange-50/50 border-4 border-dashed border-orange-200 rounded-3xl mb-8 overflow-hidden shadow-inner">
+              <div className="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none text-orange-300 font-bold text-2xl">여기에 있는 조각을 터치하세요!</div>
+              {pieces.filter(p => !p.gathered).map(p => (
+                <div key={p.id} className="absolute" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+                  <svg viewBox="-42 -42 84 84" className="w-16 h-16 cursor-pointer hover:scale-110 active:scale-90 transition-transform drop-shadow-md" style={{ transform: `rotate(${p.rot}deg)` }} onClick={() => handlePieceClick(p.id)}>
+                    <path d={getPieSlicePath(0, 0, 40, 0, 360 / problem.d)} fill="#f97316" stroke="#c2410c" strokeWidth="2" />
+                  </svg>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="w-full max-w-4xl bg-white p-8 rounded-3xl shadow-md border border-gray-100 flex flex-col items-center">
+            <h3 className="text-lg font-bold text-gray-500 mb-6">모인 조각 (1/{problem.d} 조각이 총 {gatheredCount}개)</h3>
+            <div className="flex flex-wrap justify-center gap-6 mb-8 min-h-[5rem]">
+              {Array.from({ length: currentWholes }).map((_, i) => <FractionPie key={`w-${i}`} d={problem.d} filledCount={problem.d} color="#f97316" size="w-24 h-24" />)}
+              {currentRem > 0 && <FractionPie d={problem.d} filledCount={currentRem} color="#f97316" size="w-24 h-24" />}
+              {gatheredCount === 0 && <span className="text-gray-300 font-medium">아직 모은 조각이 없습니다.</span>}
+            </div>
+
+            {(step === 'solving' || step === 'success') && (
+              <div className="flex flex-col items-center animate-fadeIn">
+                <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8 bg-orange-50 p-6 md:px-10 rounded-3xl border-2 border-orange-100 shadow-inner">
+                  <div className="flex flex-col items-center bg-white px-6 py-4 rounded-2xl shadow-sm border-2 border-orange-200 hover:scale-105 transition-transform">
+                    <span className="text-4xl font-black text-gray-800 border-b-4 border-gray-800 px-4 pb-1 mb-1">{problem.n}</span>
+                    <span className="text-4xl font-black text-gray-800 px-4 pt-1">{problem.d}</span>
+                  </div>
+                  <span className="text-5xl font-black text-orange-400">=</span>
+                  <div className="flex items-center gap-3 md:gap-4 bg-white p-4 rounded-2xl shadow-sm border-2 border-orange-200">
+                    <input type="number" disabled={step === 'success'} value={ansW} onChange={e => setAnsW(e.target.value)} placeholder="자연수" className="w-24 h-28 text-center text-4xl font-black text-gray-800 border-4 border-orange-300 rounded-xl focus:border-orange-500 focus:outline-none disabled:bg-gray-50 disabled:border-orange-200" />
+                    <div className="flex flex-col gap-2">
+                      <input type="number" disabled={step === 'success'} value={ansN} onChange={e => setAnsN(e.target.value)} placeholder="분자" className="w-20 h-16 text-center text-3xl font-black text-gray-800 border-4 border-orange-300 rounded-xl focus:border-orange-500 focus:outline-none disabled:bg-gray-50 disabled:border-orange-200" />
+                      <div className="h-2 bg-orange-800 w-full rounded-full" />
+                      <input type="number" disabled={step === 'success'} value={ansD} onChange={e => setAnsD(e.target.value)} placeholder="분모" className="w-20 h-16 text-center text-3xl font-black text-gray-800 border-4 border-orange-300 rounded-xl focus:border-orange-500 focus:outline-none disabled:bg-gray-50 disabled:border-orange-200" />
+                    </div>
+                  </div>
+                </div>
+                {step === 'solving' && <button onClick={handleSolveSubmit} className="mt-8 px-10 py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold text-2xl rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95">정답 제출하기</button>}
+                {step === 'success' && <div className="mt-8 flex flex-col items-center animate-[bounce_1s_infinite]"><IconAward className="w-20 h-20 text-yellow-500 drop-shadow-lg" /></div>}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    // ==========================================
+    // 5. 최상위 앱 컴포넌트
+    // ==========================================
+    function App() {
+      const [appState, setAppState] = useState('start');
+      const [solvedCounts, setSolvedCounts] = useState({ tongbun: 0, mixed: 0 });
+      const [gameMode, setGameMode] = useState('tongbun');
+      
+      const requiredTongbun = 20;
+      const requiredMixed = 20;
+      const isUnlocked = solvedCounts.tongbun >= requiredTongbun && solvedCounts.mixed >= requiredMixed;
+
+      if (appState === 'start') {
+        return (
+          <div className="min-h-screen bg-gradient-to-br from-indigo-900 to-purple-900 flex flex-col items-center justify-center p-4 font-sans selection:bg-indigo-100 relative">
+            <div className="bg-white/10 backdrop-blur-md p-10 rounded-3xl shadow-2xl border border-white/20 text-center max-w-2xl w-full">
+              <IconCalculator className="w-20 h-20 text-yellow-400 mx-auto mb-6 drop-shadow-lg" />
+              <h1 className="text-4xl md:text-5xl font-black text-white mb-2 tracking-tight">통분 마스터 유니버스</h1>
+              <p className="text-indigo-200 text-lg mb-10">통분과 약분의 원리를 익히고 명탐정이 되어보세요!</p>
+
+              <div className="flex flex-col gap-6 w-full max-w-md mx-auto">
+                <button onClick={() => setAppState('license')} className="group relative w-full flex items-center justify-center gap-3 bg-white text-indigo-900 px-8 py-5 rounded-2xl font-bold text-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all">
+                  <IconAward className="w-7 h-7 text-indigo-600 group-hover:rotate-12 transition-transform" />
+                  사무소 자격증 따러가기
+                  <div className="absolute -top-3 -right-3 bg-yellow-400 text-yellow-900 text-xs font-black px-3 py-1 rounded-full border-2 border-white shadow-sm shadow-black/20">기본 모드</div>
+                </button>
+
+                <div className="relative">
+                  <button onClick={() => isUnlocked && setAppState('office')} disabled={!isUnlocked}
+                    className={`w-full flex flex-col items-center justify-center gap-1 px-8 py-4 rounded-2xl font-bold text-xl transition-all border-4 ${isUnlocked ? 'bg-gradient-to-r from-orange-400 to-red-500 text-white border-red-400 shadow-lg hover:shadow-xl hover:scale-105 cursor-pointer' : 'bg-gray-800/50 text-gray-400 border-gray-700 cursor-not-allowed'}`}>
+                    <div className="flex items-center gap-3">
+                      {isUnlocked ? <IconUnlock className="w-6 h-6" /> : <IconLock className="w-6 h-6 opacity-50" />}
+                      통분 사무소 출근하기
+                    </div>
+                    <div className="text-sm font-medium mt-1 flex justify-center gap-4">
+                      <span className={solvedCounts.tongbun >= requiredTongbun ? 'text-green-400 drop-shadow-md' : 'opacity-80'}>
+                        통분: {solvedCounts.tongbun}/{requiredTongbun}
+                      </span>
+                      <span className={solvedCounts.mixed >= requiredMixed ? 'text-green-400 drop-shadow-md' : 'opacity-80'}>
+                        대분수: {solvedCounts.mixed}/{requiredMixed}
+                      </span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      if (appState === 'license') {
+        return (
+          <div className="min-h-screen bg-slate-50 flex flex-col items-center py-6 px-4 font-sans selection:bg-indigo-100 relative">
+            {/* 돌아가기 버튼을 안전한 최상단 영역에 완벽히 분리하여 배치 */}
+            <div className="w-full max-w-4xl flex justify-start mb-4 z-50">
+              <button onClick={() => setAppState('start')} className="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-black bg-white px-5 py-3 rounded-xl shadow-md border-2 border-indigo-200 transition-colors hover:bg-indigo-50 active:scale-95">
+                <IconHome className="w-6 h-6" /> 메인 메뉴로
+              </button>
+            </div>
+
+            <div className="max-w-4xl w-full flex flex-col md:flex-row justify-between items-center bg-white px-6 py-4 rounded-2xl shadow-sm border border-gray-100 mb-8 gap-4">
+              <div className="flex items-center gap-3 bg-yellow-50 px-5 py-3 rounded-full border border-yellow-200">
+                <IconStar className="w-6 h-6 text-yellow-500 fill-yellow-500" />
+                <span className="text-base font-black text-yellow-800 flex flex-wrap gap-2">
+                  <span>통분: {solvedCounts.tongbun}/{requiredTongbun}</span>
+                  <span className="text-gray-400">|</span>
+                  <span>대분수: {solvedCounts.mixed}/{requiredMixed}</span>
+                  {isUnlocked && <span className="text-green-600 ml-2">🎉 (사무소 해금!)</span>}
+                </span>
+              </div>
+
+              <button onClick={() => setGameMode(gameMode === 'tongbun' ? 'mixed' : 'tongbun')}
+                className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold transition-all shadow-sm ${gameMode === 'tongbun' ? 'bg-orange-100 text-orange-700 hover:bg-orange-200 hover:shadow-md' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 hover:shadow-md'}`}>
+                <IconArrowRightLeft className="w-5 h-5" />
+                {gameMode === 'tongbun' ? '대분수가 어려워? (가분수 게임)' : '통분 게임으로 돌아가기'}
+              </button>
+            </div>
+
+            {gameMode === 'tongbun' 
+              ? <TongbunGame onSolve={() => setSolvedCounts(prev => ({ ...prev, tongbun: prev.tongbun + 1 }))} /> 
+              : <MixedFractionGame onSolve={() => setSolvedCounts(prev => ({ ...prev, mixed: prev.mixed + 1 }))} />}
+          </div>
+        );
+      }
+
+      if (appState === 'office') {
+        return (
+          <div className="min-h-screen bg-[#111] flex items-center justify-center p-4">
+            <DetectiveOfficeGame onBack={() => setAppState('start')} />
+          </div>
+        );
+      }
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
