@@ -1,20 +1,40 @@
-# 5학년 게임 모음
+# 우리 반 게임방
 
-브라우저에서 `index.html`을 열고 게임을 선택하세요. 일부 게임은 인터넷 연결이 필요합니다.
+[5학년 게임방 열기](https://jang51053-lgtm.github.io/5gradegame/)
 
-|게임|주제|원본 버전|
+과목 → 개념 → 게임 순서로 선택합니다. 브라우저에서 뒤로 가면 마지막으로 고른 개념으로 돌아옵니다.
+
+## 새 게임을 추가할 때
+
+이 저장소에 게임을 올릴 때는 게임 파일과 함께 [첫 화면](index.html)의 `catalog` 목록도 반드시 업데이트합니다. 파일만 업로드하면 목록에 표시되지 않습니다.
+
+1. 게임의 실제 문제와 활동을 확인하고 기존 과목과 개념을 먼저 사용합니다. 예를 들어 지형 퀴즈가 있는 모험 게임은 **사회 → 우리나라의 지형**에 넣습니다. 교과와 무관한 게임은 **쉬는 시간**에 넣습니다.
+2. 게임 파일을 기존 파일과 겹치지 않는 이름으로 저장합니다. 이미지나 스크립트가 함께 있으면 전용 폴더에 넣고 상대 경로를 유지합니다.
+3. `index.html`의 `const catalog = [` 목록 끝에 아래 형식으로 한 줄을 추가합니다. 여러 개념을 연습하는 게임은 한 줄에 개념을 모두 입력합니다. 새 개념이나 과목은 기존 분류에 맞지 않을 때만 추가합니다.
+
+```js
+['수학',['약분과 통분','분수의 덧셈'],'new-game/index.html','분수 놀이터','🍰','분모를 같게 만들고 분수를 더해요.'],
+```
+
+순서대로 과목, 개념 목록, 실행 파일 경로, 게임 이름, 아이콘, 활동 설명입니다. 과목 및 개념 버튼과 게임 수는 이 목록을 바탕으로 생성됩니다. 기존 행 순서를 유지하면 기존 선택 주소도 유지됩니다.
+
+4. 아래 표를 갱신하고 게임 파일과 목록을 함께 커밋합니다. 배포 후 해당 개념에서 게임이 열리는지, 뒤로 가면 같은 목록이 보이는지 확인합니다.
+
+## 게임 목록
+
+| 과목 | 개념 | 게임 |
 |---|---|---|
-|[반올림 빚탕감쇼](BANollim.html)|어림하기|[BANollim](https://github.com/jang51053-lgtm/BANollim/tree/f62c69f099b8ee3e7d26e410adc2cb323dec7bbb)|
-|[어림의 서재](mathcard.html)|어림하기|[mathcard](https://github.com/jang51053-lgtm/mathcard/tree/58fc13f72f8f005e0372ca3050d81e083d862d92)|
-|[피자 타이쿤](pizzabunsu.html)|약분과 통분|[pizzabunsu](https://github.com/jang51053-lgtm/pizzabunsu/tree/e5560d54c347f1c1245b55f44d60fa5383316516)|
-|[분수 탐정 사무소](tongoffice.html)|분수|[tongoffice](https://github.com/jang51053-lgtm/tongoffice/tree/f7c6b47e17f93c3c751535e2aa84f5227112bae7)|
-|[약분통분 팩맨](pacman.html)|약분과 통분|[pacman](https://github.com/jang51053-lgtm/pacman/tree/c33143b276580d36b28b1306d4bef2952d508174)|
-|[직사각형 넓이 구하기](square1.html)|도형|[square1](https://github.com/jang51053-lgtm/square1/tree/61988c07b75035f5342e70e17cf4c8ba6a2a7433)|
-|[수학 클리커](clicker.html)|약수와 배수|[clicker-](https://github.com/jang51053-lgtm/clicker-/tree/ff2ac995ee40fb5ba4efbe2f275c98978abf3eae)|
-|[2026 플라이트](math1.html)|약수와 배수|[math1](https://github.com/jang51053-lgtm/math1/tree/770ebf98857a3dcd005516c34347a3750a060697)|
-|[수들의 전쟁](card.html)|프로토타입|[card](https://github.com/jang51053-lgtm/card/tree/811b5bf83f823f8604ba6490db01ee590368887a)|
-|[슈퍼 페어리 점프](jumpjump.html)|점프|[jumpjump](https://github.com/jang51053-lgtm/jumpjump/tree/ca32a5e2d272b17bdc4ee0eaca79dfc688d71dcc)|
-|[대응의 계단](jump-psy.html)|규칙과 대응|[jump-psy](https://github.com/jang51053-lgtm/jump-psy/tree/2cca7c0bcc85b8f78b6113887ce144c0b80195ce)|
-|[엄마 몰래 라면](MOMIWANTRAMEN.html)|미니게임|[MOMIWANTRAMEN](https://github.com/jang51053-lgtm/MOMIWANTRAMEN/tree/35efa5cd635d41985009013b8eaba5e558a4ae8e)|
-|[킹상우를 지켜라](defence.html)|디펜스|[defence](https://github.com/jang51053-lgtm/defence/tree/c597b4cd8a2bdacb068dd0cce4419b462f0312fc)|
-|[3D 도마뱀 어드벤처](lizard.html)|모험|[lizard](https://github.com/jang51053-lgtm/lizard/tree/4339df5ad37014c34e170ea58e204ae8e03caef4)|
+| 수학 | 약수와 배수 | [수학 클리커](https://jang51053-lgtm.github.io/5gradegame/clicker.html) |
+| 수학 | 약수와 배수 | [2026 플라이트](https://jang51053-lgtm.github.io/5gradegame/math1.html) |
+| 수학 | 약수와 배수 | [수들의 전쟁](https://jang51053-lgtm.github.io/5gradegame/card.html) |
+| 수학 | 약분과 통분 | [피자 타이쿤](https://jang51053-lgtm.github.io/5gradegame/pizzabunsu.html) |
+| 수학 | 약분과 통분, 분수의 덧셈 | [분수 탐정 사무소](https://jang51053-lgtm.github.io/5gradegame/tongoffice.html) |
+| 수학 | 약분과 통분 | [약분통분 팩맨](https://jang51053-lgtm.github.io/5gradegame/pacman.html) |
+| 수학 | 약분과 통분, 약수와 배수 | [킹상우를 지켜라](https://jang51053-lgtm.github.io/5gradegame/defence.html) |
+| 수학 | 분수의 덧셈, 분수의 뺄셈, 약분과 통분 | [엄마 몰래 라면](https://jang51053-lgtm.github.io/5gradegame/MOMIWANTRAMEN.html) |
+| 수학 | 어림하기 | [반올림 빚탕감쇼](https://jang51053-lgtm.github.io/5gradegame/BANollim.html) |
+| 수학 | 어림하기 | [어림의 서재](https://jang51053-lgtm.github.io/5gradegame/mathcard.html) |
+| 수학 | 규칙과 대응 | [대응의 계단](https://jang51053-lgtm.github.io/5gradegame/jump-psy.html) |
+| 수학 | 직사각형의 넓이 | [직사각형 넓이 구하기](https://jang51053-lgtm.github.io/5gradegame/square1.html) |
+| 사회 | 우리나라의 지형 | [3D 도마뱀 어드벤처](https://jang51053-lgtm.github.io/5gradegame/lizard.html) |
+| 쉬는 시간 | 점프 | [슈퍼 페어리 점프](https://jang51053-lgtm.github.io/5gradegame/jumpjump.html) |

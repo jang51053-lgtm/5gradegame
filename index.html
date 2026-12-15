@@ -1,18 +1,92 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>5학년 게임 모음</title>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 반 게임방 · 5학년</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fd;color:#192445;font-family:system-ui,sans-serif;word-break:keep-all}main{max-width:1040px;margin:auto;padding:5vh 5vw}header{background:#222c59;color:white;border-radius:24px;padding:28px 32px;margin-bottom:22px}b{color:#b8f7da;letter-spacing:.13em;font-size:13px}h1{font-size:clamp(26px,5vw,44px);margin:8px 0 0;letter-spacing:-.05em}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(188px,100%),1fr));gap:14px}a{border-radius:18px;padding:18px;background:white;text-decoration:none;color:inherit;box-shadow:0 3px 12px #2030520b;border:2px solid transparent}a:hover,a:focus-visible{border-color:#5360dd;transform:translateY(-2px)}span{display:block;font-size:32px;margin-bottom:14px}small{color:#515da3;font-weight:600}strong{display:block;margin-top:4px;font-size:17px;letter-spacing:-.04em}@media(max-width:540px){nav{grid-template-columns:1fr 1fr;gap:9px}a{padding:12px}strong{font-size:15px}}
-</style><main><header><b>5학년 · 14 GAMES</b><h1>우리 반 게임방</h1></header><nav><a href="BANollim.html"><span>💸</span><small>어림하기</small><strong>반올림 빚탕감쇼</strong></a>
-<a href="mathcard.html"><span>📚</span><small>어림하기</small><strong>어림의 서재</strong></a>
-<a href="pizzabunsu.html"><span>🍕</span><small>약분과 통분</small><strong>피자 타이쿤</strong></a>
-<a href="tongoffice.html"><span>🔎</span><small>분수</small><strong>분수 탐정 사무소</strong></a>
-<a href="pacman.html"><span>👻</span><small>약분과 통분</small><strong>약분통분 팩맨</strong></a>
-<a href="square1.html"><span>📐</span><small>도형</small><strong>직사각형 넓이 구하기</strong></a>
-<a href="clicker.html"><span>👆</span><small>약수와 배수</small><strong>수학 클리커</strong></a>
-<a href="math1.html"><span>✈️</span><small>약수와 배수</small><strong>2026 플라이트</strong></a>
-<a href="card.html"><span>🃏</span><small>프로토타입</small><strong>수들의 전쟁</strong></a>
-<a href="jumpjump.html"><span>🧚</span><small>점프</small><strong>슈퍼 페어리 점프</strong></a>
-<a href="jump-psy.html"><span>🪜</span><small>규칙과 대응</small><strong>대응의 계단</strong></a>
-<a href="MOMIWANTRAMEN.html"><span>🍜</span><small>미니게임</small><strong>엄마 몰래 라면</strong></a>
-<a href="defence.html"><span>🏰</span><small>디펜스</small><strong>킹상우를 지켜라</strong></a>
-<a href="lizard.html"><span>🦎</span><small>모험</small><strong>3D 도마뱀 어드벤처</strong></a>
-</nav></main></html>
+*{box-sizing:border-box}body{margin:0;background:#f7f8fc;color:#172444;font:16px/1.5 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}main{width:min(1080px,92%);margin:30px auto}header{position:relative;background:#233369;border-radius:26px;overflow:hidden;color:white;isolation:isolate;padding:32px 4%}svg{position:absolute;right:0;bottom:0;height:100%;max-width:50%;z-index:-1}h1,h2,p{margin:0}h1{font-size:clamp(30px,4.5vw,50px);letter-spacing:-.06em;margin:4px 0}header b{color:#8ef6db;font-size:14px;letter-spacing:.06em}header p{color:#e1e8ff;font-size:15px}button,a{font:inherit;font-weight:700;cursor:pointer;color:inherit;text-decoration:none}button{background:none;border:0;padding:0}button:focus-visible,a:focus-visible{outline:3px solid #f27920;outline-offset:3px}
+nav,#concepts,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}nav{border-bottom:2px solid #e2e5ef;margin:15px 0 22px;gap:24px}nav button{font-size:19px;padding:14px 4px;border-bottom:4px solid transparent;margin-bottom:-2px;color:#606982}nav [aria-pressed=true]{color:#404ccc;border-color:currentColor}nav small{font-size:13px;margin-left:6px}#concepts button{padding:9px 17px;background:white;border:1px solid #d7ddea;border-radius:24px;font-size:15px}#concepts [aria-pressed=true]{background:#414fc5;border-color:#414fc5;color:white}button:hover{filter:brightness(.93)}.row{margin:30px 0 16px}h2{font-size:23px;letter-spacing:-.04em}.row span{font-weight:700;color:#505caa}
+#games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}a{display:flex;flex-direction:column;background:white;border:1px solid #dfe3ef;border-radius:19px;overflow:hidden;box-shadow:0 4px 8px #26386108;transition:transform .16s}a:hover{transform:translateY(-3px);border-color:#828be5}.art{display:grid;place-items:center;position:relative;background-color:var(--bg);background-image:radial-gradient(#ffffff8a 1.5px,transparent 1.5px);background-size:15px 15px;font-size:54px;height:112px}.art i{font-style:normal;transform:rotate(-8deg);filter:drop-shadow(0 5px 0 #28356c1a)}.body{padding:18px;flex:1;display:flex;flex-direction:column}.body strong{font-size:20px;letter-spacing:-.045em}.body p{color:#525f78;font-size:15px;font-weight:500;margin:5px 0 17px}.body b{margin-top:auto;font-size:14px;color:#404dcc}footer{margin-top:32px;border-top:1px solid #dce1ed;padding:20px 0;color:#586783;font-size:14px}footer strong{color:#27355a;margin-right:10px}
+@media(max-width:850px){#games{grid-template-columns:repeat(2,minmax(0,1fr))}svg{max-width:42%}header p{max-width:57%}}
+@media(max-width:560px){main{margin-top:14px}header{padding:21px 16px;border-radius:18px}header p{font-size:13px;max-width:65%}svg{max-width:38%;height:auto;bottom:12%}nav{gap:14px;margin:8px 0 16px}nav button{font-size:16px;padding:12px 1px}nav small{margin-left:3px}#concepts{gap:7px}#concepts button{padding:7px 12px;font-size:14px}.row{margin:20px 0 12px}h2{font-size:20px}#games{grid-template-columns:1fr;gap:12px}a{flex-direction:row}.art{width:26%;height:auto;font-size:38px}.body{padding:13px}.body strong{font-size:17px}.body p{margin:3px 0 7px;font-size:14px}}
+</style>
+</head>
+<body><main>
+<header>
+<svg viewBox="0 0 420 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<g fill="#ffdc72"><path id="star" d="M0 -12 3 -3 12 0 3 3 0 12 -3 3 -12 0 -3 -3Z" transform="translate(82 120)"/><use href="#star" x="264" y="-75"/><use href="#star" x="49" y="-87"/></g>
+<g transform="rotate(-11 220 100)" stroke="#101c47" stroke-width="6" stroke-linejoin="round">
+<path id="pad" fill="#8192e9" d="M129 81Q134 51 166 51H273Q301 51 308 81L323 135C331 171 296 181 278 158L260 136H179L161 158C141 182 108 168 115 136Z"/>
+<use href="#pad" y="-10" style="fill:white"/><path fill="#eef2ff" stroke="none" d="M133 80Q138 45 167 45H273Q297 45 305 77L320 127C327 155 301 170 280 145L261 122H178L158 146Q110 184 119 128Z"/>
+<path fill="#62e6cb" d="M157 63H174V79H190V96H174V112H157V96H141V79H157Z"/>
+<circle cx="266" cy="94" r="12" fill="#ff827e"/><circle cx="287" cy="71" r="12" fill="#ffda60"/>
+<path stroke-linecap="round" fill="none" d="M208 77v5m23-5v5m-19 11q8 10 16 0"/>
+</g><g fill="#9bb4ff" font-size="35" font-weight="bold"><text x="40" y="70">÷</text><text x="348" y="155">×</text></g></svg>
+<b>5학년 · <span id="total"></span></b>
+<h1>우리 반 게임방</h1><p>과목과 개념을 고르고 게임으로 연습해 봐요.</p>
+</header>
+<nav id="subjects" aria-label="과목 선택"></nav>
+<div id="concepts" role="group" aria-label="개념 선택"></div>
+<div class="row" aria-live="polite"><h2 id="heading"></h2><span id="count"></span></div>
+<section id="games" aria-labelledby="heading"></section>
+<footer><strong>새 게임은 어디에 있나요?</strong>새 게임을 올릴 때도 같은 기준으로 과목과 개념을 정해 추가해요. 교과와 관련 없는 게임은 ‘쉬는 시간’에서 만나요.</footer>
+</main>
+<script>
+// 새 게임 등록 형식은 README.md 참고
+const catalog = [
+['수학',['약수와 배수'],'clicker.html','수학 클리커','👆','약수와 배수 문제를 풀며 클릭의 힘을 키워요.'],
+['수학',['약수와 배수'],'math1.html','2026 플라이트','✈️','비행하며 약수와 배수를 찾아요.'],
+['수학',['약수와 배수'],'card.html','수들의 전쟁','🃏','소수와 약수의 성질을 이용해 카드로 겨뤄요.'],
+['수학',['약분과 통분'],'pizzabunsu.html','피자 타이쿤','🍕','피자 조각을 보며 약분과 통분을 연습해요.'],
+['수학',['약분과 통분','분수의 덧셈'],'tongoffice.html','분수 탐정 사무소','🔎','분모를 같게 만들고 분수 사건을 해결해요.'],
+['수학',['약분과 통분'],'pacman.html','약분통분 팩맨','👻','미로를 누비며 분수 문제에 도전해요.'],
+['수학',['약분과 통분','약수와 배수'],'defence.html','킹상우를 지켜라','🏰','공약수와 공배수, 기약분수 퀴즈를 풀며 방어해요.'],
+['수학',['분수의 덧셈','분수의 뺄셈','약분과 통분'],'MOMIWANTRAMEN.html','엄마 몰래 라면','🍜','엄마에게 들키면 분수의 덧셈과 뺄셈을 풀고 기약분수로 답해요.'],
+['수학',['어림하기'],'BANollim.html','반올림 빚탕감쇼','💸','올림, 버림, 반올림으로 수를 어림해요.'],
+['수학',['어림하기'],'mathcard.html','어림의 서재','📚','어림하기 퀴즈를 풀고 카드를 모아요.'],
+['수학',['규칙과 대응'],'jump-psy.html','대응의 계단','🪜','지나온 계단의 규칙을 찾아 식으로 나타내요.'],
+['수학',['직사각형의 넓이'],'square1.html','직사각형 넓이 구하기','📐','가로와 세로의 길이를 이용해 넓이를 구해요.'],
+['사회',['우리나라의 지형'],'lizard.html','3D 도마뱀 어드벤처','🦎','산지와 평야 등 우리나라 지형 퀴즈를 풀고 몸을 숨겨요.'],
+['쉬는 시간',['점프'],'jumpjump.html','슈퍼 페어리 점프','🧚','발판을 따라 뛰어올라 100층에 도전해요.'],
+]
+const by=id=>document.getElementById(id)
+const unique=a=>[...new Set(a)]
+const subjects=unique(catalog.map(g=>g[0]))
+const colors=['#c5f3e7','#dce3ff','#ffe8bb','#ffdace','#d5ecff','#ebdcff']
+function el(tag,text){let node=document.createElement(tag);node.textContent=text;return node}
+function choose(group,name,selected,action,amount){
+ const button=el('button',name)
+ if(amount)button.append(el('small',amount))
+ button.setAttribute('aria-pressed',selected)
+ button.onclick=action
+ by(group).append(button)
+}
+function display(){
+ const [a,b]=location.hash.slice(1).split('/').map(Number)
+ const subject=subjects[a]||subjects[0]
+ const rows=catalog.filter(g=>g[0]===subject)
+ const topics=unique(rows.flatMap(g=>g[1]))
+ const topic=topics[b]||topics[0]
+ const matches=rows.filter(g=>g[1].includes(topic))
+ const focused=document.activeElement
+ const focusGroup=focused.parentElement?.id
+ const focusIndex=focused.parentElement?[...focused.parentElement.children].indexOf(focused):-1
+ for(const id of ['subjects','concepts','games'])by(id).replaceChildren()
+ subjects.forEach((s,i)=>choose('subjects',s,s===subject,()=>location.hash=i+'/0',catalog.filter(g=>g[0]===s).length))
+ topics.forEach((t,i)=>choose('concepts',t,t===topic,()=>location.hash=subjects.indexOf(subject)+'/'+i))
+ by('heading').textContent=topic
+ by('count').textContent=matches.length+'개'
+ matches.forEach(g=>{
+ const link=el('a','');link.href=g[2]
+ const art=el('div','');art.className='art';art.setAttribute('aria-hidden','true')
+ art.style.setProperty('--bg',colors[catalog.indexOf(g)%colors.length]);art.append(el('i',g[4]))
+ const body=el('div','');body.className='body';body.append(el('strong',g[3]),el('p',g[5]),el('b','게임 시작  →'))
+ link.append(art,body);by('games').append(link)
+ })
+ if(focusGroup==='subjects'||focusGroup==='concepts')by(focusGroup).children[focusIndex]?.focus({preventScroll:true})
+}
+by('total').textContent='게임 '+catalog.length+'개'
+window.addEventListener('hashchange',display);display()
+</script></body></html>
+
