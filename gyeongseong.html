@@ -226,4 +226,5 @@ function syncGuideBtn(){let b=$('guide');b.textContent='집 길안내 '+(guideOn
 $('guide').onclick=()=>{guideOn=!guideOn;try{localStorage.eggGuide=guideOn?'1':'0'}catch{}syncGuideBtn()};syncGuideBtn();
 
 reset();resize();showMenu();requestAnimationFrame(frame);
-</script></html>
+</script><script src="home-button.js" defer></script>
+</html>
