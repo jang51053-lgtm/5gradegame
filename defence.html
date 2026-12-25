@@ -169,7 +169,7 @@
     <!-- 게임 오버 모달 -->
     <div id="gameover-modal" class="absolute inset-0 bg-black/95 flex flex-col items-center justify-center z-50 hidden">
         <h2 id="end-title" class="text-6xl font-black mb-4 text-red-600 tracking-wider">GAME OVER</h2>
-        <p id="end-desc" class="text-xl text-gray-300 mb-8 max-w-md text-center">킹상우가 쓰러졌습니다...</p>
+        <p id="end-desc" class="text-xl text-gray-300 mb-8 max-w-md text-center">킹분수가 쓰러졌습니다...</p>
         <button class="custom-btn px-10 py-3 rounded-xl text-xl uppercase tracking-widest" onclick="location.reload()">
             다시 도전하기
         </button>
@@ -556,7 +556,7 @@
             if (lives < 0) lives = 0;
             kingShakeTime = 20;
             triggerKingBubble(5, false);
-            showToast("💥 오답입니다! 킹상우 체력 -5, 숙제는 그대로 남습니다.", "bg-red-600 animate-bounce");
+            showToast("💥 오답입니다! 킹분수 체력 -5, 숙제는 그대로 남습니다.", "bg-red-600 animate-bounce");
             closeHomeworkModal();
             updateUI();
             if (lives <= 0) handleGameOver();
@@ -977,7 +977,7 @@
         if (fromBoss) {
             textOptions = [`쿨럭!! 치명상이다! (-${damage})`, `보스를 막지 못하다니!!`, `왕국이 멸망한다...!`];
         } else {
-            textOptions = [`아야! 아프다 상우! (-${damage})`, `적에게 질 수 없다!`, `진화가 더 필요하다!`];
+            textOptions = [`아야! 아프다 킹분수! (-${damage})`, `적에게 질 수 없다!`, `진화가 더 필요하다!`];
         }
         kingBubbleText = textOptions[Math.floor(Math.random() * textOptions.length)];
         kingBubbleTimer = 90; 
@@ -1822,7 +1822,7 @@
         ctx.fillStyle = '#e91e63'; ctx.beginPath(); ctx.arc(0, -28, 2, 0, Math.PI*2); ctx.arc(-12, -26, 1.5, 0, Math.PI*2); ctx.arc(12, -26, 1.5, 0, Math.PI*2); ctx.fill();
 
         ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(-35, -46, 70, 14);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText("👑 킹상우", 0, -38);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText("👑 킹분수", 0, -38);
 
         const maxKingHp = 150; const hpPct = Math.max(0, lives / maxKingHp);
         ctx.fillStyle = '#333333'; ctx.fillRect(-30, 26, 60, 5);
@@ -1915,7 +1915,7 @@
     function handleGameOver() {
         isGameRunning = false;
         document.getElementById('end-title').innerText = "GAME OVER";
-        document.getElementById('end-desc').innerHTML = `킹상우 국왕님이 쓰러지셨습니다...<br>도달 라운드: <span class='text-yellow-400 font-bold'>${round}라운드</span>`;
+        document.getElementById('end-desc').innerHTML = `킹분수 국왕님이 쓰러지셨습니다...<br>도달 라운드: <span class='text-yellow-400 font-bold'>${round}라운드</span>`;
         document.getElementById('gameover-modal').classList.remove('hidden');
     }
 
