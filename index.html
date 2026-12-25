@@ -47,24 +47,28 @@ const catalog = [
 ['수학',['어림하기'],'mathcard.html','어림의 서재','📚','어림하기 퀴즈를 풀고 카드를 모아요.'],
 ['수학',['규칙과 대응'],'jump-psy.html','대응의 계단','🪜','지나온 계단의 규칙을 찾아 식으로 나타내요.'],
 ['수학',['직사각형의 넓이'],'square1.html','직사각형 넓이 구하기','📐','가로와 세로의 길이를 이용해 넓이를 구해요.'],
-['사회',['우리나라의 지형'],'lizard.html','3D 도마뱀 어드벤처','🦎','산지와 평야 등 우리나라 지형 퀴즈를 풀고 몸을 숨겨요.'],
+['사회',['국토와 우리 생활'],'lizard.html','3D 도마뱀 어드벤처','🦎','산지와 평야 등 우리나라 지형 퀴즈를 풀고 몸을 숨겨요.'],
 ['쉬는 시간',['점프'],'jumpjump.html','슈퍼 페어리 점프','🧚','발판을 따라 뛰어올라 100층에 도전해요.'],
-["사회",["한국사 종합","선사 시대부터 고려까지"],"history-tale.html","역사테일","📜","시대별 한국사 퀴즈를 풀며 모험을 이어 가요."],
-["사회",["선사 시대부터 고려까지"],"history-meme.html","한국사 밈 피하기","🏺","보스의 공격을 피하고 선사 시대부터 고려까지의 문제를 풀어요."],
-["사회",["조선의 신분제"],"one-in-a-million.html","백만분의 1","🪭","조선 시대 한 사람의 삶을 따라가며 신분에 따른 차이를 살펴봐요."],
-["사회",["동학 농민 운동"],"uprising-1894.html","1894 봉기의 길","🌾","마을을 돌며 사람들을 모으고 동학 농민군의 2차 봉기를 체험해요."],
-["사회",["일제 강점기의 생활"],"gyeongseong.html","경성의 달걀 도둑","🥚","1913년 경성의 골목에서 순사를 피해 달걀을 모아요."],
-["사회",["3·1 운동"],"aunae.html","그날의 함성 · 아우내 장터","🇰🇷","1919년 아우내 장터에서 주민들과 함께 만세를 외쳐요."],
+["한국사",["선사 시대부터 고려까지"],"history-tale.html","역사테일","📜","시대별 한국사 퀴즈를 풀며 모험을 이어 가요."],
+["한국사",["선사 시대부터 고려까지"],"history-meme.html","한국사 밈 피하기","🏺","보스의 공격을 피하고 선사 시대부터 고려까지의 문제를 풀어요."],
+["한국사",["조선 시대"],"one-in-a-million.html","백만분의 1","🪭","조선 시대 한 사람의 삶을 따라가며 신분에 따른 차이를 살펴봐요."],
+["한국사",["조선 시대"],"uprising-1894.html","1894 봉기의 길","🌾","마을을 돌며 사람들을 모으고 동학 농민군의 2차 봉기를 체험해요."],
+["한국사",["일제 강점기"],"gyeongseong.html","경성의 달걀 도둑","🥚","1913년 경성의 골목에서 순사를 피해 달걀을 모아요."],
+["한국사",["일제 강점기"],"aunae.html","그날의 함성 · 아우내 장터","🇰🇷","1919년 아우내 장터에서 주민들과 함께 만세를 외쳐요."],
 ["수학",["소수의 사칙연산"],"afterimage.html","소수 전선 · AFTERIMAGE","⚡","소수의 덧셈, 뺄셈, 곱셈, 나눗셈 문제를 풀며 도전해요."],
 ["쉬는 시간",["런앤건"],"tiger-squad.html","호랑이 돌격대","🐯","도트 그래픽 속 호랑이 돌격대와 함께 스테이지를 돌파해요."],
 ["미술",["그리기와 전시"],"corner-studio.html","모퉁이 화실","🎨","이젤에서 그림을 그리고 화실에 전시해 손님을 맞이해요."],
 ["수학",["약수와 배수"],"love-math.html","수학 연애 시뮬레이션","💌","친구들과 대화하며 공약수와 공배수 문제를 풀어요."],
 ["사회",["도시와 생활"],"citysim.html","도시 만들기 · CivicCanvas","🏙️","도로와 수도를 놓고 주거·상업·공업 지역을 배치해 도시를 키워요."],
-["사회",["우리 영토 독도"],"social-dokdo.html","독도 수호 항해기","⛵","출발할 항구를 정하고 독도에 도착해 퀴즈에 도전해요."],
+["사회",["국토와 우리 생활"],"social-dokdo.html","독도 수호 항해기","⛵","출발할 항구를 정하고 독도에 도착해 퀴즈에 도전해요."],
 ]
 const by=id=>document.getElementById(id)
 const unique=a=>[...new Set(a)]
-const subjects=unique(catalog.map(g=>g[0]))
+// 과목 순서와 개념 순서(시대 순 등). 여기에 없는 과목·개념은 목록에 처음 나온 순서대로 뒤에 붙어요.
+const subjectOrder=['수학','사회','한국사','미술','쉬는 시간']
+const conceptOrder={'사회':['국토와 우리 생활','도시와 생활'],'한국사':['선사 시대부터 고려까지','조선 시대','일제 강점기']}
+const rank=(list,x)=>{const i=(list||[]).indexOf(x);return i<0?999:i}
+const subjects=unique(catalog.map(g=>g[0])).sort((a,b)=>rank(subjectOrder,a)-rank(subjectOrder,b))
 const colors=['#c5f3e7','#dce3ff','#ffe8bb','#ffdace','#d5ecff','#ebdcff']
 function el(tag,text){let node=document.createElement(tag);node.textContent=text;return node}
 function choose(group,name,selected,action,amount){
@@ -78,7 +82,7 @@ function display(){
  const [a,b]=location.hash.slice(1).split('/').map(Number)
  const subject=subjects[a]||subjects[0]
  const rows=catalog.filter(g=>g[0]===subject)
- const topics=unique(rows.flatMap(g=>g[1]))
+ const topics=unique(rows.flatMap(g=>g[1])).sort((a,b)=>rank(conceptOrder[subject],a)-rank(conceptOrder[subject],b))
  const topic=topics[b]||topics[0]
  const matches=rows.filter(g=>g[1].includes(topic))
  const focused=document.activeElement

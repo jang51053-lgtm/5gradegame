@@ -391,4 +391,5 @@ const fighter0=fighter;fighter=function(x,y,opts={}){const T=opts.type;
  else if(T==='netter'){ctx.save();ctx.translate(x,y);ctx.scale(opts.face||1,1);const col=opts.hit>0?'#fff':'#8ee8c6';ctx.fillStyle='#233a38';ctx.fillRect(-26,-62,16,30);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.strokeRect(-26,-62,16,30);ctx.fillStyle='#233a38';ctx.fillRect(20,-56,34,8);ctx.fillStyle=col;ctx.fillRect(48,-58,8,12);if(opts.state==='wind'){ctx.globalAlpha=.7;ctx.strokeStyle=col;ctx.beginPath();ctx.arc(58,-52,8+Math.sin(clock*30)*2,0,7);ctx.stroke()}ctx.restore()}};
 
 p=makePlayer();plats=[{x:570,y:440,w:230},{x:1130,y:400,w:200}];decor=[];$('#hud').style.visibility='hidden';let originalStart=startStage;startStage=function(...args){originalStart(...args);$('#hud').style.visibility='visible'};title();requestAnimationFrame(frame);
-</script></body></html>
+</script><script src="home-button.js" defer></script>
+</body></html>
