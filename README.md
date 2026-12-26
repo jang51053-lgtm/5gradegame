@@ -50,6 +50,7 @@
 | 쉬는 시간 | 점프 | [슈퍼 페어리 점프](https://jang51053-lgtm.github.io/5gradegame/jumpjump.html) |
 | 한국사 | 선사 시대부터 고려까지 | [역사테일](https://jang51053-lgtm.github.io/5gradegame/history-tale.html) |
 | 한국사 | 선사 시대부터 고려까지 | [한국사 밈 피하기](https://jang51053-lgtm.github.io/5gradegame/history-meme.html) |
+| 한국사 | 선사 시대부터 고려까지 | [두루마리 대모험](https://jang51053-lgtm.github.io/5gradegame/history-scroll.html) |
 | 한국사 | 조선 시대 | [백만분의 1](https://jang51053-lgtm.github.io/5gradegame/one-in-a-million.html) |
 | 한국사 | 조선 시대 | [1894 봉기의 길](https://jang51053-lgtm.github.io/5gradegame/uprising-1894.html) |
 | 한국사 | 일제 강점기 | [경성의 달걀 도둑](https://jang51053-lgtm.github.io/5gradegame/gyeongseong.html) |
