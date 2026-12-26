@@ -30,7 +30,7 @@
 | 수학 | 약분과 통분 | [피자 타이쿤](https://jang51053-lgtm.github.io/5gradegame/pizzabunsu.html) |
 | 수학 | 약분과 통분, 분수의 덧셈 | [분수 탐정 사무소](https://jang51053-lgtm.github.io/5gradegame/tongoffice.html) |
 | 수학 | 약분과 통분 | [약분통분 팩맨](https://jang51053-lgtm.github.io/5gradegame/pacman.html) |
-| 수학 | 약분과 통분, 약수와 배수 | [킹상우를 지켜라](https://jang51053-lgtm.github.io/5gradegame/defence.html) |
+| 수학 | 약분과 통분, 약수와 배수 | [킹분수를 지켜라](https://jang51053-lgtm.github.io/5gradegame/defence.html) |
 | 수학 | 분수의 덧셈, 분수의 뺄셈, 약분과 통분 | [엄마 몰래 라면](https://jang51053-lgtm.github.io/5gradegame/MOMIWANTRAMEN.html) |
 | 수학 | 어림하기 | [반올림 빚탕감쇼](https://jang51053-lgtm.github.io/5gradegame/BANollim.html) |
 | 수학 | 어림하기 | [어림의 서재](https://jang51053-lgtm.github.io/5gradegame/mathcard.html) |
