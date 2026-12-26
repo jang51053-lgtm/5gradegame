@@ -937,6 +937,229 @@ $('zIn').onclick = () => zoomAt(view.w / 2, view.h / 2, cam.zoom * 1.25);
 $('zOut').onclick = () => zoomAt(view.w / 2, view.h / 2, cam.zoom / 1.25);
 $('zHome').onclick = () => homeCam();
 
+/* 건물 그림 (SVG) — 한 칸 너비 40, 바닥선 G=108, 그림 크기 56×112 */
+const SPR_W = 56, SPR_H = 112, G = 108;
+const SPR = (() => {
+  const f = n => +n.toFixed(2);
+  const P = (pts, fill, ex = '') => `<polygon points="${pts.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}" fill="${fill}"${ex ? ' ' + ex : ''}/>`;
+  const Rc = (x, y, w, h, fill, ex = '') => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${fill}"${ex ? ' ' + ex : ''}/>`;
+  const L = (d, stroke, w = 0.6, ex = '') => `<path d="${d}" stroke="${stroke}" stroke-width="${w}" fill="none" stroke-linecap="round"${ex ? ' ' + ex : ''}/>`;
+  const shadow = (x, w, d, h) => P([[x + 2, G], [x + w, G], [x + w + d + Math.min(16, h * 0.28), G - d + 3], [x + w + d + Math.min(16, h * 0.28), G + 3], [x + 4, G + 3]], 'rgba(20,30,20,0.2)');
+  // 비스듬한 상자: x는 앞면 왼쪽, y는 앞면 바닥, w 너비, d 깊이, h 높이
+  function box(x, y, w, d, h, c){
+    const t = y - h;
+    return P([[x + w, y], [x + w + d, y - d], [x + w + d, t - d], [x + w, t]], c.side)
+      + Rc(x, t, w, h, c.front)
+      + P([[x, t], [x + w, t], [x + w + d, t - d], [x + d, t - d]], c.top)
+      + L(`M${f(x)} ${f(t)}H${f(x + w)}V${f(y)}M${f(x + w)} ${f(t)}L${f(x + w + d)} ${f(t - d)}`, c.edge || 'rgba(0,0,0,.25)', 0.7);
+  }
+  function win(x, y, cols, rows, ww, wh, gx, gy, fill, frame){
+    let s = '';
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++){
+      const wx = x + k * (ww + gx), wy = y + r * (wh + gy);
+      s += Rc(wx, wy, ww, wh, fill) + (frame ? Rc(wx, wy + wh - 0.8, ww, 0.8, frame) : '');
+    }
+    return s;
+  }
+  // 옆면 창문 (기울어진 칸)
+  function sideWin(x, y, d, rows, wh, gy, fill){
+    let s = '';
+    for (let r = 0; r < rows; r++){ const yy = y + r * (wh + gy);
+      for (const a of [0.25, 0.6]){ const sx = x + d * a, sy = yy - d * a, dw = d * 0.22;
+        s += P([[sx, sy], [sx + dw, sy - dw], [sx + dw, sy - dw + wh], [sx, sy + wh]], fill); } }
+    return s;
+  }
+  // 박공지붕 (앞쪽 삼각형 + 오른쪽 경사면)
+  function gable(x, t, w, d, rh, roof, roofDark, wall){
+    const rx = x + w / 2;
+    return P([[x - 2, t + 1], [rx, t - rh], [rx + d, t - rh - d], [x - 2 + d, t + 1 - d]], roofDark)
+      + P([[x, t], [rx, t - rh], [x + w, t]], wall)
+      + P([[rx, t - rh], [x + w + 2, t + 1], [x + w + 2 + d, t + 1 - d], [rx + d, t - rh - d]], roof)
+      + L(`M${f(x - 2)} ${f(t + 1)}L${f(rx)} ${f(t - rh)}L${f(x + w + 2)} ${f(t + 1)}`, 'rgba(0,0,0,.25)', 0.8);
+  }
+  const tree = (x, y, r, c) => `<ellipse cx="${x}" cy="${y + 1}" rx="${r}" ry="${r * 0.45}" fill="rgba(0,0,0,.15)"/>` + Rc(x - 0.8, y - r, 1.6, r, '#6b4226') + `<circle cx="${x}" cy="${y - r - r * 0.4}" r="${r}" fill="${c}"/><circle cx="${x - r * 0.35}" cy="${y - r - r * 0.7}" r="${r * 0.4}" fill="rgba(255,255,255,.18)"/>`;
+
+  /* 주거 */
+  function res(lv){
+    let s = '';
+    if (lv === 1){ // 마당 있는 작은 집
+      s += shadow(6, 26, 9, 18);
+      s += Rc(2, G - 9, 36, 7, '#9bcf7a') + L(`M2 ${G - 2.5}H38`, '#e9e2cf', 1.2, 'stroke-dasharray="1.5 1.5"');
+      s += box(7, G - 4, 24, 9, 14, { front:'#fbf3df', side:'#e3cf9f', top:'#fbf3df', edge:'#c9b27a' });
+      s += gable(7, G - 18, 24, 9, 11, '#c9553a', '#a8432c', '#f6e9cb');
+      s += Rc(24, G - 36, 3, 6, '#8a5a3c') + Rc(23.5, G - 37, 4, 1.4, '#5c3a26');
+      s += Rc(16.5, G - 13, 5, 9, '#7b4a2c') + `<circle cx="20.6" cy="${G - 8.5}" r=".5" fill="#e9c46a"/>`;
+      s += Rc(9.5, G - 14, 5, 4.5, '#bfe0f5') + L(`M12 ${G - 14}V${G - 9.5}M9.5 ${G - 11.8}H14.5`, '#fff', 0.6);
+      s += Rc(24.5, G - 14, 4.5, 4.5, '#bfe0f5') + L(`M26.7 ${G - 14}V${G - 9.5}`, '#fff', 0.6);
+      s += `<circle cx="11" cy="${G - 4}" r="2.2" fill="#3c9a4f"/><circle cx="14" cy="${G - 3.6}" r="1.6" fill="#e07a9a"/>`;
+      s += tree(35, G - 3, 3.2, '#4aad5c');
+    } else if (lv === 2){ // 2층 주택
+      s += shadow(5, 30, 10, 30);
+      s += Rc(2, G - 7, 36, 5, '#9bcf7a');
+      s += box(5, G - 3, 30, 10, 24, { front:'#f2ede3', side:'#cdc4b2', top:'#f2ede3', edge:'#a79c86' });
+      s += gable(5, G - 27, 30, 10, 9, '#4f6d8f', '#3b5674', '#e8e1d2');
+      s += Rc(5, G - 15.5, 30, 1.4, '#a79c86');
+      s += win(8, G - 24, 3, 1, 6, 5, 3.5, 0, '#bfe0f5', '#fff');
+      s += Rc(8, G - 12.5, 6, 5, '#bfe0f5') + Rc(26, G - 12.5, 6, 5, '#bfe0f5');
+      s += Rc(17, G - 13, 6, 10, '#6b4a33');
+      s += Rc(7, G - 18.6, 12, 1, '#7d746a') + L(`M7 ${G - 18.6}V${G - 16}M10 ${G - 18.6}V${G - 16}M13 ${G - 18.6}V${G - 16}M16 ${G - 18.6}V${G - 16}M19 ${G - 18.6}V${G - 16}`, '#7d746a', 0.5);
+      s += sideWin(35, G - 24, 10, 2, 4, 6, '#a9cbe0');
+      s += tree(3.5, G - 2, 2.8, '#3c9a4f');
+    } else if (lv === 3){ // 5층 아파트
+      s += shadow(4, 32, 10, 48);
+      s += box(4, G - 3, 32, 10, 44, { front:'#ece4d4', side:'#c4b8a0', top:'#d9cfbd', edge:'#9e9177' });
+      for (let i = 0; i < 5; i++){ const yy = G - 44 + i * 8.4;
+        s += win(7, yy, 4, 1, 5, 4.6, 2.4, 0, '#a9d1ef');
+        s += Rc(5.5, yy + 5, 29, 1.3, '#b8ab92'); }
+      s += Rc(16.5, G - 9, 7, 6, '#7a6a55') + Rc(15.5, G - 10.4, 9, 1.4, '#c9553a');
+      s += sideWin(36, G - 44, 10, 5, 4, 4.4, '#98bcd3');
+      s += Rc(24, G - 54, 6, 4, '#b7ab95') + P([[24, G - 54], [30, G - 54], [32, G - 56], [26, G - 56]], '#cfc4ae');
+    } else { // 고층 아파트
+      s += shadow(5, 28, 10, 80);
+      s += box(5, G - 3, 28, 10, 76, { front:'#e7e2d7', side:'#b9b1a1', top:'#d4ccbb', edge:'#958b77' });
+      for (let i = 0; i < 10; i++){ const yy = G - 76 + i * 7.3;
+        s += win(7.5, yy + 1, 4, 1, 4.2, 3.8, 2.3, 0, i % 2 ? '#a9d1ef' : '#bcdcf2');
+        s += Rc(6, yy + 5.2, 26, 1, '#aea590'); }
+      s += Rc(5, G - 78, 28, 2, '#3f8f4e');
+      s += sideWin(33, G - 76, 10, 9, 3.6, 3.7, '#93b6cd');
+      s += Rc(13, G - 86, 8, 6, '#c0b6a2') + P([[13, G - 86], [21, G - 86], [24, G - 89], [16, G - 89]], '#d8cfbd');
+      s += Rc(16, G - 11, 6, 8, '#5f5446');
+    }
+    return s;
+  }
+  /* 상업 */
+  function com(lv){
+    let s = '';
+    if (lv === 1){ // 차양 있는 가게
+      s += shadow(4, 32, 8, 20);
+      s += box(4, G - 3, 32, 8, 20, { front:'#f4f1ea', side:'#cfd8ea', top:'#e4e9f4', edge:'#8fa2c7' });
+      s += Rc(4, G - 23, 32, 4, '#3a67c9') + `<text x="20" y="${G - 20}" font-size="3.4" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">우리 가게</text>`;
+      for (let i = 0; i < 8; i++) s += P([[4 + i * 4, G - 19], [8 + i * 4, G - 19], [8 + i * 4, G - 15], [6 + i * 4, G - 13.5], [4 + i * 4, G - 15]], i % 2 ? '#fff' : '#e15b3a');
+      s += Rc(7, G - 12, 16, 8.5, '#bfd6ef') + Rc(25, G - 12, 7, 9, '#6f8fd6');
+      s += `<circle cx="11" cy="${G - 7}" r="1.4" fill="#e9c46a"/><circle cx="15" cy="${G - 6.5}" r="1.2" fill="#e07a9a"/><circle cx="19" cy="${G - 7}" r="1.3" fill="#7fc87a"/>`;
+      s += Rc(37, G - 7, 2.5, 4, '#3a67c9');
+    } else if (lv === 2){ // 3층 상가
+      s += shadow(3, 34, 8, 34);
+      s += box(3, G - 3, 34, 8, 32, { front:'#dfe7f6', side:'#a9bce3', top:'#cbd8f0', edge:'#6f8fd6' });
+      s += Rc(3, G - 12, 34, 9, '#2a4a9a') + win(5, G - 10.5, 3, 1, 8.5, 6.5, 2.3, 0, '#bfe0f5');
+      s += Rc(3, G - 15, 34, 3, '#e15b3a') + `<text x="20" y="${G - 12.6}" font-size="2.6" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">새빛 상가</text>`;
+      s += win(5.5, G - 32, 5, 2, 4.4, 6, 2, 3, '#a9cbe9', '#fff');
+      s += sideWin(37, G - 31, 8, 2, 5, 3, '#93b2dc');
+      s += Rc(30, G - 41, 1, 6, '#6f8fd6') + Rc(26, G - 44, 9, 4, '#e9c46a');
+    } else if (lv === 3){ // 유리 사무실
+      s += shadow(4, 32, 9, 56);
+      s += box(4, G - 3, 32, 9, 54, { front:'#7fa3e3', side:'#4a6fc4', top:'#a9c1ef', edge:'#2f4f9a' });
+      for (let i = 1; i < 8; i++) s += L(`M${4 + i * 4} ${G - 57}V${G - 3}`, 'rgba(255,255,255,.35)', 0.4);
+      for (let i = 1; i < 9; i++) s += L(`M4 ${G - 57 + i * 6}H36`, 'rgba(255,255,255,.45)', 0.5);
+      s += P([[4, G - 57], [18, G - 57], [4, G - 30]], 'rgba(255,255,255,.22)');
+      s += Rc(14, G - 9, 12, 6, '#1e3a80') + Rc(4, G - 10.5, 32, 1.5, '#e9c46a');
+      s += sideWin(36, G - 54, 9, 7, 4.2, 2.6, '#6c8ed4');
+    } else { // 마천루
+      s += shadow(6, 28, 9, 90);
+      s += box(6, G - 3, 28, 9, 74, { front:'#5d86d8', side:'#3558aa', top:'#86a6e8', edge:'#22407f' });
+      s += box(10, G - 77, 20, 7, 12, { front:'#6f95df', side:'#3e62b3', top:'#93b1ec', edge:'#22407f' });
+      for (let i = 1; i < 7; i++) s += L(`M${6 + i * 4} ${G - 77}V${G - 3}`, 'rgba(255,255,255,.3)', 0.4);
+      for (let i = 1; i < 12; i++) s += L(`M6 ${G - 77 + i * 6.2}H34`, 'rgba(255,255,255,.4)', 0.5);
+      s += P([[6, G - 77], [16, G - 77], [6, G - 50]], 'rgba(255,255,255,.22)');
+      s += Rc(23, G - 104, 1, 15, '#c9cfd9') + `<circle cx="23.5" cy="${G - 104}" r="1.2" fill="#e15b3a"/>`;
+      s += Rc(14, G - 9, 12, 6, '#1a2f66');
+      s += sideWin(34, G - 74, 9, 12, 3.6, 2.4, '#5378c4');
+    }
+    return s;
+  }
+  /* 공업 */
+  function ind(lv){
+    let s = '';
+    const roofSaw = (x, y, w, n, c1, c2) => { let o = ''; const sw = w / n; for (let i = 0; i < n; i++){ o += P([[x + i * sw, y], [x + i * sw + sw * 0.75, y - 5], [x + (i + 1) * sw, y - 5], [x + (i + 1) * sw, y]], c1) + Rc(x + i * sw + sw * 0.75, y - 5, sw * 0.25, 5, c2); } return o; };
+    const chim = (x, top, h) => Rc(x, top, 4, h, '#8e867b') + Rc(x - 0.5, top, 5, 1.6, '#5a524a') + Rc(x, top + 4, 4, 1, '#d9532c');
+    if (lv === 1){ // 작은 공방
+      s += shadow(5, 30, 10, 16);
+      s += box(5, G - 3, 30, 10, 13, { front:'#f2c48d', side:'#c98a45', top:'#f7d8b2', edge:'#9a5b22' });
+      s += roofSaw(5, G - 16, 30, 3, '#9ba7b4', '#cfe3f2');
+      s += Rc(9, G - 11, 10, 8, '#8f877b') + L(`M9 ${G - 9}H19M9 ${G - 7}H19M9 ${G - 5}H19`, '#6f685f', 0.5);
+      s += Rc(23, G - 12, 8, 4, '#bfe0f5');
+      s += Rc(2, G - 6, 4, 3, '#b07a3c') + Rc(2.5, G - 9, 3, 3, '#c98a45');
+    } else if (lv === 2){ // 굴뚝 공장
+      s += chim(23, G - 60, 22);
+      s += shadow(4, 32, 11, 22);
+      s += box(4, G - 3, 32, 11, 20, { front:'#e29a4f', side:'#a85f1f', top:'#eeb57a', edge:'#62330f' });
+      s += roofSaw(4, G - 23, 32, 4, '#8b97a5', '#cfe3f2');
+      s += Rc(8, G - 14, 12, 11, '#7c746a') + L(`M8 ${G - 11}H20M8 ${G - 8}H20M8 ${G - 5}H20`, '#5e574f', 0.5);
+      s += win(23, G - 16, 3, 1, 3, 4, 1.4, 0, '#cfe3f2');
+      s += Rc(4, G - 3.8, 32, 0.9, '#e9c46a');
+    } else { // 큰 공장 (3·4단계)
+      const big = lv >= 4;
+      s += chim(23, G - 70, 32) + chim(29, G - 62, 24);
+      if (big) s += chim(15, G - 80, 42);
+      s += shadow(3, 34, 11, 30);
+      s += box(3, G - 3, 34, 11, big ? 28 : 24, { front:'#d88a3e', side:'#97521a', top:'#e9a865', edge:'#5a2d0c' });
+      s += roofSaw(3, G - (big ? 31 : 27), 34, 5, '#7f8b99', '#cfe3f2');
+      s += Rc(6, G - 14, 13, 11, '#6f675d') + L(`M6 ${G - 11}H19M6 ${G - 8}H19M6 ${G - 5}H19`, '#544d45', 0.5);
+      s += win(22, G - 20, 3, 2, 3.4, 3.6, 1.6, 2, '#cfe3f2');
+      // 저장 탱크
+      s += `<ellipse cx="41" cy="${G - 2}" rx="5" ry="2" fill="rgba(0,0,0,.18)"/>` + Rc(36.5, G - 16, 9, 14, '#c9cfd6') + `<ellipse cx="41" cy="${G - 16}" rx="4.5" ry="1.8" fill="#e3e7ec"/>` + Rc(36.5, G - 11, 9, 1.2, '#9aa3ad');
+      if (big) s += Rc(36.5, G - 7, 9, 1.2, '#9aa3ad') + `<text x="20" y="${G - 22}" font-size="3" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">새빛 공업</text>`;
+    }
+    return s;
+  }
+  /* 발전소 */
+  function power(lv){
+    let s = '';
+    const tower = (cx, base, hw, h, c1, c2) => {
+      const top = base - h, mid = base - h * 0.62;
+      return `<path d="M${cx - hw} ${base} Q${cx - hw * 0.55} ${mid} ${cx - hw * 0.62} ${top} L${cx + hw * 0.62} ${top} Q${cx + hw * 0.55} ${mid} ${cx + hw} ${base} Z" fill="${c1}"/>`
+        + `<path d="M${cx + hw * 0.15} ${base} Q${cx + hw * 0.3} ${mid} ${cx + hw * 0.25} ${top} L${cx + hw * 0.62} ${top} Q${cx + hw * 0.55} ${mid} ${cx + hw} ${base} Z" fill="${c2}"/>`
+        + `<ellipse cx="${cx}" cy="${top}" rx="${hw * 0.62}" ry="1.6" fill="#5c5850"/>`
+        + Rc(cx - hw, base - 5, hw * 2, 1.2, '#e0a91c');
+    };
+    s += shadow(2, 36, 10, 30);
+    s += box(22, G - 3, 16, 9, 12, { front:'#b7b2a8', side:'#7f7a70', top:'#d2cec5', edge:'#55514a' });
+    s += win(24, G - 12, 3, 1, 3, 3, 1.6, 0, '#e9c46a');
+    s += tower(12, G - 2, 9, lv >= 2 ? 34 : 26, '#cbc6bc', '#a9a49a');
+    if (lv >= 2) s += tower(31, G - 13, 7, 22, '#d4cfc5', '#b0ab9f');
+    s += Rc(36, G - 26, 1.2, 14, '#6b6760') + L(`M33 ${G - 24}H40M34 ${G - 21}H39`, '#6b6760', 0.6);
+    s += P([[24, G - 6], [27, G - 9], [26, G - 6.5], [29, G - 7], [25, G - 3.5], [26, G - 6]], '#e0a91c');
+    return s;
+  }
+  /* 정수장 */
+  function pump(lv){
+    let s = '';
+    const tank = (cx, base, rx, h) => `<ellipse cx="${cx}" cy="${base}" rx="${rx}" ry="${rx * 0.42}" fill="#7d93a8"/>` + Rc(cx - rx, base - h, rx * 2, h, '#d5dde6') + Rc(cx + rx * 0.3, base - h, rx * 0.7, h, '#b4c0cc') + `<ellipse cx="${cx}" cy="${base - h}" rx="${rx}" ry="${rx * 0.42}" fill="#5aa0dd"/><ellipse cx="${cx - rx * 0.2}" cy="${base - h - 0.3}" rx="${rx * 0.5}" ry="${rx * 0.16}" fill="rgba(255,255,255,.45)"/>`;
+    s += shadow(3, 34, 9, 16);
+    s += box(4, G - 3, 18, 9, 14, { front:'#e8edf2', side:'#b4c0cc', top:'#f4f7fa', edge:'#6f7f90' });
+    s += Rc(4, G - 17, 18, 2, '#2f6fb5') + win(6.5, G - 12, 3, 1, 3.2, 3.5, 2, 0, '#bfe0f5');
+    s += Rc(10, G - 7, 5, 4, '#5f7183');
+    if (lv >= 2) s += tank(34, G - 12, 5.5, 9) + L(`M34 ${G - 21}V${G - 26}`, '#9aa9b8', 1) + `<circle cx="34" cy="${G - 26.5}" r="1.2" fill="#2f6fb5"/>`;
+    s += tank(29, G - 4, 7, 7);
+    s += Rc(22, G - 6, 4, 1.4, '#2f6fb5') + `<circle cx="38" cy="${G - 18}" r="1.6" fill="#5aa0dd"/>`;
+    return s;
+  }
+  /* 놀이 시설 받침 (바퀴 칸은 캔버스가 돌린다) */
+  function fun(lv){
+    let s = '';
+    const cx = 24, cy = G - 29, r = 10 + lv * 5;
+    s += shadow(2, 36, 8, 12);
+    s += box(2, G - 3, 36, 8, 6, { front:'#f5d2de', side:'#c2487e', top:'#fae4eb', edge:'#8a2556' });
+    s += L(`M${cx - r * 0.6} ${G - 9}L${cx} ${cy}L${cx + r * 0.6} ${G - 9}`, '#8a2556', 1.6);
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#c2487e" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${r * 0.55}" fill="none" stroke="#e7a3bf" stroke-width=".8"/>`;
+    for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4; s += L(`M${cx} ${cy}L${f(cx + Math.cos(a) * r)} ${f(cy + Math.sin(a) * r)}`, '#e7a3bf', 0.6); }
+    s += `<circle cx="${cx}" cy="${cy}" r="2.4" fill="#e9c46a"/>`;
+    s += Rc(4, G - 15, 6, 6, '#fff') + P([[3, G - 15], [7, G - 19], [11, G - 15]], '#d9532c') + `<text x="7" y="${G - 10.5}" font-size="2.6" font-weight="800" text-anchor="middle" fill="#c2487e" font-family="sans-serif">표</text>`;
+    if (lv >= 3){ s += Rc(31, G - 14, 8, 6, '#fde9b8') + P([[30, G - 14], [35, G - 20], [40, G - 14]], '#3a67c9') + `<circle cx="35" cy="${G - 20.5}" r=".9" fill="#e9c46a"/>`; }
+    return s;
+  }
+  const wrap = body => `<svg xmlns="http://www.w3.org/2000/svg" width="${SPR_W * 4}" height="${SPR_H * 4}" viewBox="0 0 ${SPR_W} ${SPR_H}">${body}</svg>`;
+  const make = body => { const img = new Image(); const o = { img, ok:false, svg:wrap(body) }; img.onload = () => { o.ok = true; }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.svg); return o; };
+  const out = {};
+  out.RESIDENTIAL = [null, make(res(1)), make(res(2)), make(res(3)), make(res(4))];
+  out.COMMERCIAL = [null, make(com(1)), make(com(2)), make(com(3)), make(com(4))];
+  out.INDUSTRIAL = [null, make(ind(1)), make(ind(2)), make(ind(3)), make(ind(4))];
+  out.POWER = [null, make(power(1)), make(power(2)), make(power(2))];
+  out.PUMP = [null, make(pump(1)), make(pump(2)), make(pump(2))];
+  out.ENTERTAIN = [null, make(fun(1)), make(fun(2)), make(fun(3))];
+  return out;
+})();
+
 /* 그리기 */
 const GRASS = ['#93c675','#8bbf6d','#86ba69','#90c372'];
 function drawBox(c, x, y, w, d, h, base, hi, dark, accent){
@@ -969,6 +1192,7 @@ function drawPower(c, x, y, s, lv){ const d = 10; drawBox(c, x + 2, y - 2, s - 4
 function drawPump(c, x, y, s, lv){ const d = 8; drawBox(c, x + 4, y - 4, s - 8, d, 15 + lv * 5, '#d5dde6', '#e8edf2', '#6f7f90', '#2f6fb5'); c.fillStyle = '#5aa0dd'; c.beginPath(); c.arc(x + s / 2, y - 25, 6, 0, Math.PI * 2); c.fill(); c.fillStyle = '#2f6fb5'; c.fillRect(x + s / 2 - 2, y - 15, 4, 15); }
 function drawFun(c, x, y, s, lv, tm){ const d = 8; drawBox(c, x + 2, y - 2, s - 4, d, 10, '#f5d2de', '#fae4eb', '#c2487e', '#8a2556'); const r = 10 + lv * 5, cx = x + s / 2 + d / 2, cy = y - 25 - d / 2; c.strokeStyle = '#c2487e'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke(); c.fillStyle = '#e9c46a'; c.beginPath(); c.arc(cx, cy, 3, 0, Math.PI * 2); c.fill(); const rot = reduceMotion ? 0 : tm / 3000; for (let i = 0; i < 8; i++){ const a = rot + i * Math.PI / 4; c.fillStyle = ['#d9532c','#3a67c9','#3f8f4e'][i % 3]; c.fillRect(cx + Math.cos(a) * r - 2, cy + Math.sin(a) * r - 2, 4, 4); } }
 function drawTree(c, px, py, type){ const off = type === 1 ? -5 : (type === 2 ? 5 : 0); c.fillStyle = 'rgba(0,0,0,0.16)'; c.beginPath(); c.ellipse(px + TILE / 2 + off, py + TILE - 5, 8, 4, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = '#6b4226'; c.fillRect(px + TILE / 2 - 2 + off, py + TILE - 15, 4, 10); c.fillStyle = ['#3c9a4f','#2f7f41','#4aad5c'][type] || '#3c9a4f'; c.beginPath(); c.arc(px + TILE / 2 + off, py + TILE - 20, 10, 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(255,255,255,0.15)'; c.beginPath(); c.arc(px + TILE / 2 + off - 3, py + TILE - 24, 4, 0, Math.PI * 2); c.fill(); }
+function drawGondolas(c, cx, cy, r, tm){ const rot = reduceMotion ? 0 : tm / 3000; for (let i = 0; i < 8; i++){ const a = rot + i * Math.PI / 4, gx = cx + Math.cos(a) * r, gy = cy + Math.sin(a) * r; c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(gx - 2.2, gy - 0.5, 4.4, 4); c.fillStyle = ['#d9532c','#3a67c9','#3f8f4e','#e0a91c'][i % 4]; c.fillRect(gx - 2.5, gy - 1, 5, 4); c.fillStyle = '#fff4c2'; c.fillRect(gx - 1.5, gy, 3, 1.2); } }
 function computeEco(){
   ecoMap = new Float32Array(GW * GH);
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const t = S.grid[y][x];
@@ -1036,8 +1260,14 @@ function draw(tm){
   for (let y = sR; y < eR; y++) for (let x = sC; x < eC; x++){
     const t = S.grid[y][x], px = x * TILE, by = (y + 1) * TILE;
     if (t.level > 0){
+      const sp = SPR[t.type] && SPR[t.type][Math.min(t.level, SPR[t.type].length - 1)];
+      if (sp && sp.ok){
+        c.drawImage(sp.img, px, by - G, SPR_W, SPR_H);
+        if (t.type === T.ENTERTAIN) drawGondolas(c, px + 24, by - 29, 10 + t.level * 5, tm);
+      } else {
       if (t.type === T.RESIDENTIAL) drawRes(c, px, by, TILE, t.level); else if (t.type === T.COMMERCIAL) drawCom(c, px, by, TILE, t.level); else if (t.type === T.INDUSTRIAL) drawInd(c, px, by, TILE, t.level);
       else if (t.type === T.POWER) drawPower(c, px, by, TILE, t.level); else if (t.type === T.PUMP) drawPump(c, px, by, TILE, t.level); else if (t.type === T.ENTERTAIN) drawFun(c, px, by, TILE, t.level, tm);
+      }
     }
     const nP = !t.powered && (t.isZoned || t.powerSource || t.type === T.ENTERTAIN), nW = !t.watered && (t.isZoned || t.type === T.PUMP || t.type === T.ENTERTAIN);
     if (nP || nW){
@@ -1229,19 +1459,29 @@ $('contBtn').onclick = () => { const d = readSave(); if (d){ load(d); clampCam()
 $('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('newBtn').click(); });
 function begin(){ $('startModal').classList.add('hide'); running = true; setTool(tool); renderPanels(); }
 function drawArt(){
-  const a = $('artCv'), r = a.getBoundingClientRect(); if (!r.width) return; const dp = Math.min(devicePixelRatio || 1, 2); a.width = r.width * dp; a.height = r.height * dp;
+  const a = $('artCv'), r = a.getBoundingClientRect(); if (!r.width) return;
+  const all = Object.values(SPR).flat().filter(Boolean);
+  if (!all.every(o => o.ok)){ clearTimeout(drawArt.tm); drawArt.tm = setTimeout(drawArt, 80); return; }
+  const dp = Math.min(devicePixelRatio || 1, 2); a.width = r.width * dp; a.height = r.height * dp;
   const c = a.getContext('2d'); c.setTransform(dp, 0, 0, dp, 0, 0); c.fillStyle = '#27313d'; c.fillRect(0, 0, r.width, r.height);
-  const R = rng(42), s = 26, cols = Math.ceil(r.width / s) + 1, rows = Math.ceil(r.height / s) + 1;
+  const R = rng(42), s = 30, k = s / TILE, cols = Math.ceil(r.width / s) + 1, rows = Math.ceil(r.height / s) + 3;
+  const riverX = y => cols * 0.74 + Math.sin(y / 3) * 1.3;
+  const kinds = [['RESIDENTIAL',1],['RESIDENTIAL',2],['RESIDENTIAL',3],['RESIDENTIAL',4],['COMMERCIAL',1],['COMMERCIAL',2],['COMMERCIAL',3],['COMMERCIAL',4],['RESIDENTIAL',1],['INDUSTRIAL',2]];
+  const cell = [];
+  for (let y = 0; y < rows; y++){ cell.push([]); for (let x = 0; x < cols; x++){
+    const w = Math.abs(x - riverX(y)) < 1.2, road = !w && (y % 4 === 2 || x === 3 || x === 8), v = R();
+    cell[y].push({ w, road, v });
+    c.fillStyle = w ? '#3f7fc0' : (road ? '#cfc8b7' : GRASS[Math.floor(v * 4)]); c.fillRect(x * s, y * s, s, s);
+    if (road){ c.fillStyle = '#4f545b'; c.fillRect(x * s + 3, y * s + 3, s - 6, s - 6); }
+  } }
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++){
-    const rx = cols * 0.7 + Math.sin(y / 3) * 1.4, w = Math.abs(x - rx) < 1.1, v = R();
-    c.fillStyle = w ? '#3f7fc0' : GRASS[Math.floor(v * 4)]; c.fillRect(x * s, y * s, s, s);
-    if (w) continue;
-    if (y === 4 || x === 5){ c.fillStyle = '#cfc8b7'; c.fillRect(x * s, y * s, s, s); c.fillStyle = '#4f545b'; c.fillRect(x * s + 3, y * s + 3, s - 6, s - 6); }
-    else if (v > 0.5 && x < rx - 2){ const h = 8 + v * 28; const col = v > .85 ? ['#cfdcf6','#7398e0'] : (v > .68 ? ['#ece7dc','#a39b8b'] : ['#f2c48d','#c47a2c']); c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(x * s + 6, y * s + 6, s - 6, s - 6); c.fillStyle = col[0]; c.fillRect(x * s + 3, y * s + s - 3 - h, s - 8, h); c.fillStyle = col[1]; c.fillRect(x * s + s - 5, y * s + s - 6 - h, 3, h + 3); }
-    else if (v < 0.2){ c.fillStyle = '#2f7f41'; c.beginPath(); c.arc(x * s + s / 2, y * s + s / 2, 7, 0, Math.PI * 2); c.fill(); }
+    const q = cell[y][x]; if (q.w || q.road) continue;
+    if (x < riverX(y) - 2 && q.v > 0.32){ const [ty, lv] = kinds[Math.floor(q.v * 997) % kinds.length]; c.drawImage(SPR[ty][lv].img, x * s, (y + 1) * s - G * k, SPR_W * k, SPR_H * k); }
+    else if (q.v < 0.25 || x > riverX(y) + 1) drawTreeArt(c, x * s, y * s, s, q.v);
   }
   const g = c.createLinearGradient(0, r.height * .45, 0, r.height); g.addColorStop(0, 'rgba(28,38,51,0)'); g.addColorStop(1, 'rgba(28,38,51,.88)'); c.fillStyle = g; c.fillRect(0, 0, r.width, r.height);
 }
+function drawTreeArt(c, x, y, s, v){ if (v > 0.6) return; c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(x + s / 2, y + s - 4, 6, 3, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = ['#3c9a4f','#2f7f41','#4aad5c'][Math.floor(v * 30) % 3]; c.beginPath(); c.arc(x + s / 2, y + s - 13, 7, 0, Math.PI * 2); c.fill(); }
 
 /* 반복 */
 function frame(now){
