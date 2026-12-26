@@ -1,928 +1,1508 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CivicCanvas</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; margin: 0; overflow: hidden; background-color: #1a1a2e; user-select: none; }
-        canvas { display: block; touch-action: none; }
-        .glass-panel { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-        .tool-btn, .cat-btn { transition: all 0.2s ease; }
-        .tool-btn:hover, .cat-btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.1); }
-        .tool-btn.active, .cat-btn.active { background: rgba(59, 130, 246, 0.5); border-color: rgba(96, 165, 250, 1); box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
-        .submenu-container { transition: opacity 0.2s, transform 0.2s; }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.1); }
-        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 3px; }
-        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        .toast-enter { animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>도시 만들기 · CivicCanvas</title>
+<style>
+:root{
+  --ink:#1c2633; --ink2:#46505d; --muted:#7a7468; --paper:#f3eee2; --card:#fbf8f0; --line:#ddd4c1; --line2:#c9bea6;
+  --teal:#0f766e; --teal2:#d7ece8; --coral:#d9532c; --coral2:#f8e1d8; --mustard:#c58f10; --mustard2:#f6ebc9;
+  --res:#3f8f4e; --com:#3a67c9; --ind:#c27c0e; --top:#1c2633; --topH:58px; --railH:0px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Nanum Gothic",sans-serif;background:var(--paper);color:var(--ink);-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#app{position:relative;display:grid;height:100vh;height:100dvh;grid-template-columns:auto minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "rail map side"}
+
+/* 상단 바 */
+#top{grid-area:top;background:var(--top);color:#f3eee2;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));min-width:0}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.back{display:inline-flex;align-items:center;gap:4px;color:#cfc8b8;text-decoration:none;font-size:12px;padding:8px 10px;border:1px solid #3a4656;border-radius:8px;white-space:nowrap}
+.back:hover{background:#273344}
+.logo{line-height:1.05}
+.logo b{display:block;font-size:15px;letter-spacing:-.2px;white-space:nowrap}
+.logo small{display:block;font-size:10px;color:#a49d8d;letter-spacing:.8px}
+.stats{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.stats::-webkit-scrollbar{display:none}
+.stat{flex-shrink:0;background:#253141;border:1px solid #34414f;border-radius:10px;padding:5px 10px;min-width:84px}
+.stat .k{font-size:10px;color:#a9a291;white-space:nowrap}
+.stat .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px;white-space:nowrap}
+.stat .s{font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#a9a291}
+.meter{height:4px;border-radius:2px;background:#3a4656;margin-top:4px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:#e9c46a;transition:width .3s}
+.stat .s.pos{color:#7fd1a6}.stat .s.neg{color:#ff9a7a}
+.speed{display:flex;background:#253141;border:1px solid #34414f;border-radius:10px;padding:3px;flex-shrink:0}
+.speed button{border:0;background:none;color:#cfc8b8;width:38px;height:36px;border-radius:7px;font-size:12px;font-weight:700;letter-spacing:-2px}
+.speed button.on{background:#f3eee2;color:var(--ink)}
+.iconbtn{border:1px solid #3a4656;background:none;color:#cfc8b8;height:40px;min-width:40px;border-radius:9px;font-size:15px;padding:0 9px;flex-shrink:0}
+.iconbtn:hover{background:#273344}
+
+/* 도구 */
+#rail{grid-area:rail;background:var(--card);border-right:1px solid var(--line);padding:8px;overflow-y:auto;scrollbar-width:thin;width:144px}
+.grp{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.6px;margin:9px 2px 5px;grid-column:1/-1}
+.grp:first-child{margin-top:2px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.tool{position:relative;border:1px solid var(--line);background:#fff;border-radius:10px;height:58px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .12s,border-color .12s}
+.tool:hover{border-color:var(--line2);transform:translateY(-1px)}
+.tool .ic{font-size:19px;line-height:1.1;height:22px;display:flex;align-items:center}
+.tool .nm{font-size:11px;font-weight:700;letter-spacing:-.3px}
+.tool .ct{font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tool.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#fffdf7}
+.tool.on::after{content:"";position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:2px;background:var(--teal)}
+.sw{width:18px;height:18px;border-radius:4px;border:2px dashed currentColor;display:block}
+.tool.poor .ct{color:var(--coral)}
+
+/* 지도 */
+#map{grid-area:map;position:relative;overflow:hidden;background:#27313d;min-width:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cv.pan{cursor:grabbing!important}
+.overlays{position:absolute;top:10px;left:10px;display:flex;gap:5px;flex-wrap:wrap;z-index:3}
+.ov{border:1px solid rgba(255,255,255,.55);background:rgba(251,248,240,.94);color:var(--ink);height:36px;padding:0 12px;border-radius:18px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(0,0,0,.15);white-space:nowrap}
+.ov.on{background:var(--ink);color:#f3eee2;border-color:var(--ink)}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:5px;z-index:3}
+.zoom button{width:42px;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(251,248,240,.94);font-size:18px;font-weight:700;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.voice{position:absolute;top:54px;left:10px;right:64px;z-index:3;pointer-events:none;display:flex}
+.voice div{background:rgba(28,38,51,.9);color:#f3eee2;font-size:12.5px;padding:8px 12px;border-radius:9px;max-width:520px;line-height:1.45;opacity:0;transform:translateY(-4px);transition:opacity .35s,transform .35s}
+.voice div.show{opacity:1;transform:none}
+.voice b{color:#e9c46a;font-weight:800;margin-right:7px}
+.toolcard{position:absolute;left:10px;bottom:10px;z-index:3;width:min(370px,calc(100% - 74px));background:rgba(251,248,240,.97);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18);display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:3px;align-items:start}
+.toolcard .big{font-size:26px;grid-row:1/4;line-height:1;padding-top:2px}
+.toolcard .h{font-weight:800;font-size:14px;display:flex;gap:8px;align-items:baseline}
+.toolcard .h span{font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.toolcard .how{font-size:12px;color:var(--ink2);line-height:1.45}
+.toolcard .why{font-size:12px;color:var(--teal);line-height:1.45;border-top:1px dashed var(--line2);padding-top:5px;margin-top:2px}
+.toolcard .why b{font-weight:800;margin-right:3px}
+.toolcard{cursor:pointer}
+.toolcard .fold{position:absolute;right:8px;top:6px;font-size:11px;color:var(--muted);font-weight:700}
+.toolcard.mini{width:auto;padding:8px 12px;row-gap:0}
+.toolcard.mini .how,.toolcard.mini .why,.toolcard.mini .fold{display:none}
+.toolcard.mini .big{font-size:20px;grid-row:auto}
+.toasts{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:max-content;max-width:90%}
+.toast{background:var(--ink);color:#f3eee2;padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.25);animation:tin .25s ease-out;text-align:center}
+.toast.err{background:var(--coral)}
+.toast.ok{background:var(--teal)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* 오른쪽 패널 */
+#side{grid-area:side;background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:6px 6px 0;gap:3px;flex-shrink:0}
+.tab{flex:1;border:1px solid transparent;border-bottom:0;background:none;padding:10px 4px;font-size:13px;font-weight:700;color:var(--muted);border-radius:9px 9px 0 0;position:relative}
+.tab.on{background:#fff;border-color:var(--line);color:var(--ink);margin-bottom:-1px}
+.tab .dot{position:absolute;top:7px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--coral);display:none}
+.tab .dot.show{display:block}
+.pane{flex:1;overflow-y:auto;padding:12px 14px 16px;display:none;background:#fff;min-height:0}
+.pane.on{display:block}
+.closeSide{display:none}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.mhead .lv{font-size:11px;font-weight:800;color:var(--teal);letter-spacing:.5px}
+.mhead .cnt{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.steps{display:flex;gap:3px;margin-bottom:12px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--teal)}
+.steps i.cur{background:repeating-linear-gradient(90deg,var(--teal) 0 4px,var(--teal2) 4px 8px)}
+.mtitle{font-size:20px;font-weight:800;letter-spacing:-.5px;margin:0 0 4px}
+.mgoal{font-size:13px;color:var(--ink2);margin:0 0 10px;line-height:1.5}
+.pbar{height:10px;border-radius:5px;background:#efe9dc;overflow:hidden;margin-bottom:4px}
+.pbar i{display:block;height:100%;background:var(--teal);width:0;transition:width .4s}
+.pnum{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;margin-bottom:12px}
+.subgoals{list-style:none;padding:0;margin:-4px 0 12px;font-size:12.5px}
+.subgoals li{padding:3px 0;color:var(--ink2)}
+.subgoals li.ok{color:var(--teal);font-weight:700}
+.concept{background:#f4f8f6;border-left:3px solid var(--teal);padding:9px 11px;border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.6;margin-bottom:8px}
+.concept b{display:block;font-size:11px;color:var(--teal);margin-bottom:2px;letter-spacing:.3px}
+.hint{background:var(--mustard2);padding:9px 11px;border-radius:8px;font-size:12.5px;line-height:1.55;margin-bottom:14px}
+.mlist{list-style:none;padding:8px 0 0;margin:0;border-top:1px solid var(--line)}
+.mlist li{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 0;color:var(--muted)}
+.mlist li .n{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.mlist li.done{color:var(--ink2)}
+.mlist li.done .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.mlist li.cur{color:var(--ink);font-weight:700}
+.mlist li.cur .n{border-color:var(--teal);color:var(--teal)}
+.sec{margin-bottom:16px}
+.sec h4{margin:0 0 7px;font-size:12px;font-weight:800;color:var(--ink2);display:flex;justify-content:space-between;align-items:baseline}
+.sec h4 small{font-weight:600;color:var(--muted);font-size:11px}
+.drow{display:grid;grid-template-columns:62px 1fr 30px;gap:8px;align-items:center;font-size:12px;margin-bottom:6px}
+.drow .bar{height:9px;background:#efe9dc;border-radius:5px;overflow:hidden}
+.drow .bar i{display:block;height:100%;transition:width .4s}
+.drow .pc{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px}
+.dnote{font-size:12px;color:var(--ink2);background:#f7f3ea;border-radius:8px;padding:8px 10px;line-height:1.55}
+.ledger{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.ledger td{padding:4px 0;border-bottom:1px dotted var(--line)}
+.ledger td:last-child{text-align:right;font-weight:700}
+.ledger tr.tot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:800;padding-top:6px}
+.up{color:var(--teal)}.down{color:var(--coral)}
+.hap{list-style:none;margin:0;padding:0;font-size:12px}
+.hap li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dotted var(--line)}
+.hap li span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{font-size:12.5px;line-height:1.45;padding:7px 9px;border-radius:8px;background:#f7f3ea;margin-bottom:5px;display:flex;gap:8px}
+.feed li small{color:var(--muted);font-size:10.5px;white-space:nowrap;padding-top:1px;font-variant-numeric:tabular-nums}
+.feed li.bad{background:var(--coral2)}
+.feed li.good{background:var(--teal2)}
+.itl{font-size:18px;font-weight:800;margin:0 0 2px;letter-spacing:-.4px}
+.isub{font-size:12px;color:var(--muted);margin-bottom:10px}
+.checks{list-style:none;margin:0 0 12px;padding:0}
+.checks li{display:grid;grid-template-columns:22px 1fr;gap:6px;font-size:12.5px;padding:6px 0;border-bottom:1px dotted var(--line);line-height:1.45}
+.checks li .m{font-weight:800}
+.checks li.ok .m{color:var(--teal)}
+.checks li.no .m{color:var(--coral)}
+.checks li small{display:block;color:var(--muted);font-size:11.5px}
+.lead{font-size:12.5px;font-weight:800;padding:8px 10px;border-radius:8px;margin-bottom:6px;line-height:1.45}
+.lead.no{background:var(--coral2);color:#9a3417}
+.lead.ok{background:var(--teal2);color:#0b5a53}
+.ikv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12.5px;margin:0 0 12px}
+.ikv dt{color:var(--muted)}.ikv dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.btn{display:block;width:100%;border:0;border-radius:9px;padding:12px;font-weight:800;font-size:13px;background:var(--ink);color:#f3eee2}
+.btn.alt{background:#efe9dc;color:var(--ink)}
+.btn.teal{background:var(--teal);color:#fff}
+.btn.danger{background:var(--coral);color:#fff}
+.btn+.btn{margin-top:6px}
+.empty{color:var(--muted);font-size:13px;line-height:1.65;padding:6px 0;margin:0}
+
+/* 모달 */
+.modal{position:fixed;inset:0;background:rgba(20,28,38,.62);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.hide{display:none}
+.mbox{background:var(--card);border-radius:16px;width:min(780px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.start{display:grid;grid-template-columns:1.05fr 1fr}
+.start .art{background:#27313d;position:relative;min-height:340px;border-radius:16px 0 0 16px;overflow:hidden}
+.start .art canvas{position:absolute;inset:0;width:100%;height:100%}
+.start .art .cap{position:absolute;left:18px;bottom:16px;color:#f3eee2}
+.start .art .cap small{display:block;font-size:10px;letter-spacing:2.5px;color:#e9c46a;font-weight:800}
+.start .art .cap b{font-size:28px;letter-spacing:-.6px}
+.start .body{padding:24px 24px 20px;display:flex;flex-direction:column}
+.start h2{margin:0 0 6px;font-size:21px;letter-spacing:-.5px}
+.start p{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--ink2)}
+.start ol{margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--ink2)}
+.start label{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.4px}
+.start input{width:100%;margin:4px 0 12px;padding:10px 12px;border:1.5px solid var(--line2);border-radius:9px;font:inherit;font-size:16px;font-weight:700;background:#fff;user-select:text;-webkit-user-select:text}
+.start input:focus{outline:none;border-color:var(--teal)}
+.start .grow{flex:1}
+.cert{padding:26px 26px 20px;text-align:center;border:8px solid var(--teal);outline:2px dashed var(--mustard);outline-offset:-16px;border-radius:16px}
+.cert small{font-size:11px;font-weight:800;letter-spacing:3px;color:var(--teal)}
+.cert h2{font-size:27px;margin:8px 0 6px;letter-spacing:-.8px}
+.cert p{font-size:13px;color:var(--ink2);line-height:1.6;margin:0 0 14px}
+.cert .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.cert .nums div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 4px}
+.cert .nums b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.cert .nums span{font-size:11px;color:var(--muted)}
+.confirm{padding:20px;width:min(380px,100%)}
+.confirm h3{margin:0 0 6px}.confirm p{margin:0 0 14px;font-size:13px;color:var(--ink2);line-height:1.55}
+.reward{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:7;background:var(--card);border:2px solid var(--teal);border-radius:14px;padding:14px 22px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35);pointer-events:none;animation:pop .35s ease-out;min-width:220px}
+.reward small{font-size:11px;font-weight:800;color:var(--teal);letter-spacing:2px}
+.reward b{display:block;font-size:19px;margin:3px 0}
+.reward span{font-size:12.5px;color:var(--ink2)}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-40%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%)}}
+
+/* 좁은 화면·세로 */
+#sideToggle{display:none}
+@media (max-width:980px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "map" "rail"}
+  #rail{width:auto;border-right:0;border-top:1px solid var(--line);overflow-x:auto;overflow-y:hidden;padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .tools{display:flex;gap:5px;width:max-content}
+  .grp{writing-mode:vertical-rl;margin:0 1px;font-size:9.5px;align-self:center}
+  .tool{width:62px;flex-shrink:0}
+  #side{position:absolute;right:8px;top:calc(var(--topH) + 8px);bottom:calc(var(--railH) + 8px);width:min(340px,calc(100vw - 16px));z-index:20;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);transform:translateX(calc(100% + 24px));transition:transform .25s}
+  #side.open{transform:none}
+  #sideToggle{display:flex;position:absolute;right:10px;top:10px;z-index:4}
+  .overlays{right:150px}
+  .voice{top:auto;bottom:62px;right:64px}
+  .closeSide{display:block;border:0;background:none;font-size:18px;padding:6px 10px;color:var(--muted);flex:0}
+  .logo small{display:none}
+  .start{grid-template-columns:1fr}
+  .start .art{min-height:170px;border-radius:16px 16px 0 0}
+}
+@media (max-width:600px){
+  .logo{display:none}
+  .stat{min-width:72px;padding:4px 8px}
+  .stat .v{font-size:14px}
+  .speed button{width:32px}
+  .toolcard{display:none}
+  .voice{bottom:10px}
+  .cert .nums{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body class="text-white">
-
-    <canvas id="gameCanvas"></canvas>
-
-    <div class="absolute top-0 left-0 right-0 p-4 pointer-events-none flex justify-between items-start z-10">
-        <div class="glass-panel rounded-xl p-4 pointer-events-auto flex flex-wrap gap-4 sm:gap-6 shadow-lg items-center">
-            <div>
-                <div class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">자금</div>
-                <div class="text-xl font-bold text-green-400" id="ui-money">$4,000</div>
-                <div class="text-[10px] text-gray-400" id="ui-income">+$0 /월</div>
-            </div>
-            <div class="w-px h-8 bg-white/10 hidden sm:block"></div>
-            <div class="hidden sm:block">
-                <div class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">인구</div>
-                <div class="text-lg font-bold text-blue-400" id="ui-population">0</div>
-            </div>
-            <div class="w-px h-8 bg-white/10 hidden md:block"></div>
-            <div class="hidden md:block">
-                <div class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">전력</div>
-                <div class="text-sm font-bold text-yellow-400"><span id="ui-power-used">0</span> / <span id="ui-power-cap">0</span></div>
-            </div>
-            <div class="w-px h-8 bg-white/10 hidden md:block"></div>
-            <div class="hidden md:block">
-                <div class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">수도</div>
-                <div class="text-sm font-bold text-blue-300"><span id="ui-water-used">0</span> / <span id="ui-water-cap">0</span></div>
-            </div>
-            <div class="w-px h-8 bg-white/10 hidden md:block"></div>
-            <div class="hidden md:block">
-                <div class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">행복도</div>
-                <div class="text-lg font-bold text-pink-400" id="ui-happiness">0%</div>
-            </div>
-            <div class="w-px h-8 bg-white/10 hidden md:block"></div>
-            <div class="hidden md:block">
-                <div class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">날짜</div>
-                <div class="text-lg font-bold text-white" id="ui-date">1년 1월</div>
-            </div>
-        </div>
-
-        <div class="flex flex-col items-end gap-2 pointer-events-auto">
-            <button id="restart-btn" class="glass-panel text-red-400 px-3 py-1.5 rounded-full text-[10px] font-medium shadow-md hover:bg-white/10 flex items-center gap-1 transition-colors border border-red-400/30 hover:border-red-500/60">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                다시 시작
-            </button>
-            <div class="glass-panel rounded-xl p-3 w-36 shadow-lg hidden sm:block border border-white/10">
-                <div class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider mb-2">수요</div>
-                <div class="flex items-center gap-2 mb-1">
-                    <div class="w-3 h-3 rounded bg-green-500"></div><div class="flex-1 bg-gray-700 h-1.5 rounded overflow-hidden"><div id="demand-r" class="bg-green-500 h-full transition-all duration-300" style="width: 50%"></div></div>
-                </div>
-                <div class="flex items-center gap-2 mb-1">
-                    <div class="w-3 h-3 rounded bg-blue-500"></div><div class="flex-1 bg-gray-700 h-1.5 rounded overflow-hidden"><div id="demand-c" class="bg-blue-500 h-full transition-all duration-300" style="width: 50%"></div></div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <div class="w-3 h-3 rounded bg-yellow-500"></div><div class="flex-1 bg-gray-700 h-1.5 rounded overflow-hidden"><div id="demand-i" class="bg-yellow-500 h-full transition-all duration-300" style="width: 50%"></div></div>
-                </div>
-            </div>
-        </div>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand">
+      <a class="back" href="./" aria-label="게임방으로 돌아가기">← 게임방</a>
+      <div class="logo"><b id="cityName">새빛시</b><small>CivicCanvas · 도시 만들기</small></div>
     </div>
-
-    <div class="absolute bottom-6 left-0 right-0 pointer-events-none flex flex-col items-center z-10 gap-2">
-        <!-- View Toggle Buttons -->
-        <div class="pointer-events-auto flex gap-2">
-            <button id="toggle-wires-btn" class="glass-panel text-white px-3 py-1.5 rounded-full text-[10px] font-medium shadow-md hover:bg-white/10 flex items-center gap-1 transition-colors border border-yellow-400/30">
-                <span id="toggle-wires-icon">⚡</span> <span id="toggle-wires-text">전력망 보기</span>
-            </button>
-            <button id="toggle-pipes-btn" class="glass-panel text-white px-3 py-1.5 rounded-full text-[10px] font-medium shadow-md hover:bg-white/10 flex items-center gap-1 transition-colors border border-blue-400/30">
-                <span id="toggle-pipes-icon">💧</span> <span id="toggle-pipes-text">수도망 보기</span>
-            </button>
-        </div>
-
-        <!-- Infra Submenu -->
-        <div id="submenu-infra" class="submenu-container hidden glass-panel rounded-xl p-2 pointer-events-auto flex gap-2 shadow-lg mb-1 border border-white/10">
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="ROAD"><div class="text-sm mb-1">🛣️</div><span class="text-[9px]">도로 ($10)</span></button>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="BRIDGE"><div class="text-sm mb-1">🌉</div><span class="text-[9px]">다리 ($20)</span></button>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="WIRE"><div class="text-sm mb-1">⚡</div><span class="text-[9px]">전선 ($5)</span></button>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="POWER"><div class="text-sm mb-1">🏭</div><span class="text-[9px]">발전소 ($500)</span></button>
-            <div class="w-px bg-white/10 my-1"></div>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="WATER"><div class="text-sm mb-1">💧</div><span class="text-[9px]">수원 ($10)</span></button>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="PIPE"><div class="text-sm mb-1">🚰</div><span class="text-[9px]">파이프 ($5)</span></button>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="PUMP"><div class="text-sm mb-1">🏗️</div><span class="text-[9px]">정수장 ($200)</span></button>
-        </div>
-
-        <!-- Zone Submenu -->
-        <div id="submenu-zone" class="submenu-container hidden glass-panel rounded-xl p-2 pointer-events-auto flex gap-2 shadow-lg mb-1 border border-white/10">
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="RESIDENTIAL"><div class="w-4 h-4 mb-1 bg-green-500 rounded shadow-sm"></div><span class="text-[9px]">주거 ($50)</span></button>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="COMMERCIAL"><div class="w-4 h-4 mb-1 bg-blue-500 rounded shadow-sm"></div><span class="text-[9px]">상업 ($50)</span></button>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="INDUSTRIAL"><div class="w-4 h-4 mb-1 bg-yellow-500 rounded shadow-sm"></div><span class="text-[9px]">공업 ($50)</span></button>
-            <div class="w-px bg-white/10 my-1"></div>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="ENTERTAIN"><div class="text-sm mb-1">🎡</div><span class="text-[9px]">오락 ($100)</span></button>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-transparent" data-tool="FOREST"><div class="text-sm mb-1">🌳</div><span class="text-[9px]">숲 ($10)</span></button>
-        </div>
-
-        <!-- Main Categories -->
-        <div class="glass-panel rounded-2xl p-2 pointer-events-auto flex gap-2 shadow-2xl overflow-x-auto max-w-[95vw] border border-white/10">
-            <button class="tool-btn active flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-transparent" data-tool="SELECT"><div class="text-lg mb-1">🔍</div><span class="text-[10px] font-medium">조사</span></button>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-transparent" data-tool="TRAFFIC"><div class="text-lg mb-1">🚦</div><span class="text-[10px] font-medium">교통정리</span></button>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-transparent" data-tool="INVEST"><div class="text-lg mb-1">📈</div><span class="text-[10px] font-medium">투자</span></button>
-            <div class="w-px bg-white/10 my-1"></div>
-            <button class="cat-btn flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-transparent" data-cat="infra"><div class="text-lg mb-1">🏗️</div><span class="text-[10px] font-medium">인프라 ▴</span></button>
-            <button class="cat-btn flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-transparent" data-cat="zone"><div class="text-lg mb-1">🏠</div><span class="text-[10px] font-medium">부지건설 ▴</span></button>
-            <div class="w-px bg-white/10 my-1"></div>
-            <button class="tool-btn flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-transparent hover:bg-red-500/20" data-tool="BULLDOZE"><div class="text-lg mb-1">💣</div><span class="text-[10px] font-medium text-red-400">철거</span></button>
-        </div>
+    <div class="stats">
+      <div class="stat"><div class="k">💰 시 예산</div><div class="v" id="hMoney">4,000만</div><div class="s" id="hIncome">첫 결산 전</div></div>
+      <div class="stat"><div class="k">👥 인구</div><div class="v" id="hPop">0명</div><div class="s" id="hJobs">일자리 0</div></div>
+      <div class="stat"><div class="k">😊 행복도</div><div class="v" id="hHap">0%</div><div class="meter"><i id="hHapBar"></i></div></div>
+      <div class="stat"><div class="k">⚡ 전력</div><div class="v" id="hPow">0/0</div><div class="meter"><i id="hPowBar"></i></div></div>
+      <div class="stat"><div class="k">💧 수도</div><div class="v" id="hWat">0/0</div><div class="meter"><i id="hWatBar" style="background:#7fb6ea"></i></div></div>
+      <div class="stat"><div class="k">📅 날짜</div><div class="v" id="hDate">1년 1월</div><div class="meter"><i id="hDayBar" style="background:#a9a291"></i></div></div>
     </div>
-
-    <div id="inspector-panel" class="absolute hidden glass-panel rounded-xl p-4 pointer-events-auto shadow-lg text-sm w-56 z-20 border border-white/20">
-        <h3 id="insp-title" class="font-bold text-white mb-2 border-b border-white/20 pb-1">빈 타일</h3>
-        <div id="insp-warnings" class="mb-2 hidden flex flex-col gap-1"></div>
-        <div class="space-y-1 text-gray-300 text-xs">
-            <div class="flex justify-between"><span class="text-gray-400">전력:</span> <span id="insp-power">없음</span></div>
-            <div class="flex justify-between"><span class="text-gray-400">수도:</span> <span id="insp-water">없음</span></div>
-            <div class="flex justify-between"><span class="text-gray-400">레벨:</span> <span id="insp-level">-</span></div>
-            <div class="flex justify-between"><span class="text-gray-400">인구/일자리:</span> <span id="insp-density">-</span></div>
-        </div>
-        <button id="insp-upgrade" class="mt-3 w-full py-1.5 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-300 rounded text-xs transition border border-yellow-500/50 hidden">용량 업그레이드 ($1,000)</button>
-        <button id="insp-close" class="mt-2 w-full py-1.5 bg-white/10 hover:bg-white/20 rounded text-xs transition">닫기</button>
+    <div class="speed" role="group" aria-label="시간 빠르기">
+      <button data-sp="0" aria-label="멈춤">❚❚</button><button data-sp="1" class="on" aria-label="보통">▶</button><button data-sp="2" aria-label="두 배">▶▶</button><button data-sp="3" aria-label="세 배">▶▶▶</button>
     </div>
-
-    <div id="toast-container" class="absolute bottom-32 left-1/2 transform -translate-x-1/2 flex flex-col items-center pointer-events-none z-50"></div>
-
-    <script>
-        const CANVAS = document.getElementById('gameCanvas');
-        const CTX = CANVAS.getContext('2d', { alpha: false });
-        
-        const TILE_SIZE = 40; const GRID_WIDTH = 40; const GRID_HEIGHT = 40;
-        const WORLD_WIDTH = TILE_SIZE * GRID_WIDTH; const WORLD_HEIGHT = TILE_SIZE * GRID_HEIGHT;
-        const DIRS = [[0,1], [1,0], [0,-1], [-1,0]];
-
-        const TYPES = {
-            EMPTY: 'EMPTY', ROAD: 'ROAD', BRIDGE: 'BRIDGE', WIRE: 'WIRE', PIPE: 'PIPE', WATER: 'WATER', PUMP: 'PUMP',
-            RESIDENTIAL: 'RESIDENTIAL', COMMERCIAL: 'COMMERCIAL', INDUSTRIAL: 'INDUSTRIAL', POWER: 'POWER', ENTERTAIN: 'ENTERTAIN', FOREST: 'FOREST'
-        };
-
-        const COSTS = { ROAD: 10, BRIDGE: 20, WIRE: 5, PIPE: 5, WATER: 10, PUMP: 200, RESIDENTIAL: 50, COMMERCIAL: 50, INDUSTRIAL: 50, POWER: 500, ENTERTAIN: 100, FOREST: 10, BULLDOZE: 5, UPGRADE: 1000, TRAFFIC: 0, INVEST: 500 };
-
-        const gameState = {
-            grid: [], wires: [], pipes: [],
-            money: 4000, population: 0, happiness: 0,
-            powerCapacity: 0, powerUsed: 0, waterCapacity: 0, waterUsed: 0,
-            month: 1, year: 1, lastTickTime: 0, tickInterval: 1000, dayCounter: 0, lastIncome: 0, monthlyRevenue: 0,
-            
-            camera: { x: 0, y: 0, zoom: 1, isDragging: false, lastMouseX: 0, lastMouseY: 0 },
-            currentTool: 'SELECT', isPainting: false, potentialDrag: false,
-            hoverX: -1, hoverY: -1, wireStart: null, pipeStart: null,
-            showWires: false, showPipes: false,
-            demand: { R: 60, C: 20, I: 20 },
-            particles: [], cars: []
-        };
-
-        let congestionMap = new Map();
-        let floatingTexts = [];
-
-        function initGrid() {
-            for (let y = 0; y < GRID_HEIGHT; y++) {
-                let row = [];
-                for (let x = 0; x < GRID_WIDTH; x++) {
-                    row.push({
-                        type: TYPES.EMPTY, isZoned: false, level: 0, age: 0,
-                        powered: false, powerSource: false, watered: false, waterSource: false,
-                        density: 0, hasTree: Math.random() < 0.15, treeType: Math.floor(Math.random() * 3),
-                        carArrivals: 0
-                    });
-                }
-                gameState.grid.push(row);
-            }
-            gameState.camera.x = WORLD_WIDTH / 2 - window.innerWidth / 2;
-            gameState.camera.y = WORLD_HEIGHT / 2 - window.innerHeight / 2;
-        }
-
-        function setupEvents() {
-            window.addEventListener('resize', resizeCanvas);
-            
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const targetMenu = document.getElementById(`submenu-${btn.dataset.cat}`);
-                    const isHidden = targetMenu.classList.contains('hidden');
-                    document.querySelectorAll('.submenu-container').forEach(menu => menu.classList.add('hidden'));
-                    document.querySelectorAll('.cat-btn').forEach(c => c.classList.remove('bg-white/20'));
-                    if (isHidden) { targetMenu.classList.remove('hidden'); btn.classList.add('bg-white/20'); }
-                });
-            });
-
-            document.querySelectorAll('.tool-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    gameState.currentTool = btn.dataset.tool;
-                    gameState.wireStart = null; gameState.pipeStart = null;
-                    
-                    if (['ROAD', 'BRIDGE', 'WIRE', 'POWER'].includes(gameState.currentTool)) { gameState.showWires = true; gameState.showPipes = false; }
-                    else if (['WATER', 'PIPE', 'PUMP'].includes(gameState.currentTool)) { gameState.showPipes = true; gameState.showWires = false; }
-                    else { gameState.showWires = false; gameState.showPipes = false; }
-                    updateToggleButtonsUI(); hideInspector();
-                });
-            });
-
-            document.getElementById('insp-close').addEventListener('click', hideInspector);
-            
-            document.getElementById('toggle-wires-btn').addEventListener('click', () => { gameState.showWires = !gameState.showWires; if(gameState.showWires) gameState.showPipes = false; updateToggleButtonsUI(); });
-            document.getElementById('toggle-pipes-btn').addEventListener('click', () => { gameState.showPipes = !gameState.showPipes; if(gameState.showPipes) gameState.showWires = false; updateToggleButtonsUI(); });
-
-            document.getElementById('restart-btn').addEventListener('click', () => {
-                if (confirm("정말 도시를 초기화하고 처음부터 다시 시작하시겠습니까?")) {
-                    gameState.grid = []; gameState.wires = []; gameState.pipes = [];
-                    gameState.money = 4000; gameState.population = 0; gameState.happiness = 0;
-                    gameState.powerCapacity = 0; gameState.powerUsed = 0; gameState.waterCapacity = 0; gameState.waterUsed = 0;
-                    gameState.month = 1; gameState.year = 1; gameState.dayCounter = 0; gameState.lastIncome = 0; gameState.monthlyRevenue = 0;
-                    gameState.cars = []; gameState.particles = [];
-                    initGrid(); updateHUD(); updateDemands(); hideInspector();
-                    showToast("도시가 성공적으로 초기화되었습니다.", "info");
-                }
-            });
-
-            CANVAS.addEventListener('mousedown', handleMouseDown);
-            CANVAS.addEventListener('mousemove', handleMouseMove);
-            CANVAS.addEventListener('mouseup', handleMouseUp);
-            CANVAS.addEventListener('mouseleave', () => { gameState.camera.isDragging = false; gameState.isPainting = false; gameState.potentialDrag = false; gameState.hoverX = -1; gameState.hoverY = -1; });
-
-            CANVAS.addEventListener('touchstart', (e) => { e.preventDefault(); handleMouseDown({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY, button: 0 }); }, { passive: false });
-            CANVAS.addEventListener('touchmove', (e) => { e.preventDefault(); handleMouseMove({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }); }, { passive: false });
-            CANVAS.addEventListener('touchend', (e) => { e.preventDefault(); handleMouseUp(e); }, { passive: false });
-        }
-
-        function updateToggleButtonsUI() {
-            const wBtn = document.getElementById('toggle-wires-btn'); const pBtn = document.getElementById('toggle-pipes-btn');
-            if (gameState.showWires) { wBtn.classList.add('bg-yellow-500/30', 'border-yellow-400'); wBtn.classList.remove('border-yellow-400/30'); } else { wBtn.classList.remove('bg-yellow-500/30', 'border-yellow-400'); wBtn.classList.add('border-yellow-400/30'); }
-            if (gameState.showPipes) { pBtn.classList.add('bg-blue-500/30', 'border-blue-400'); pBtn.classList.remove('border-blue-400/30'); } else { pBtn.classList.remove('bg-blue-500/30', 'border-blue-400'); pBtn.classList.add('border-blue-400/30'); }
-        }
-
-        function resizeCanvas() { CANVAS.width = window.innerWidth; CANVAS.height = window.innerHeight; draw(); }
-
-        function screenToWorld(screenX, screenY) { return { x: (screenX / gameState.camera.zoom) + gameState.camera.x, y: (screenY / gameState.camera.zoom) + gameState.camera.y }; }
-        function getTileAtScreen(screenX, screenY) {
-            const w = screenToWorld(screenX, screenY);
-            const gx = Math.floor(w.x / TILE_SIZE), gy = Math.floor(w.y / TILE_SIZE);
-            if (gx >= 0 && gx < GRID_WIDTH && gy >= 0 && gy < GRID_HEIGHT) return { x: gx, y: gy }; return null;
-        }
-
-        function handleMouseDown(e) {
-            if (e.button === 2 || ['SELECT', 'TRAFFIC'].includes(gameState.currentTool)) {
-                gameState.potentialDrag = true;
-                gameState.camera.lastMouseX = e.clientX; gameState.camera.lastMouseY = e.clientY;
-            } else if (e.button === 0) {
-                gameState.isPainting = true;
-                applyTool(e.clientX, e.clientY, true);
-            }
-        }
-
-        function handleMouseMove(e) {
-            const t = getTileAtScreen(e.clientX, e.clientY);
-            if (t) { gameState.hoverX = t.x; gameState.hoverY = t.y; } else { gameState.hoverX = -1; gameState.hoverY = -1; }
-
-            if (gameState.potentialDrag) {
-                const dx = e.clientX - gameState.camera.lastMouseX; const dy = e.clientY - gameState.camera.lastMouseY;
-                if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
-                    gameState.camera.isDragging = true; gameState.potentialDrag = false;
-                    hideInspector();
-                }
-            }
-
-            if (gameState.camera.isDragging) {
-                const dx = e.clientX - gameState.camera.lastMouseX; const dy = e.clientY - gameState.camera.lastMouseY;
-                gameState.camera.x -= dx / gameState.camera.zoom; gameState.camera.y -= dy / gameState.camera.zoom;
-                gameState.camera.x = Math.max(0, Math.min(gameState.camera.x, WORLD_WIDTH - CANVAS.width / gameState.camera.zoom));
-                gameState.camera.y = Math.max(0, Math.min(gameState.camera.y, WORLD_HEIGHT - CANVAS.height / gameState.camera.zoom));
-                gameState.camera.lastMouseX = e.clientX; gameState.camera.lastMouseY = e.clientY;
-            } else if (gameState.isPainting && !gameState.camera.isDragging) {
-                applyTool(e.clientX, e.clientY, false);
-            }
-        }
-
-        function handleMouseUp(e) { 
-            if (gameState.potentialDrag && !gameState.camera.isDragging) {
-                let cx = 0, cy = 0;
-                if (e && e.changedTouches && e.changedTouches.length > 0) { cx = e.changedTouches[0].clientX; cy = e.changedTouches[0].clientY; } 
-                else if (e && e.clientX !== undefined) { cx = e.clientX; cy = e.clientY; } 
-                else { cx = (gameState.hoverX * TILE_SIZE - gameState.camera.x) * gameState.camera.zoom; cy = (gameState.hoverY * TILE_SIZE - gameState.camera.y) * gameState.camera.zoom; }
-                
-                if (gameState.currentTool === 'SELECT') { if (gameState.hoverX >= 0) showInspector(gameState.hoverX, gameState.hoverY, cx, cy); } 
-                else if (gameState.currentTool === 'TRAFFIC') { if (gameState.hoverX >= 0) applyTool(cx, cy, true); }
-            }
-            gameState.camera.isDragging = false; gameState.potentialDrag = false; gameState.isPainting = false; 
-        }
-        window.addEventListener('contextmenu', e => e.preventDefault());
-
-        function applyTool(screenX, screenY, isClick) {
-            const tileCoords = getTileAtScreen(screenX, screenY); if (!tileCoords) return;
-            const x = tileCoords.x, y = tileCoords.y; const tile = gameState.grid[y][x]; const tool = gameState.currentTool;
-
-            if (tool === 'TRAFFIC' && isClick) {
-                createFloatingText("🚦 소통 원활!", x * TILE_SIZE, y * TILE_SIZE, '#4ade80');
-                for (let c of gameState.cars) { if (Math.floor(c.x/TILE_SIZE) === x && Math.floor(c.y/TILE_SIZE) === y) { c.currentSpeed = c.baseSpeed * 2.5; c.ignoreCol = true; } }
-                setTimeout(() => { for(let c of gameState.cars) c.ignoreCol = false; }, 2000);
-                return;
-            }
-
-            if (tool === 'INVEST' && isClick) {
-                if ((tile.isZoned && tile.level > 0 && tile.level < 4) || (tile.type === TYPES.INDUSTRIAL && tile.level === 0)) {
-                    if (spendMoney(COSTS.INVEST, screenX, screenY)) {
-                        tile.level++; tile.density = tile.level * 10;
-                        createParticles(x*TILE_SIZE+TILE_SIZE/2, y*TILE_SIZE+TILE_SIZE/2, '#4ade80', 20);
-                        createFloatingText(tile.level === 1 ? "🏭 정부 지원!" : "🚀 레벨업!", x * TILE_SIZE, y * TILE_SIZE, '#4ade80');
-                        calculatePopulation(); updatePowerGrid(); updateWaterGrid(); updateDemands();
-                    }
-                } else if(tile.level === 4) showToast("이미 최고 레벨입니다.", "info");
-                else if(tile.isZoned && tile.level === 0) showToast("공업 구역 외의 빈 땅은 투자할 수 없습니다.", "info");
-                return;
-            }
-
-            if (tool === 'WIRE' || tool === 'PIPE') {
-                let start = tool === 'WIRE' ? gameState.wireStart : gameState.pipeStart;
-                if (isClick) {
-                    if (!start) { if(tool==='WIRE') gameState.wireStart={x,y}; else gameState.pipeStart={x,y}; }
-                    else {
-                        if (start.x !== x || start.y !== y) {
-                            if (spendMoney(COSTS[tool], screenX, screenY)) {
-                                if(tool==='WIRE') { gameState.wires.push({ x1: start.x, y1: start.y, x2: x, y2: y }); updatePowerGrid(); }
-                                else { gameState.pipes.push({ x1: start.x, y1: start.y, x2: x, y2: y }); updateWaterGrid(); }
-                            }
-                        }
-                        if(tool==='WIRE') gameState.wireStart=null; else gameState.pipeStart=null;
-                    }
-                }
-                return;
-            }
-
-            if (tool === 'BULLDOZE') {
-                if (tile.type !== TYPES.EMPTY || tile.hasTree) {
-                    if (spendMoney(COSTS.BULLDOZE, screenX, screenY)) {
-                        createParticles(x*TILE_SIZE+TILE_SIZE/2, y*TILE_SIZE+TILE_SIZE/2, '#888', 10);
-                        let newType = tile.type === TYPES.BRIDGE ? TYPES.WATER : TYPES.EMPTY;
-                        tile.type = newType; tile.isZoned = false; tile.level = 0; tile.density = 0; tile.hasTree = false; tile.powerSource = false; tile.waterSource = false;
-                        gameState.wires = gameState.wires.filter(w => !((w.x1 === x && w.y1 === y) || (w.x2 === x && w.y2 === y)));
-                        gameState.pipes = gameState.pipes.filter(p => !((p.x1 === x && p.y1 === y) || (p.x2 === x && p.y2 === y)));
-                        updatePowerGrid(); updateWaterGrid(); calculatePopulation(); updateDemands();
-                    }
-                }
-                return;
-            }
-
-            if (tool === 'BRIDGE') {
-                if (tile.type === TYPES.WATER || tile.type === TYPES.EMPTY) {
-                    if (spendMoney(COSTS[tool], screenX, screenY)) tile.type = TYPES.BRIDGE;
-                }
-                return;
-            }
-
-            if (tile.type !== TYPES.EMPTY) return;
-            if (tile.hasTree && tool !== 'FOREST') tile.hasTree = false;
-
-            if (tool === 'FOREST') { if(!tile.hasTree && spendMoney(COSTS.FOREST, screenX, screenY)) { tile.hasTree = true; tile.treeType = Math.floor(Math.random()*3); updateDemands(); } }
-            else if (['ROAD', 'WATER'].includes(tool)) { if (spendMoney(COSTS[tool], screenX, screenY)) tile.type = TYPES[tool]; }
-            else if (['RESIDENTIAL', 'COMMERCIAL', 'INDUSTRIAL', 'ENTERTAIN'].includes(tool)) {
-                if (spendMoney(COSTS[tool], screenX, screenY)) {
-                    tile.type = TYPES[tool]; tile.isZoned = tool !== 'ENTERTAIN'; tile.level = 0; tile.age = 0;
-                    if(tool === 'ENTERTAIN') tile.level = 1;
-                    updatePowerGrid(); updateWaterGrid(); updateDemands();
-                }
-            } else if (tool === 'POWER' || tool === 'PUMP') {
-                if (spendMoney(COSTS[tool], screenX, screenY)) {
-                    tile.type = TYPES[tool]; tile.level = 1;
-                    if(tool==='POWER') tile.powerSource = true; else tile.waterSource = true;
-                    updatePowerGrid(); updateWaterGrid(); updateDemands();
-                }
-            }
-        }
-
-        function spendMoney(amount, screenX, screenY) {
-            if (gameState.money >= amount) {
-                gameState.money -= amount; updateHUD();
-                const wc = screenToWorld(screenX, screenY); createFloatingText(`-$${amount}`, wc.x, wc.y, '#ef4444');
-                return true;
-            } else { showToast("자금이 부족합니다!", "error"); return false; }
-        }
-
-        function showToast(msg, type="info") {
-            const container = document.getElementById('toast-container'); const toast = document.createElement('div');
-            toast.className = `${type === "error" ? "bg-red-500" : "bg-blue-500"} text-white px-4 py-2 rounded shadow-lg text-sm mb-2 toast-enter font-medium border border-white/20`;
-            toast.innerText = msg; container.appendChild(toast);
-            setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s ease'; setTimeout(() => toast.remove(), 300); }, 2000);
-        }
-
-        function updatePowerGrid() {
-            let capacity = 0, used = 0; let sources = [];
-            for (let y = 0; y < GRID_HEIGHT; y++) for (let x = 0; x < GRID_WIDTH; x++) {
-                let t = gameState.grid[y][x]; t.powered = false;
-                if (t.powerSource && t.level > 0) { capacity += t.level === 1 ? 15 : 30; sources.push({x, y}); t.powered = true; }
-            }
-            let available = capacity;
-            if (sources.length > 0 && available > 0) {
-                let q = [...sources]; let visited = new Set(sources.map(p => `${p.x},${p.y}`)); let head = 0;
-                while (head < q.length && available > 0) {
-                    let curr = q[head++]; let tile = gameState.grid[curr.y][curr.x];
-                    if ((tile.isZoned || tile.type === TYPES.ENTERTAIN) && tile.level > 0 && !tile.powerSource) {
-                        let cost = tile.level === 4 ? 3 : (tile.level === 3 ? 2 : 1);
-                        if (available >= cost) { available -= cost; used += cost; tile.powered = true; } else { tile.powered = false; continue; }
-                    } else tile.powered = true;
-                    
-                    for (let w of gameState.wires) {
-                        let next = null; if (w.x1 === curr.x && w.y1 === curr.y) next = {x: w.x2, y: w.y2}; else if (w.x2 === curr.x && w.y2 === curr.y) next = {x: w.x1, y: w.y1};
-                        if (next) { let k = `${next.x},${next.y}`; if (!visited.has(k)) { visited.add(k); q.push(next); } }
-                    }
-                    for (let d of DIRS) {
-                        let nx = curr.x + d[0], ny = curr.y + d[1];
-                        if (nx >= 0 && nx < GRID_WIDTH && ny >= 0 && ny < GRID_HEIGHT) {
-                            let adj = gameState.grid[ny][nx];
-                            if (adj.isZoned || adj.powerSource || adj.type === TYPES.ENTERTAIN) {
-                                let k = `${nx},${ny}`; if (!visited.has(k)) { visited.add(k); q.push({x: nx, y: ny}); }
-                            }
-                        }
-                    }
-                }
-            }
-            gameState.powerCapacity = capacity; gameState.powerUsed = used;
-        }
-
-        function updateWaterGrid() {
-            let capacity = 0, used = 0; let sources = [];
-            for (let y = 0; y < GRID_HEIGHT; y++) for (let x = 0; x < GRID_WIDTH; x++) {
-                let t = gameState.grid[y][x]; t.watered = false;
-                if (t.type === TYPES.PUMP && t.level > 0) {
-                    let hasWater = false;
-                    for(let dy=-1; dy<=1; dy++) for(let dx=-1; dx<=1; dx++) {
-                        let nx=x+dx, ny=y+dy; if(nx>=0&&nx<GRID_WIDTH&&ny>=0&&ny<GRID_HEIGHT && gameState.grid[ny][nx].type === TYPES.WATER) hasWater = true;
-                    }
-                    if(hasWater) { capacity += t.level === 1 ? 15 : 30; sources.push({x, y}); t.watered = true; }
-                }
-            }
-            let available = capacity;
-            if (sources.length > 0 && available > 0) {
-                let q = [...sources]; let visited = new Set(sources.map(p => `${p.x},${p.y}`)); let head = 0;
-                while (head < q.length && available > 0) {
-                    let curr = q[head++]; let tile = gameState.grid[curr.y][curr.x];
-                    if ((tile.isZoned || tile.type === TYPES.ENTERTAIN) && tile.level > 0 && !tile.waterSource) {
-                        let cost = tile.level === 4 ? 3 : (tile.level === 3 ? 2 : 1);
-                        if (available >= cost) { available -= cost; used += cost; tile.watered = true; } else { tile.watered = false; continue; }
-                    } else tile.watered = true;
-                    
-                    for (let p of gameState.pipes) {
-                        let next = null; if (p.x1 === curr.x && p.y1 === curr.y) next = {x: p.x2, y: p.y2}; else if (p.x2 === curr.x && p.y2 === curr.y) next = {x: p.x1, y: p.y1};
-                        if (next) { let k = `${next.x},${next.y}`; if (!visited.has(k)) { visited.add(k); q.push(next); } }
-                    }
-                    for (let d of DIRS) {
-                        let nx = curr.x + d[0], ny = curr.y + d[1];
-                        if (nx >= 0 && nx < GRID_WIDTH && ny >= 0 && ny < GRID_HEIGHT) {
-                            let adj = gameState.grid[ny][nx];
-                            if (adj.isZoned || adj.type === TYPES.ENTERTAIN) {
-                                let k = `${nx},${ny}`; if (!visited.has(k)) { visited.add(k); q.push({x: nx, y: ny}); }
-                            }
-                        }
-                    }
-                }
-            }
-            gameState.waterCapacity = capacity; gameState.waterUsed = used;
-        }
-
-        function calculatePopulation() {
-            let pop = 0;
-            for (let y = 0; y < GRID_HEIGHT; y++) for (let x = 0; x < GRID_WIDTH; x++) { let t = gameState.grid[y][x]; if (t.type === TYPES.RESIDENTIAL && t.level > 0) pop += t.density; }
-            gameState.population = pop;
-        }
-
-        function updateDemands() {
-            let workforce = 0, jobs = 0, shops = 0;
-            for (let y = 0; y < GRID_HEIGHT; y++) for (let x = 0; x < GRID_WIDTH; x++) {
-                let t = gameState.grid[y][x];
-                if (t.type === TYPES.RESIDENTIAL && t.level > 0) workforce += t.density;
-                if (t.type === TYPES.COMMERCIAL && t.level > 0) { jobs += t.density; shops += t.level; }
-                if (t.type === TYPES.INDUSTRIAL && t.level > 0) jobs += t.density;
-            }
-
-            if (workforce === 0 && jobs === 0) { gameState.demand = { R: 60, C: 20, I: 20 }; gameState.happiness = 0; } 
-            else {
-                gameState.demand.R = Math.max(0, Math.min(100, 40 + (jobs * 1.5 - workforce) * 2));
-                gameState.demand.C = Math.max(0, Math.min(100, 30 + (workforce - jobs) * 1.2));
-                gameState.demand.I = Math.max(0, Math.min(100, 40 + (workforce - jobs) * 1.5));
-                
-                let hap = 0;
-                let shopRatio = workforce > 0 ? (shops * 10) / workforce : 1;
-                hap += Math.min(50, shopRatio * 50); // Job access (up to 50%)
-
-                let pRatio = gameState.powerCapacity > 0 ? (gameState.powerCapacity - gameState.powerUsed) / gameState.powerCapacity : 0;
-                let wRatio = gameState.waterCapacity > 0 ? (gameState.waterCapacity - gameState.waterUsed) / gameState.waterCapacity : 0;
-                if (pRatio >= 0) hap += 10; else hap -= 10;
-                if (wRatio >= 0) hap += 10; else hap -= 10;
-
-                // Check environment per residential
-                let totalRes = 0; let totalNimbyPen = 0; let totalEntBonus = 0; let totalForestPen = 0;
-                for (let y = 0; y < GRID_HEIGHT; y++) for (let x = 0; x < GRID_WIDTH; x++) {
-                    let t = gameState.grid[y][x];
-                    if (t.type === TYPES.RESIDENTIAL && t.level > 0) {
-                        totalRes++;
-                        let hasForest = false; let nimbyPen = 0; let entBonus = 0;
-                        for(let dy=-10; dy<=10; dy++) for(let dx=-10; dx<=10; dx++) {
-                            let nx=x+dx, ny=y+dy;
-                            if(nx>=0&&nx<GRID_WIDTH&&ny>=0&&ny<GRID_HEIGHT) {
-                                let nt = gameState.grid[ny][nx]; let dist = Math.abs(dx) + Math.abs(dy);
-                                if (dist <= 5 && nt.hasTree) hasForest = true;
-                                if (dist <= 5 && (nt.type === TYPES.POWER || nt.type === TYPES.PUMP)) nimbyPen += 5;
-                                if (dist <= 5 && nt.type === TYPES.INDUSTRIAL && nt.level >= 3) nimbyPen += 10;
-                                if (dist <= 10 && nt.type === TYPES.ENTERTAIN && nt.powered && nt.watered) entBonus += (nt.level === 1 ? 5 : (nt.level === 2 ? 10 : 20));
-                            }
-                        }
-                        if (!hasForest) totalForestPen += 10;
-                        totalNimbyPen += nimbyPen; totalEntBonus += Math.min(20, entBonus);
-                        t.hasNimby = nimbyPen > 0; // For inspector
-                    }
-                }
-                
-                if (totalRes > 0) {
-                    hap -= (totalForestPen / totalRes);
-                    hap -= (totalNimbyPen / totalRes);
-                    hap += (totalEntBonus / totalRes);
-                }
-
-                gameState.happiness = Math.max(0, Math.min(100, Math.round(hap)));
-            }
-            document.getElementById('demand-r').style.width = `${gameState.demand.R}%`; document.getElementById('demand-c').style.width = `${gameState.demand.C}%`; document.getElementById('demand-i').style.width = `${gameState.demand.I}%`;
-        }
-
-        function simulateGrowth() {
-            let built = false;
-            for (let y = 0; y < GRID_HEIGHT; y++) {
-                for (let x = 0; x < GRID_WIDTH; x++) {
-                    let t = gameState.grid[y][x];
-                    if (t.isZoned && t.level > 0) t.age++;
-
-                    if (t.isZoned && t.powered && t.watered && hasRoadAccess(x, y)) {
-                        let d = gameState.demand[t.type.charAt(0)];
-                        
-                        if (t.type === TYPES.RESIDENTIAL && t.level === 0) {
-                            let nearCI = false; let nearEnt = false;
-                            for(let dy=-20; dy<=20; dy++) for(let dx=-20; dx<=20; dx++) {
-                                let nx=x+dx, ny=y+dy;
-                                if(nx>=0&&nx<GRID_WIDTH&&ny>=0&&ny<GRID_HEIGHT) {
-                                    let nt = gameState.grid[ny][nx]; let dist = Math.abs(dx) + Math.abs(dy);
-                                    if ((nt.type === TYPES.COMMERCIAL || nt.type === TYPES.INDUSTRIAL) && nt.level > 0 && nt.powered && nt.watered) nearCI = true;
-                                    if (dist <= 10 && nt.type === TYPES.ENTERTAIN && nt.powered && nt.watered) nearEnt = true;
-                                }
-                            }
-                            if(nearEnt || (nearCI && d > 15 && Math.random() < d / 100)) { 
-                                t.level = 1; t.density = 10; createParticles(x*TILE_SIZE+20, y*TILE_SIZE+20, '#ddd', 15); built = true; 
-                                if(nearEnt) createFloatingText("🎉 핫플레이스!", x*TILE_SIZE, y*TILE_SIZE, '#f472b6');
-                            }
-                        }
-                        else if ((t.type === TYPES.COMMERCIAL || t.type === TYPES.INDUSTRIAL) && t.level === 0 && d > 15) {
-                            if (Math.random() < d / 100) { t.level = 1; t.density = 10; createParticles(x*TILE_SIZE+20, y*TILE_SIZE+20, '#ddd', 15); built = true; }
-                        }
-
-                        if ((t.type === TYPES.COMMERCIAL || t.type === TYPES.INDUSTRIAL) && t.level > 0 && t.level < 4) {
-                            let req = t.level === 1 ? 20 : (t.level === 2 ? 60 : 120);
-                            if (t.carArrivals >= req) {
-                                t.level++; t.density = t.level * 10; t.carArrivals = 0;
-                                createParticles(x*TILE_SIZE+20, y*TILE_SIZE+20, '#facc15', 20); built = true;
-                            }
-                        }
-                    }
-                }
-            }
-            if (built) { calculatePopulation(); updatePowerGrid(); updateWaterGrid(); }
-        }
-
-        function hasRoadAccess(x, y) { for(let d of DIRS) { let nx = x + d[0], ny = y + d[1]; if (nx >= 0 && nx < GRID_WIDTH && ny >= 0 && ny < GRID_HEIGHT && (gameState.grid[ny][nx].type === TYPES.ROAD || gameState.grid[ny][nx].type === TYPES.BRIDGE)) return true; } return false; }
-
-        function calculateEconomy() {
-            let upkeep = 0; let tax = 0;
-            for (let y = 0; y < GRID_HEIGHT; y++) {
-                for (let x = 0; x < GRID_WIDTH; x++) {
-                    let t = gameState.grid[y][x];
-                    if (t.type === TYPES.ROAD) upkeep += 1;
-                    if (t.type === TYPES.BRIDGE) upkeep += 2;
-                    if (t.type === TYPES.POWER) upkeep += t.level === 2 ? 30 : 10;
-                    if (t.type === TYPES.PUMP) upkeep += t.level === 2 ? 30 : 10;
-                    if (t.type === TYPES.ENTERTAIN && t.powered && t.watered) upkeep += t.level === 1 ? 150 : (t.level === 2 ? 300 : 600);
-                    
-                    if (t.powered && t.watered && t.level > 0) {
-                        if (t.type === TYPES.RESIDENTIAL) { upkeep += t.level * 2; tax += t.level * 15; }
-                        if (t.type === TYPES.COMMERCIAL) upkeep += t.level * 5;
-                        if (t.type === TYPES.INDUSTRIAL) upkeep += t.level * 10;
-                    }
-                }
-            }
-            gameState.money += tax; gameState.monthlyRevenue = (gameState.monthlyRevenue || 0) + tax;
-            gameState.money -= upkeep; gameState.lastIncome = (gameState.monthlyRevenue || 0) - upkeep; gameState.monthlyRevenue = 0;
-            if (gameState.money < 0 && gameState.lastIncome < 0) showToast("경고: 파산 위기입니다!", "error");
-            updateHUD();
-        }
-
-        function lerpAngle(a, b, t) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * t; }
-
-        function findRoadPath(startX, startY, endX, endY) {
-            let pq = [{x: startX, y: startY, path: [{x: startX, y: startY}], cost: 0}];
-            let visited = new Map(); visited.set(`${startX},${startY}`, 0);
-            while(pq.length > 0) {
-                pq.sort((a, b) => a.cost - b.cost); let curr = pq.shift();
-                if (curr.x === endX && curr.y === endY) return curr.path;
-                for(let d of DIRS) {
-                    let nx = curr.x + d[0], ny = curr.y + d[1];
-                    if (nx >= 0 && nx < GRID_WIDTH && ny >= 0 && ny < GRID_HEIGHT) {
-                        if (gameState.grid[ny][nx].type === TYPES.ROAD || gameState.grid[ny][nx].type === TYPES.BRIDGE) {
-                            let k = `${nx},${ny}`; let cLvl = congestionMap.get(k) || 0;
-                            let stepCost = 1; if (cLvl >= 3) stepCost = 15; else if (cLvl >= 2) stepCost = 4;
-                            let newCost = curr.cost + stepCost;
-                            if (!visited.has(k) || newCost < visited.get(k)) { visited.set(k, newCost); pq.push({x: nx, y: ny, path: [...curr.path, {x: nx, y: ny}], cost: newCost}); }
-                        }
-                    }
-                }
-            } return null;
-        }
-
-        function spawnCarForBuilding(bx, by, type, level) {
-            let maxCars = type === TYPES.ENTERTAIN ? level + 1 : level; 
-            let currentCars = gameState.cars.filter(c => c.homeX === bx && c.homeY === by).length;
-            if (currentCars >= maxCars) return;
-
-            let dests = [];
-            for (let y = 0; y < GRID_HEIGHT; y++) for (let x = 0; x < GRID_WIDTH; x++) {
-                let dt = gameState.grid[y][x];
-                if (type === TYPES.RESIDENTIAL && (dt.type === TYPES.COMMERCIAL || dt.type === TYPES.INDUSTRIAL || dt.type === TYPES.ENTERTAIN) && dt.level > 0 && dt.powered && dt.watered) dests.push({x, y});
-                if (type === TYPES.ENTERTAIN && dt.type === TYPES.COMMERCIAL && dt.level > 0 && dt.powered && dt.watered) dests.push({x, y});
-                if ((type === TYPES.COMMERCIAL || type === TYPES.INDUSTRIAL) && dt.type === TYPES.RESIDENTIAL && dt.level > 0 && dt.powered && dt.watered) dests.push({x, y});
-            }
-            if (dests.length === 0) return; let dest = dests[Math.floor(Math.random() * dests.length)];
-
-            let startRoad = null, endRoad = null;
-            for(let d of DIRS) {
-                if(!startRoad && (gameState.grid[by+d[1]]?.[bx+d[0]]?.type === TYPES.ROAD || gameState.grid[by+d[1]]?.[bx+d[0]]?.type === TYPES.BRIDGE)) startRoad = {x: bx+d[0], y: by+d[1]};
-                if(!endRoad && (gameState.grid[dest.y+d[1]]?.[dest.x+d[0]]?.type === TYPES.ROAD || gameState.grid[dest.y+d[1]]?.[dest.x+d[0]]?.type === TYPES.BRIDGE)) endRoad = {x: dest.x+d[0], y: dest.y+d[1]};
-            }
-
-            if (startRoad && endRoad) {
-                let path = findRoadPath(startRoad.x, startRoad.y, endRoad.x, endRoad.y);
-                if (path && path.length > 0) {
-                    gameState.cars.push({
-                        homeX: bx, homeY: by, destX: dest.x, destY: dest.y,
-                        x: startRoad.x * TILE_SIZE + TILE_SIZE/2, y: startRoad.y * TILE_SIZE + TILE_SIZE/2,
-                        waypoints: path, pathIndex: 0,
-                        baseSpeed: 1.0 + Math.random() * 0.5, currentSpeed: 0,
-                        angle: 0, stuckTimer: 0, ignoreCol: false,
-                        color: ['#ef4444', '#3b82f6', '#ffffff', '#eab308', '#22c55e'][Math.floor(Math.random()*5)]
-                    });
-                }
-            }
-        }
-
-        function updateAnimations() {
-            for(let i = gameState.particles.length - 1; i >= 0; i--) {
-                let p = gameState.particles[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.02;
-                if(p.life <= 0) gameState.particles.splice(i, 1);
-            }
-
-            if (Math.random() < 0.2) {
-                for (let y = 0; y < GRID_HEIGHT; y++) for (let x = 0; x < GRID_WIDTH; x++) {
-                    let t = gameState.grid[y][x];
-                    if ((t.isZoned || t.type === TYPES.ENTERTAIN) && t.level > 0 && t.powered && t.watered && Math.random() < 0.05) {
-                        if (t.type === TYPES.RESIDENTIAL || t.type === TYPES.ENTERTAIN || ((t.type === TYPES.COMMERCIAL || t.type === TYPES.INDUSTRIAL) && t.level >= 2)) spawnCarForBuilding(x, y, t.type, t.level);
-                    }
-                }
-            }
-
-            congestionMap.clear();
-            let carBoxes = [];
-
-            for(let i = gameState.cars.length - 1; i >= 0; i--) {
-                let car = gameState.cars[i];
-                if (!car.waypoints || car.pathIndex >= car.waypoints.length) { 
-                    let dt = gameState.grid[car.destY]?.[car.destX]; 
-                    if (dt && dt.level > 0 && dt.powered && dt.watered) {
-                        let earned = 0; let ht = gameState.grid[car.homeY]?.[car.homeX];
-                        if (ht && ht.type === TYPES.RESIDENTIAL) {
-                            if (dt.type === TYPES.COMMERCIAL) { earned = [0, 2, 4, 6, 8][dt.level] || 8; dt.carArrivals = (dt.carArrivals || 0) + 1; }
-                            if (dt.type === TYPES.INDUSTRIAL) { earned = [0, 15, 35, 70, 120][dt.level] || 120; dt.carArrivals = (dt.carArrivals || 0) + 1; }
-                            if (dt.type === TYPES.ENTERTAIN) { earned = [0, 15, 30, 45][dt.level] || 45; }
-                        } else if (ht && ht.type === TYPES.ENTERTAIN && dt.type === TYPES.COMMERCIAL) {
-                            earned = [0, 8, 16, 24, 32][dt.level] || 32; dt.carArrivals = (dt.carArrivals || 0) + 1;
-                        }
-                        
-                        if (earned > 0) { gameState.money += earned; gameState.monthlyRevenue = (gameState.monthlyRevenue || 0) + earned; createFloatingText(`+$${earned}`, car.x, car.y - 10, '#4ade80'); updateHUD(); }
-                    }
-                    gameState.cars.splice(i, 1); continue; 
-                }
-
-                let targetGrid = car.waypoints[car.pathIndex];
-                let currentGridX = Math.floor(car.x / TILE_SIZE); let currentGridY = Math.floor(car.y / TILE_SIZE);
-                let k = `${currentGridX},${currentGridY}`; congestionMap.set(k, (congestionMap.get(k) || 0) + 1);
-
-                let dirX = targetGrid.x - currentGridX; let dirY = targetGrid.y - currentGridY;
-                if (dirX === 0 && dirY === 0 && car.pathIndex < car.waypoints.length - 1) { let nextG = car.waypoints[car.pathIndex+1]; dirX = nextG.x - currentGridX; dirY = nextG.y - currentGridY; }
-                if (dirX === 0 && dirY === 0) { dirX = Math.cos(car.angle); dirY = Math.sin(car.angle); }
-
-                let targetAngle = Math.atan2(dirY, dirX);
-                car.angle = lerpAngle(car.angle, targetAngle, 0.1);
-
-                let rightX = -dirY, rightY = dirX;
-                let len = Math.sqrt(rightX*rightX + rightY*rightY) || 1; rightX /= len; rightY /= len;
-                let targetPX = targetGrid.x * TILE_SIZE + TILE_SIZE/2 + rightX * (TILE_SIZE * 0.2);
-                let targetPY = targetGrid.y * TILE_SIZE + TILE_SIZE/2 + rightY * (TILE_SIZE * 0.2);
-
-                let dx = targetPX - car.x; let dy = targetPY - car.y; let dist = Math.sqrt(dx*dx + dy*dy);
-                let vxNorm = dx / (dist || 1); let vyNorm = dy / (dist || 1);
-
-                let blocked = false;
-                if (!car.ignoreCol) {
-                    for (let j = 0; j < carBoxes.length; j++) {
-                        let other = carBoxes[j]; let odx = other.x - car.x, ody = other.y - car.y; let odist = Math.sqrt(odx*odx + ody*ody);
-                        if (odist < 20) { let dot = (odx * vxNorm + ody * vyNorm) / (odist || 1); if (dot > 0.7) { blocked = true; break; } }
-                    }
-                }
-
-                if (blocked) {
-                    car.currentSpeed = Math.max(0, car.currentSpeed - 0.2); car.stuckTimer++;
-                    if (car.stuckTimer > 60) { car.x += -rightX * 8; car.y += -rightY * 8; car.currentSpeed = car.baseSpeed * 2; car.stuckTimer = 0; car.ignoreCol = true; createFloatingText("💨", car.x, car.y, '#fff'); setTimeout(()=>{car.ignoreCol=false;}, 1000); }
-                } else { car.currentSpeed = Math.min(car.baseSpeed, car.currentSpeed + 0.1); car.stuckTimer = 0; }
-
-                if (dist < car.currentSpeed) { car.x = targetPX; car.y = targetPY; car.pathIndex++; } 
-                else { car.x += vxNorm * car.currentSpeed; car.y += vyNorm * car.currentSpeed; }
-                
-                carBoxes.push({x: car.x, y: car.y});
-            }
-
-            if (Math.random() < 0.3) {
-                for (let y = 0; y < GRID_HEIGHT; y++) for (let x = 0; x < GRID_WIDTH; x++) {
-                    let t = gameState.grid[y][x]; if (t.type === TYPES.INDUSTRIAL && t.level > 1 && t.powered && t.watered) createParticles(x * TILE_SIZE + TILE_SIZE/2 + 5, y * TILE_SIZE - (t.level*10), 'rgba(200,200,200,0.5)', 1);
-                }
-            }
-        }
-
-        function createParticles(x, y, color, count) { for(let i=0; i<count; i++) gameState.particles.push({ x: x+(Math.random()-0.5)*20, y: y+(Math.random()-0.5)*20, vx: (Math.random()-0.5)*2, vy: (Math.random()-0.5)*2-1, life: 1.0, color: color, size: Math.random()*3+1 }); }
-        function createFloatingText(text, x, y, color) { floatingTexts.push({ text, x, y, color, life: 1.0 }); }
-
-        function drawBuildingBox(ctx, x, y, width, depth, height, baseC, highC, darkC, accentC) {
-            const roofY = y - height;
-            ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.moveTo(x + width, y); ctx.lineTo(x + width + depth, y - depth); ctx.lineTo(x + width + depth + 5, y - depth + 5); ctx.lineTo(x + width, y + 5); ctx.fill(); ctx.fillRect(x + 5, y + 5, width, 5);
-            ctx.fillStyle = darkC; ctx.beginPath(); ctx.moveTo(x + width, y); ctx.lineTo(x + width + depth, y - depth); ctx.lineTo(x + width + depth, roofY - depth); ctx.lineTo(x + width, roofY); ctx.fill();
-            ctx.fillStyle = baseC; ctx.fillRect(x, roofY, width, height);
-            ctx.fillStyle = highC; ctx.beginPath(); ctx.moveTo(x, roofY); ctx.lineTo(x + width, roofY); ctx.lineTo(x + width + depth, roofY - depth); ctx.lineTo(x + depth, roofY - depth); ctx.fill();
-            ctx.strokeStyle = darkC; ctx.lineWidth = 1; ctx.strokeRect(x, roofY, width, height);
-            ctx.beginPath(); ctx.moveTo(x, roofY); ctx.lineTo(x+depth, roofY-depth); ctx.moveTo(x+width, roofY); ctx.lineTo(x+width+depth, roofY-depth); ctx.moveTo(x+width, y); ctx.lineTo(x+width+depth, y-depth); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(x+depth, roofY-depth); ctx.lineTo(x+width+depth, roofY-depth); ctx.lineTo(x+width+depth, y-depth); ctx.stroke();
-            if(accentC) { ctx.fillStyle = accentC; ctx.fillRect(x, y-2, width, 2); }
-        }
-
-        function drawRes(ctx, x, y, size, level) {
-            const d = 10; let h = 15 + level * 10;
-            if (level === 1) { drawBuildingBox(ctx, x+5, y-5, size-10, d, 15, '#fefce8', '#fefce8', '#fde047'); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(x, y-20); ctx.lineTo(x+size/2+d/2, y-35-d/2); ctx.lineTo(x+size+d, y-20-d); ctx.fill(); ctx.fillStyle = '#78350f'; ctx.fillRect(x+size/2-3, y-15, 6, 10); ctx.fillStyle = '#bae6fd'; ctx.fillRect(x+8, y-18, 6, 6); } 
-            else if (level === 2) { drawBuildingBox(ctx, x+4, y-4, size-8, d, h, '#e5e7eb', '#f3f4f6', '#9ca3af', '#374151'); ctx.fillStyle = '#bae6fd'; for(let i=0;i<3;i++) for(let j=0;j<2;j++) ctx.fillRect(x+8+j*12, y-h+8+i*10, 6, 6); } 
-            else { drawBuildingBox(ctx, x+2, y-2, size-4, d, h, '#d1d5db', '#e5e7eb', '#6b7280', '#1f2937'); ctx.fillStyle = '#93c5fd'; for(let i=0;i<5;i++) ctx.fillRect(x+5, y-h+5+i*8, size-14, 4); }
-        }
-
-        function drawCom(ctx, x, y, size, level) {
-            const d = 8; let h = 20 + level * 12;
-            if (level === 1) { drawBuildingBox(ctx, x+4, y-4, size-8, d, h, '#bfdbfe', '#dbeafe', '#60a5fa', '#1e40af'); ctx.fillStyle = '#93c5fd'; ctx.fillRect(x+6, y-12, size-12, 8); ctx.fillStyle = '#1e3a8a'; ctx.fillText('SHOP', x+8, y-15); } 
-            else if (level === 2) { drawBuildingBox(ctx, x+3, y-3, size-6, d, h, '#93c5fd', '#bfdbfe', '#3b82f6', '#1d4ed8'); ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth=0.5; for(let i=1;i<4;i++){ ctx.beginPath(); ctx.moveTo(x+3+i*((size-6)/4), y-h-3); ctx.lineTo(x+3+i*((size-6)/4), y-3); ctx.stroke(); } for(let i=1;i<5;i++){ ctx.beginPath(); ctx.moveTo(x+3, y-h-3+i*(h/5)); ctx.lineTo(x+size-3, y-h-3+i*(h/5)); ctx.stroke(); } } 
-            else { drawBuildingBox(ctx, x+2, y-2, size-4, d, h, '#60a5fa', '#93c5fd', '#2563eb', '#1e40af'); ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.moveTo(x+2,y-h); ctx.lineTo(x+size-2,y-h+20); ctx.lineTo(x+2,y-h+40); ctx.fill(); }
-        }
-
-        function drawInd(ctx, x, y, size, level) {
-            const d = 12; let h = 15 + level * 10;
-            if (level === 1) { drawBuildingBox(ctx, x+5, y-5, size-10, d, h, '#fdba74', '#fed7aa', '#ea580c', '#9a3412'); ctx.fillStyle='#713f12'; ctx.fillRect(x+8,y-10,8,8); ctx.fillRect(x+size-16,y-10,8,8); } 
-            else { drawBuildingBox(ctx, x+4, y-4, size-8, d, h, '#f97316', '#fb923c', '#c2410c', '#7c2d12'); ctx.fillStyle='#78716c'; ctx.fillRect(x+size-15, y-h-15-d, 6, 15); ctx.fillStyle='#44403c'; ctx.fillRect(x+size-15, y-h-15-d, 6, 2); if(level>=3){ ctx.fillStyle='#78716c'; ctx.fillRect(x+10, y-h-20-d, 6, 20); ctx.fillStyle='#44403c'; ctx.fillRect(x+10, y-h-20-d, 6, 2); } }
-        }
-
-        function drawPower(ctx, x, y, size, level) { const d = 10; drawBuildingBox(ctx, x+2, y-2, size-4, d, 20 + level*5, '#9ca3af', '#d1d5db', '#4b5563', '#1f2937'); ctx.fillStyle='#6b7280'; ctx.beginPath(); ctx.moveTo(x+5, y-25); ctx.quadraticCurveTo(x+15, y-50, x+25, y-25); ctx.lineTo(x+25+d/2, y-25-d/2); ctx.quadraticCurveTo(x+15+d/2, y-50-d/2, x+5+d/2, y-25-d/2); ctx.fill(); ctx.fillStyle='#4b5563'; ctx.beginPath(); ctx.ellipse(x+15+d/4, y-50-d/4, 10, 3, Math.PI/4, 0, Math.PI*2); ctx.fill(); ctx.fillStyle='#ef4444'; ctx.fillRect(x+15, y-15, 10, 5); }
-        function drawPump(ctx, x, y, size, level) { const d = 8; drawBuildingBox(ctx, x+4, y-4, size-8, d, 15 + level*5, '#cbd5e1', '#e2e8f0', '#64748b', '#0ea5e9'); ctx.fillStyle='#38bdf8'; ctx.beginPath(); ctx.arc(x+size/2, y-25, 6, 0, Math.PI*2); ctx.fill(); ctx.fillStyle='#0284c7'; ctx.fillRect(x+size/2-2, y-15, 4, 15); }
-        function drawEntertain(ctx, x, y, size, level) { const d = 8; drawBuildingBox(ctx, x+2, y-2, size-4, d, 10, '#fecdd3', '#ffe4e6', '#fb7185', '#be123c'); ctx.strokeStyle='#fb7185'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x+size/2+d/2, y-25-d/2, 10+level*5, 0, Math.PI*2); ctx.stroke(); ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.arc(x+size/2+d/2, y-25-d/2, 3, 0, Math.PI*2); ctx.fill(); for(let i=0;i<8;i++){ let a=i*Math.PI/4; ctx.fillStyle=['#ef4444','#3b82f6','#22c55e'][i%3]; ctx.fillRect(x+size/2+d/2+Math.cos(a)*(10+level*5)-2, y-25-d/2+Math.sin(a)*(10+level*5)-2, 4, 4); } }
-
-        function draw() {
-            CTX.fillStyle = '#0f172a'; CTX.fillRect(0, 0, CANVAS.width, CANVAS.height); CTX.save(); CTX.translate(-gameState.camera.x * gameState.camera.zoom, -gameState.camera.y * gameState.camera.zoom); CTX.scale(gameState.camera.zoom, gameState.camera.zoom);
-            const sCol = Math.max(0, Math.floor(gameState.camera.x / TILE_SIZE) - 1); const eCol = Math.min(GRID_WIDTH, Math.floor((gameState.camera.x + CANVAS.width / gameState.camera.zoom) / TILE_SIZE) + 2);
-            const sRow = Math.max(0, Math.floor(gameState.camera.y / TILE_SIZE) - 2); const eRow = Math.min(GRID_HEIGHT, Math.floor((gameState.camera.y + CANVAS.height / gameState.camera.zoom) / TILE_SIZE) + 3);
-
-            CTX.fillStyle = '#8fcc70'; CTX.fillRect(sCol*TILE_SIZE, sRow*TILE_SIZE, (eCol-sCol)*TILE_SIZE, (eRow-sRow)*TILE_SIZE);
-            CTX.strokeStyle = 'rgba(0, 0, 0, 0.05)'; CTX.lineWidth = 1; CTX.beginPath();
-            for (let x=sCol; x<=eCol; x++) { CTX.moveTo(x*TILE_SIZE, sRow*TILE_SIZE); CTX.lineTo(x*TILE_SIZE, eRow*TILE_SIZE); } for (let y=sRow; y<=eRow; y++) { CTX.moveTo(sCol*TILE_SIZE, y*TILE_SIZE); CTX.lineTo(eCol*TILE_SIZE, y*TILE_SIZE); } CTX.stroke();
-
-            for(let y=sRow; y<eRow; y++) for(let x=sCol; x<eCol; x++) {
-                if(y<0||y>=GRID_HEIGHT||x<0||x>=GRID_WIDTH) continue;
-                let t = gameState.grid[y][x], px = x*TILE_SIZE, py = y*TILE_SIZE;
-                if(t.type === TYPES.WATER || t.type === TYPES.BRIDGE) { CTX.fillStyle='#3b82f6'; CTX.fillRect(px, py, TILE_SIZE, TILE_SIZE); CTX.fillStyle='rgba(255,255,255,0.2)'; CTX.fillRect(px+5, py+10, 10, 2); CTX.fillRect(px+20, py+25, 15, 2); }
-            }
-            if (gameState.showPipes) { gameState.pipes.forEach(p => { let px1 = p.x1*TILE_SIZE+TILE_SIZE/2, py1 = p.y1*TILE_SIZE+TILE_SIZE/2, px2 = p.x2*TILE_SIZE+TILE_SIZE/2, py2 = p.y2*TILE_SIZE+TILE_SIZE/2; CTX.strokeStyle='#0ea5e9'; CTX.lineWidth=4; CTX.beginPath(); CTX.moveTo(px1, py1); CTX.lineTo(px2, py2); CTX.stroke(); CTX.fillStyle='#0284c7'; CTX.beginPath(); CTX.arc(px1, py1, 4, 0, Math.PI*2); CTX.fill(); CTX.beginPath(); CTX.arc(px2, py2, 4, 0, Math.PI*2); CTX.fill(); }); }
-
-            for(let y=sRow; y<eRow; y++) for(let x=sCol; x<eCol; x++) {
-                if(y<0||y>=GRID_HEIGHT||x<0||x>=GRID_WIDTH) continue;
-                let t = gameState.grid[y][x], px = x*TILE_SIZE, py = y*TILE_SIZE;
-                if (t.type === TYPES.ROAD || t.type === TYPES.BRIDGE) {
-                    let isBridge = t.type === TYPES.BRIDGE;
-                    let c = congestionMap.get(`${x},${y}`) || 0; CTX.fillStyle = c >= 3 ? '#ef4444' : (c >= 2 ? '#fb923c' : (isBridge ? '#52525b' : '#4b5563')); 
-                    if (isBridge) CTX.fillRect(px+2, py+2, TILE_SIZE-4, TILE_SIZE-4); else CTX.fillRect(px+1, py+1, TILE_SIZE-2, TILE_SIZE-2);
-                    
-                    CTX.strokeStyle = '#fbbf24'; CTX.setLineDash([5, 5]); CTX.beginPath();
-                    let hN = y>0&&[TYPES.ROAD, TYPES.BRIDGE].includes(gameState.grid[y-1][x].type), hS = y<GRID_HEIGHT-1&&[TYPES.ROAD, TYPES.BRIDGE].includes(gameState.grid[y+1][x].type), hE = x<GRID_WIDTH-1&&[TYPES.ROAD, TYPES.BRIDGE].includes(gameState.grid[y][x+1].type), hW = x>0&&[TYPES.ROAD, TYPES.BRIDGE].includes(gameState.grid[y][x-1].type);
-                    if(hN) { CTX.moveTo(px+TILE_SIZE/2, py+TILE_SIZE/2); CTX.lineTo(px+TILE_SIZE/2, py); } if(hS) { CTX.moveTo(px+TILE_SIZE/2, py+TILE_SIZE/2); CTX.lineTo(px+TILE_SIZE/2, py+TILE_SIZE); } if(hE) { CTX.moveTo(px+TILE_SIZE/2, py+TILE_SIZE/2); CTX.lineTo(px+TILE_SIZE, py+TILE_SIZE/2); } if(hW) { CTX.moveTo(px+TILE_SIZE/2, py+TILE_SIZE/2); CTX.lineTo(px, py+TILE_SIZE/2); }
-                    if(!hN&&!hS&&!hE&&!hW) { CTX.fillStyle='#fbbf24'; CTX.fillRect(px+TILE_SIZE/2-2, py+TILE_SIZE/2-2, 4, 4); } CTX.stroke(); CTX.setLineDash([]);
-
-                    if (isBridge) {
-                        CTX.fillStyle = '#a1a1aa';
-                        if (hN || hS) { CTX.fillRect(px, py, 4, TILE_SIZE); CTX.fillRect(px+TILE_SIZE-4, py, 4, TILE_SIZE); }
-                        else if (hE || hW) { CTX.fillRect(px, py, TILE_SIZE, 4); CTX.fillRect(px, py+TILE_SIZE-4, TILE_SIZE, 4); }
-                        else { CTX.fillRect(px, py, 4, TILE_SIZE); CTX.fillRect(px+TILE_SIZE-4, py, 4, TILE_SIZE); }
-                    }
-                } 
-                else if (t.isZoned || t.powerSource || t.waterSource || t.type === TYPES.ENTERTAIN) {
-                    CTX.fillStyle = '#6b7280'; CTX.fillRect(px+2, py+2, TILE_SIZE-4, TILE_SIZE-4);
-                    if (t.level === 0) { if (t.type === TYPES.RESIDENTIAL) CTX.fillStyle = 'rgba(74, 222, 128, 0.4)'; if (t.type === TYPES.COMMERCIAL) CTX.fillStyle = 'rgba(96, 165, 250, 0.4)'; if (t.type === TYPES.INDUSTRIAL) CTX.fillStyle = 'rgba(250, 204, 21, 0.4)'; CTX.fillRect(px+2, py+2, TILE_SIZE-4, TILE_SIZE-4); }
-                }
-                if (t.hasTree) {
-                    let offX = (t.treeType === 1) ? -5 : (t.treeType === 2 ? 5 : 0);
-                    CTX.fillStyle='rgba(0,0,0,0.2)'; CTX.beginPath(); CTX.ellipse(px+TILE_SIZE/2+offX, py+TILE_SIZE-5, 8, 4, 0, 0, Math.PI*2); CTX.fill(); CTX.fillStyle='#78350f'; CTX.fillRect(px+TILE_SIZE/2-2+offX, py+TILE_SIZE-15, 4, 10); CTX.fillStyle=t.treeType===1?'#16a34a':(t.treeType===2?'#15803d':'#22c55e'); CTX.beginPath(); CTX.arc(px+TILE_SIZE/2+offX, py+TILE_SIZE-20, 10, 0, Math.PI*2); CTX.fill();
-                }
-            }
-
-            for(let y=sRow; y<eRow; y++) for(let x=sCol; x<eCol; x++) {
-                if(y<0||y>=GRID_HEIGHT||x<0||x>=GRID_WIDTH) continue;
-                let t = gameState.grid[y][x], px = x*TILE_SIZE, baseY = (y+1)*TILE_SIZE;
-                if (t.level > 0) {
-                    if (t.type === TYPES.RESIDENTIAL) drawRes(CTX, px, baseY, TILE_SIZE, t.level); else if (t.type === TYPES.COMMERCIAL) drawCom(CTX, px, baseY, TILE_SIZE, t.level); else if (t.type === TYPES.INDUSTRIAL) drawInd(CTX, px, baseY, TILE_SIZE, t.level); else if (t.type === TYPES.POWER) drawPower(CTX, px, baseY, TILE_SIZE, t.level); else if (t.type === TYPES.PUMP) drawPump(CTX, px, baseY, TILE_SIZE, t.level); else if (t.type === TYPES.ENTERTAIN) drawEntertain(CTX, px, baseY, TILE_SIZE, t.level);
-                }
-                let nP = !t.powered && (t.isZoned || t.powerSource || t.type === TYPES.ENTERTAIN); let nW = !t.watered && (t.isZoned || t.type === TYPES.PUMP || t.type === TYPES.ENTERTAIN);
-                if (nP || nW) {
-                    let bounce = Math.sin(Date.now() / 300) * 3; let showP = nP, showW = nW;
-                    if (nP && nW) { showP = Math.floor(Date.now() / 300) % 2 === 0; showW = !showP; }
-                    let iconY = baseY - 25 + bounce;
-                    if (showP) { CTX.fillStyle='#ef4444'; CTX.beginPath(); CTX.arc(px+TILE_SIZE/2, iconY, 10, 0, Math.PI*2); CTX.fill(); CTX.fillStyle='#fef08a'; CTX.font='12px Arial'; CTX.textAlign='center'; CTX.fillText('⚡', px+TILE_SIZE/2, iconY+4); } 
-                    else if (showW) { CTX.fillStyle='#3b82f6'; CTX.beginPath(); CTX.arc(px+TILE_SIZE/2, iconY, 10, 0, Math.PI*2); CTX.fill(); CTX.fillStyle='#ffffff'; CTX.font='12px Arial'; CTX.textAlign='center'; CTX.fillText('💧', px+TILE_SIZE/2, iconY+4); }
-                }
-            }
-
-            if (gameState.showWires) { gameState.wires.forEach(w => { let px1 = w.x1*TILE_SIZE+TILE_SIZE/2, py1 = w.y1*TILE_SIZE+TILE_SIZE/2, px2 = w.x2*TILE_SIZE+TILE_SIZE/2, py2 = w.y2*TILE_SIZE+TILE_SIZE/2; CTX.strokeStyle='#facc15'; CTX.lineWidth=2; CTX.beginPath(); CTX.moveTo(px1, py1-10); CTX.quadraticCurveTo((px1+px2)/2, (py1+py2)/2+20, px2, py2-10); CTX.stroke(); CTX.fillStyle='#78350f'; CTX.fillRect(px1-2, py1-15, 4, 5); CTX.fillRect(px2-2, py2-15, 4, 5); }); }
-
-            for (let c of gameState.cars) { CTX.save(); CTX.translate(c.x, c.y); CTX.rotate(c.angle); CTX.fillStyle = c.color; CTX.fillRect(-6, -3, 12, 6); CTX.fillStyle='#9ca3af'; CTX.fillRect(-2, -2, 4, 4); CTX.fillStyle='#facc15'; CTX.fillRect(4, -2, 2, 1); CTX.fillRect(4, 1, 2, 1); CTX.fillStyle='#ef4444'; CTX.fillRect(-6, -2, 1, 1); CTX.fillRect(-6, 1, 1, 1); CTX.restore(); }
-
-            for (let p of gameState.particles) { CTX.globalAlpha=Math.max(0,p.life); CTX.fillStyle=p.color; CTX.beginPath(); CTX.arc(p.x, p.y, p.size, 0, Math.PI*2); CTX.fill(); } CTX.globalAlpha=1.0;
-            for (let i=floatingTexts.length-1; i>=0; i--) { let ft = floatingTexts[i]; CTX.globalAlpha=Math.max(0,ft.life); CTX.fillStyle=ft.color; CTX.font='bold 16px Inter'; CTX.fillText(ft.text, ft.x, ft.y); ft.y-=0.5; ft.life-=0.02; if(ft.life<=0) floatingTexts.splice(i,1); } CTX.globalAlpha=1.0;
-
-            if (gameState.hoverX >= 0 && gameState.hoverY >= 0 && gameState.hoverX < GRID_WIDTH && gameState.hoverY < GRID_HEIGHT) {
-                let hx = gameState.hoverX * TILE_SIZE, hy = gameState.hoverY * TILE_SIZE; CTX.lineWidth = 2;
-                if (gameState.currentTool === 'BULLDOZE') { CTX.fillStyle='rgba(239, 68, 68, 0.4)'; CTX.strokeStyle='#ef4444'; }
-                else if (gameState.currentTool === 'WIRE' || gameState.currentTool === 'PIPE') { let st = gameState.currentTool === 'WIRE' ? gameState.wireStart : gameState.pipeStart; let col = gameState.currentTool === 'WIRE' ? '#facc15' : '#0ea5e9'; if(st){ CTX.strokeStyle=col; CTX.setLineDash([5,5]); CTX.beginPath(); CTX.moveTo(st.x*TILE_SIZE+TILE_SIZE/2, st.y*TILE_SIZE+TILE_SIZE/2); CTX.lineTo(hx+TILE_SIZE/2, hy+TILE_SIZE/2); CTX.stroke(); CTX.setLineDash([]); } CTX.fillStyle=gameState.currentTool==='WIRE'?'rgba(250,204,21,0.4)':'rgba(14,165,233,0.4)'; CTX.strokeStyle=col; }
-                else if (gameState.currentTool !== 'SELECT' && gameState.currentTool !== 'TRAFFIC') { let cost = COSTS[gameState.currentTool]; if (gameState.money >= cost) { CTX.fillStyle='rgba(255, 255, 255, 0.3)'; CTX.strokeStyle='#ffffff'; } else { CTX.fillStyle='rgba(239, 68, 68, 0.4)'; CTX.strokeStyle='#ef4444'; } CTX.fillStyle='white'; CTX.font='12px Inter'; CTX.fillText(`$${cost}`, hx+TILE_SIZE+5, hy+15); } 
-                else { CTX.fillStyle='rgba(59, 130, 246, 0.2)'; CTX.strokeStyle='#3b82f6'; }
-                CTX.fillRect(hx, hy, TILE_SIZE, TILE_SIZE); CTX.strokeRect(hx, hy, TILE_SIZE, TILE_SIZE);
-            }
-            CTX.restore();
-        }
-
-        function updateHUD() {
-            document.getElementById('ui-money').innerText = `$${Math.floor(gameState.money).toLocaleString()}`;
-            let incEl = document.getElementById('ui-income'); incEl.innerText = `${gameState.lastIncome >= 0 ? '+' : ''}$${Math.floor(gameState.lastIncome)} /월`; incEl.className = gameState.lastIncome >= 0 ? "text-[10px] text-green-400" : "text-[10px] text-red-400";
-            document.getElementById('ui-date').innerText = `${gameState.year}년 ${["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"][gameState.month-1]}`;
-            document.getElementById('ui-population').innerText = gameState.population.toLocaleString();
-            document.getElementById('ui-power-used').innerText = gameState.powerUsed; document.getElementById('ui-power-cap').innerText = gameState.powerCapacity;
-            document.getElementById('ui-water-used').innerText = gameState.waterUsed; document.getElementById('ui-water-cap').innerText = gameState.waterCapacity;
-            document.getElementById('ui-happiness').innerText = `${gameState.happiness}%`;
-        }
-
-        function showInspector(x, y, cx, cy) {
-            const t = gameState.grid[y][x]; const p = document.getElementById('inspector-panel'); const wBox = document.getElementById('insp-warnings'); const upBtn = document.getElementById('insp-upgrade');
-            let n = "빈 땅";
-            if(t.type !== TYPES.EMPTY) { if(t.type===TYPES.ROAD)n="도로"; else if(t.type===TYPES.BRIDGE)n="다리"; else if(t.type===TYPES.RESIDENTIAL)n="주거 구역"; else if(t.type===TYPES.COMMERCIAL)n="상업 구역"; else if(t.type===TYPES.INDUSTRIAL)n="공업 구역"; else if(t.type===TYPES.POWER)n="발전소"; else if(t.type===TYPES.WATER)n="저수지"; else if(t.type===TYPES.PUMP)n="정수장"; else if(t.type===TYPES.ENTERTAIN)n="오락 시설"; else if(t.type===TYPES.FOREST)n="숲"; } else if(t.hasTree) n="자연 숲";
-            document.getElementById('insp-title').innerText = n;
-            document.getElementById('insp-power').innerText = t.powered ? "연결됨" : "끊김"; document.getElementById('insp-water').innerText = t.watered ? "연결됨" : "끊김";
-            document.getElementById('insp-level').innerText = t.level > 0 ? `레벨 ${t.level}` : "-"; document.getElementById('insp-density').innerText = t.density > 0 ? t.density : "-";
-            
-            wBox.innerHTML = ''; wBox.classList.add('hidden');
-            if (t.isZoned || t.type === TYPES.POWER || t.type === TYPES.PUMP || t.type === TYPES.ENTERTAIN) {
-                if(!t.powered) { wBox.innerHTML += `<div class="bg-red-500/20 text-red-300 px-2 py-1 rounded text-xs border border-red-500/50 flex items-center gap-1"><span>⚡</span> 전력망 연결 안됨</div>`; wBox.classList.remove('hidden'); }
-                if(!t.watered && t.type !== TYPES.POWER) { wBox.innerHTML += `<div class="bg-blue-500/20 text-blue-300 px-2 py-1 rounded text-xs border border-blue-500/50 flex items-center gap-1"><span>💧</span> 수도망 연결 안됨</div>`; wBox.classList.remove('hidden'); }
-            }
-            if (t.hasNimby) { wBox.innerHTML += `<div class="bg-orange-500/20 text-orange-300 px-2 py-1 rounded text-xs border border-orange-500/50 flex items-center gap-1"><span>⚠️</span> 공해/혐오시설 인접</div>`; wBox.classList.remove('hidden'); }
-
-            upBtn.classList.add('hidden'); upBtn.onclick = null;
-            if ([(TYPES.POWER), (TYPES.PUMP), (TYPES.ENTERTAIN)].includes(t.type) && t.level < 3) {
-                if(t.type === TYPES.ENTERTAIN || t.level === 1) {
-                    let cost = (t.type === TYPES.ENTERTAIN) ? 500 : 1000;
-                    upBtn.innerText = `시설 업그레이드 ($${cost.toLocaleString()})`;
-                    upBtn.classList.remove('hidden');
-                    upBtn.onclick = () => { if (spendMoney(cost, cx, cy)) { t.level++; updatePowerGrid(); updateWaterGrid(); updateDemands(); hideInspector(); showToast("시설 업그레이드 완료!", "info"); } };
-                }
-            }
-
-            p.style.left = `${Math.min(cx+20, window.innerWidth-200)}px`; p.style.top = `${Math.min(cy+20, window.innerHeight-200)}px`; p.classList.remove('hidden');
-        }
-        function hideInspector() { document.getElementById('inspector-panel').classList.add('hidden'); }
-
-        function gameLoop(timestamp) {
-            try {
-                if (!gameState.lastTickTime) gameState.lastTickTime = timestamp; let dt = timestamp - gameState.lastTickTime;
-                updateAnimations();
-                if (dt > gameState.tickInterval) {
-                    gameState.lastTickTime = timestamp; gameState.dayCounter++;
-                    if (gameState.dayCounter % 5 === 0) { updateDemands(); simulateGrowth(); }
-                    if (gameState.dayCounter >= 30) {
-                        gameState.dayCounter = 0; gameState.month++;
-                        if (gameState.month > 12) { gameState.month = 1; gameState.year++; }
-                        calculateEconomy();
-                    }
-                } draw();
-            } catch (err) { console.error(err); }
-            requestAnimationFrame(gameLoop);
-        }
-
-        window.onload = () => { initGrid(); setupEvents(); resizeCanvas(); updateHUD(); updateDemands(); showToast("도시 건설을 시작합니다!", "info"); requestAnimationFrame(gameLoop); };
-    </script>
+    <button class="iconbtn" id="menuBtn" aria-label="메뉴">☰</button>
+  </header>
+
+  <nav id="rail" aria-label="건설 도구"><div class="tools" id="tools"></div></nav>
+
+  <main id="map">
+    <canvas id="cv"></canvas>
+    <div class="overlays">
+      <button class="ov" data-ov="power">⚡ 전력망</button>
+      <button class="ov" data-ov="water">💧 수도망</button>
+      <button class="ov" data-ov="eco">🌍 환경</button>
+      <button class="ov" data-ov="traffic">🚗 교통</button>
+    </div>
+    <button class="ov" id="sideToggle">📋 미션·현황</button>
+    <div class="voice"><div id="voice"></div></div>
+    <div class="toolcard" id="toolcard"></div>
+    <div class="zoom"><button id="zIn" aria-label="확대">＋</button><button id="zOut" aria-label="축소">－</button><button id="zHome" aria-label="처음 위치로" style="font-size:15px">⌂</button></div>
+    <div class="toasts" id="toasts"></div>
+  </main>
+
+  <aside id="side">
+    <div class="tabs">
+      <button class="tab on" data-tab="mission">미션</button>
+      <button class="tab" data-tab="city">현황<span class="dot" id="cityDot"></span></button>
+      <button class="tab" data-tab="inspect">조사</button>
+      <button class="closeSide" id="closeSide" aria-label="닫기">✕</button>
+    </div>
+    <section class="pane on" id="pane-mission"></section>
+    <section class="pane" id="pane-city"></section>
+    <section class="pane" id="pane-inspect"></section>
+  </aside>
+</div>
+
+<div class="modal" id="startModal">
+  <div class="mbox start">
+    <div class="art"><canvas id="artCv"></canvas><div class="cap"><small>CIVIC CANVAS</small><b>도시 만들기</b></div></div>
+    <div class="body">
+      <h2>오늘부터 우리 도시의 시장입니다</h2>
+      <p>강이 흐르는 빈 땅에 새 도시를 세워요. 사람들이 이사 오려면 무엇이 먼저 필요할까요?</p>
+      <ol>
+        <li>도로·전기·수도 같은 <b>기반 시설</b>을 놓아요.</li>
+        <li>땅을 <b>주거·상업·공업 지역</b>으로 나눠요.</li>
+        <li>시민의 목소리를 듣고 <b>도시 문제</b>를 해결해요.</li>
+      </ol>
+      <label for="nameIn">우리 도시 이름</label>
+      <input id="nameIn" maxlength="10" placeholder="예: 새빛시" autocomplete="off">
+      <div class="grow"></div>
+      <button class="btn teal" id="newBtn">새 도시 세우기</button>
+      <button class="btn alt" id="contBtn" style="display:none">이어서 하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hide" id="menuModal">
+  <div class="mbox confirm">
+    <h3>메뉴</h3>
+    <p id="saveInfo">도시는 이 기기에 저절로 저장돼요.</p>
+    <button class="btn alt" id="mSave">지금 저장하기</button>
+    <button class="btn alt" id="mHelp">처음 화면 보기</button>
+    <button class="btn danger" id="mReset">처음부터 다시 시작</button>
+    <button class="btn alt" id="mClose">닫기</button>
+  </div>
+</div>
+
+<div class="modal hide" id="confirmModal">
+  <div class="mbox confirm">
+    <h3>도시를 처음부터 다시 세울까요?</h3>
+    <p>지금까지 지은 건물과 미션 기록이 모두 사라져요. 되돌릴 수 없어요.</p>
+    <button class="btn danger" id="cYes">네, 새로 시작할게요</button>
+    <button class="btn alt" id="cNo">아니요</button>
+  </div>
+</div>
+
+<div class="modal hide" id="certModal">
+  <div class="mbox cert" style="width:min(540px,100%)">
+    <small>CITY PLANNER CERTIFICATE</small>
+    <h2 id="certTitle">도시 계획 완성</h2>
+    <p id="certText"></p>
+    <div class="nums" id="certNums"></div>
+    <button class="btn teal" id="certOk">자유 건설 계속하기</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* CivicCanvas · 도시 만들기
+   시뮬레이션 규칙(수요, 성장, 전력·수도, 경제, 차량)은 원래 버전을 그대로 따른다.
+   더한 것: 강 지도, 미션·설명, 조사·현황 패널, 시민의 목소리, 저장, 확대·축소, 빠르기. */
+const TILE = 40, GW = 40, GH = 40, WW = TILE * GW, WH = TILE * GH;
+const DIRS = [[0,1],[1,0],[0,-1],[-1,0]];
+const T = { EMPTY:'EMPTY', ROAD:'ROAD', BRIDGE:'BRIDGE', WIRE:'WIRE', PIPE:'PIPE', WATER:'WATER', PUMP:'PUMP',
+  RESIDENTIAL:'RESIDENTIAL', COMMERCIAL:'COMMERCIAL', INDUSTRIAL:'INDUSTRIAL', POWER:'POWER', ENTERTAIN:'ENTERTAIN', FOREST:'FOREST' };
+const COSTS = { ROAD:10, BRIDGE:20, WIRE:5, PIPE:5, WATER:10, PUMP:200, RESIDENTIAL:50, COMMERCIAL:50, INDUSTRIAL:50, POWER:500, ENTERTAIN:100, FOREST:10, BULLDOZE:5, TRAFFIC:0, INVEST:500, SELECT:0 };
+const SAVE_KEY = 'civiccanvas-city-v2';
+const STEP_MS = 1000 / 60;
+const TAP_TOOLS = ['POWER','PUMP','ENTERTAIN','INVEST','WIRE','PIPE'];
+
+const TOOLS = [
+  {g:'살펴보기'},
+  {id:'SELECT', ic:'🔍', nm:'조사', how:'땅이나 건물을 누르면 상태와 부족한 점을 알려 줘요. 끌면 지도가 움직여요.', why:'좋은 도시 계획은 꼼꼼한 관찰에서 시작해요.'},
+  {id:'TRAFFIC', ic:'🚦', nm:'교통정리', how:'차가 막힌 도로를 누르면 잠깐 차들이 빨리 빠져요.', why:'차가 한 길로만 몰리면 길이 막혀요. 길을 여러 갈래로 내 보세요.'},
+  {g:'기반 시설'},
+  {id:'ROAD', ic:'🛣️', nm:'도로', how:'누르거나 끌어서 길을 그려요. 강 위에는 다리를 놓아요.', why:'모든 건물은 도로와 맞닿아야 지어져요. 사람과 물건이 다니는 길이에요.'},
+  {id:'BRIDGE', ic:'🌉', nm:'다리', how:'강 위를 끌어서 건너편까지 이어요.', why:'강으로 나뉜 두 지역을 이어 줘요.'},
+  {id:'POWER', ic:'🏭', nm:'발전소', how:'빈 땅을 눌러 한 칸에 지어요.', why:'전기를 만들어요. 발전소와 맞닿은 구역부터 이웃 구역으로 전기가 퍼져요. 집 5칸 안에 있으면 주민이 싫어해요.'},
+  {id:'WIRE', ic:'⚡', nm:'전선', how:'시작점을 누르고 끝점을 눌러 이어요.', why:'떨어진 구역까지 전기를 보내요.'},
+  {id:'PUMP', ic:'🚿', nm:'정수장', how:'강이나 저수지 바로 옆 땅을 눌러 지어요.', why:'강물을 걸러 깨끗한 수돗물을 만들어요. 물 옆이 아니면 일하지 못해요.'},
+  {id:'PIPE', ic:'🚰', nm:'수도관', how:'시작점을 누르고 끝점을 눌러 이어요.', why:'떨어진 구역까지 물을 보내요.'},
+  {id:'WATER', ic:'💧', nm:'저수지', how:'빈 땅을 눌러 물을 채워요.', why:'강이 먼 곳에서도 정수장을 지을 수 있게 해 줘요.'},
+  {g:'지역 나누기'},
+  {id:'RESIDENTIAL', sw:'#3f8f4e', nm:'주거', how:'도로 옆을 끌어서 칠해요. 조건이 맞으면 집이 저절로 들어서요.', why:'사람이 사는 곳이에요. 전기·물·도로가 있고 가까이 일터(상업·공업)가 있어야 집이 지어져요.'},
+  {id:'COMMERCIAL', sw:'#3a67c9', nm:'상업', how:'도로 옆을 끌어서 칠해요.', why:'가게와 회사가 모이는 곳이에요. 손님(차)이 많이 올수록 건물이 커져요.'},
+  {id:'INDUSTRIAL', sw:'#c27c0e', nm:'공업', how:'도로 옆을 끌어서 칠해요.', why:'공장이 모이는 곳이에요. 돈을 많이 벌지만 3단계가 되면 주변에 공해가 생겨요.'},
+  {id:'ENTERTAIN', ic:'🎡', nm:'놀이', how:'빈 땅을 눌러 놀이 시설을 지어요.', why:'근처 10칸 주민을 즐겁게 하고 손님을 모아요. 대신 한 달 운영비가 많이 들어요.'},
+  {id:'FOREST', ic:'🌳', nm:'숲', how:'빈 땅을 누르거나 끌어서 나무를 심어요.', why:'집 5칸 안에 나무가 있으면 주민이 더 행복해요.'},
+  {g:'시장 권한'},
+  {id:'INVEST', ic:'📈', nm:'투자', how:'지어진 건물을 눌러 한 단계 키워요. 빈 공업 지역에는 바로 공장을 세워요.', why:'시 예산을 써서 일부러 키우는 방법이에요. 돈을 어디에 쓸지 정하는 것도 시장의 일이에요.'},
+  {id:'BULLDOZE', ic:'🧹', nm:'철거', how:'누르거나 끌어서 건물·도로·나무를 없애요.', why:'잘못 놓은 시설을 고칠 때 써요.'}
+];
+const TOOL_BY_ID = Object.fromEntries(TOOLS.filter(t => t.id).map(t => [t.id, t]));
+const NAMES = { EMPTY:'빈 땅', ROAD:'도로', BRIDGE:'다리', WATER:'강·저수지', PUMP:'정수장', RESIDENTIAL:'주거 지역', COMMERCIAL:'상업 지역', INDUSTRIAL:'공업 지역', POWER:'발전소', ENTERTAIN:'놀이 시설' };
+
+const MISSIONS = [
+  { title:'첫 길 내기', goal:'도로를 8칸 이상 깔아요.', prog:s => [s.road + s.bridge, 8], reward:300,
+    concept:'도로는 도시의 혈관이에요. 사람과 물건이 도로를 따라 오가요. 집·가게·공장은 모두 도로와 맞닿아야 지어질 수 있어요.',
+    hint:'🛣️ 도로를 고르고 지도 위를 손가락이나 마우스로 끌어 보세요.' },
+  { title:'전기 만들기', goal:'발전소를 1곳 지어요.', prog:s => [s.power, 1], reward:300,
+    concept:'전기·수도·도로처럼 생활에 꼭 필요한 시설을 기반 시설이라고 해요. 기반 시설이 먼저 있어야 사람들이 모여 살 수 있어요.',
+    hint:'🏭 발전소는 도로 옆에 짓되, 앞으로 집을 지을 곳과는 조금 떨어뜨려 보세요.' },
+  { title:'깨끗한 물', goal:'강 바로 옆에 정수장을 지어 물을 만들어요.', prog:s => [s.waterCap > 0 ? 1 : 0, 1], reward:300,
+    concept:'정수장은 강물을 걸러 마실 수 있는 수돗물로 만들어요. 그래서 예로부터 큰 도시는 강 가까이에 생겨났어요.',
+    hint:'🚿 정수장은 파란 강과 맞닿은 칸에 지어야 일할 수 있어요.' },
+  { title:'살 곳 마련하기', goal:'주거 지역을 8칸 정해요.', prog:s => [s.zR, 8], reward:300,
+    concept:'도시는 땅을 쓰임에 따라 나눠요. 사람이 사는 곳을 주거 지역이라고 해요.',
+    hint:'🏠 도로를 따라 주거 지역을 칠해요. 발전소·정수장과 구역이 이어져 있거나 전선·수도관으로 연결돼야 해요.' },
+  { title:'일터 만들기', goal:'상업 지역 3칸, 공업 지역 3칸을 정해요.', prog:s => [Math.min(s.zC,3) + Math.min(s.zI,3), 6], reward:400,
+    sub:s => [[`상업 지역 ${Math.min(s.zC,3)}/3칸`, s.zC >= 3], [`공업 지역 ${Math.min(s.zI,3)}/3칸`, s.zI >= 3]],
+    concept:'가게와 회사가 모인 곳은 상업 지역, 공장이 모인 곳은 공업 지역이에요. 주민은 이곳에서 일하고 물건을 사요.',
+    hint:'⚙️ 일터가 생기면 근처 주거 지역에 집이 들어서기 시작해요.' },
+  { title:'첫 마을', goal:'인구 80명을 모아요.', prog:s => [s.pop, 80], reward:500,
+    concept:'사람이 모이려면 집, 일자리, 전기, 물, 길이 모두 필요해요. 하나라도 빠지면 집이 지어지지 않아요.',
+    hint:'🔍 조사 도구로 빈 구역을 누르면 무엇이 부족한지 알려 줘요. 위쪽 전력·수도 숫자가 꽉 차면(15/15) 발전소·정수장을 더 지어야 해요.' },
+  { title:'숨 쉬는 도시', goal:'행복도를 50% 이상으로 올려요.', prog:s => [s.hap, 50], reward:500,
+    concept:'발전소나 큰 공장은 도시에 꼭 필요하지만 가까이 살기 싫어하는 사람이 많아요. 숲과 놀이 시설, 가까운 가게는 주민을 행복하게 해요.',
+    hint:'🌍 환경 보기로 공해가 닿는 범위를 확인하고, 집 주변 5칸 안에 숲을 심어 보세요. 현황 탭에서 행복도 계산을 볼 수 있어요.' },
+  { title:'살기 좋은 도시', goal:'인구 200명, 한 달 수입 흑자, 행복도 55%를 함께 이뤄요.', prog:s => [(s.pop >= 200) + (s.income > 0) + (s.hap >= 55), 3], reward:1000,
+    sub:s => [[`인구 ${s.pop}/200명`, s.pop >= 200], [`지난달 수입 ${s.income === null ? '결산 전' : fmtSigned(s.income)}`, s.income > 0], [`행복도 ${s.hap}/55%`, s.hap >= 55]],
+    concept:'좋은 도시는 집·일자리·환경·살림(예산)의 균형이 맞아요. 한쪽만 키우면 교통 체증, 공해, 예산 부족 같은 도시 문제가 생겨요.',
+    hint:'📊 현황 탭의 수요 막대와 시청 가계부를 보며 부족한 쪽을 채워 보세요.' }
+];
+
+const S = {
+  grid:[], wires:[], pipes:[], money:4000, population:0, jobs:0, happiness:0,
+  powerCapacity:0, powerUsed:0, waterCapacity:0, waterUsed:0,
+  month:1, year:1, dayCounter:0, lastIncome:0, demand:{R:60,C:20,I:20},
+  ledger:{ tax:0, trips:0, roads:0, plants:0, fun:0, ops:0 }, lastLedger:null,
+  hapParts:null, mission:0, missionsDone:false, certShown:false, voices:[], cityName:'새빛시'
+};
+let cars = [], particles = [], floats = [], congestion = new Map(), ecoMap = null;
+let tool = 'SELECT', overlay = null, speed = 1, running = false;
+let wireStart = null, pipeStart = null, selected = null, hover = null;
+const cam = { x:0, y:0, zoom:1 };
+const view = { w:0, h:0, dpr:1 };
+let dirty = false, lastSaveT = 0, simAcc = 0, stepAcc = 0, lastFrame = 0, currentTab = 'mission';
+
+const $ = id => document.getElementById(id);
+const fmt = n => `${Math.round(n).toLocaleString('ko-KR')}만`;
+const fmtSigned = n => `${n >= 0 ? '+' : '−'}${Math.abs(Math.round(n)).toLocaleString('ko-KR')}만`;
+const inG = (x, y) => x >= 0 && x < GW && y >= 0 && y < GH;
+const isRoad = t => !!t && (t.type === T.ROAD || t.type === T.BRIDGE);
+const isWet = t => !!t && (t.type === T.WATER || (t.type === T.BRIDGE && t.onWater));
+const active = t => t.level > 0 && t.powered && t.watered;
+function rng(seed){ let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function newTile(){ return { type:T.EMPTY, isZoned:false, level:0, age:0, powered:false, powerSource:false, watered:false, waterSource:false, density:0, hasTree:false, treeType:0, carArrivals:0, onWater:false, hasNimby:false, shade:0 }; }
+
+/* 지도: 강과 호수, 숲 덩어리 */
+function makeMap(seed){
+  const R = rng(seed); S.grid = [];
+  for (let y = 0; y < GH; y++){ const row = []; for (let x = 0; x < GW; x++){ const t = newTile(); t.shade = R(); row.push(t); } S.grid.push(row); }
+  const p1 = R() * 6, p2 = R() * 6, base = 25 + Math.floor(R() * 4);
+  for (let y = 0; y < GH; y++){
+    const cx = base + Math.sin(y / 6.5 + p1) * 3.2 + Math.sin(y / 2.7 + p2) * 1.1;
+    const w = 1.2 + (Math.sin(y / 5 + p2) + 1) * 0.55;
+    for (let x = 0; x < GW; x++) if (Math.abs(x - cx) <= w) S.grid[y][x].type = T.WATER;
+  }
+  const lx = 33 + Math.floor(R() * 4), ly = 6 + Math.floor(R() * 4);
+  for (let y = ly - 2; y <= ly + 2; y++) for (let x = lx - 3; x <= lx + 3; x++)
+    if (inG(x, y) && ((x - lx) ** 2) / 9 + ((y - ly) ** 2) / 4 <= 1) S.grid[y][x].type = T.WATER;
+  const seeds = []; for (let i = 0; i < 9; i++) seeds.push([R() * GW, R() * GH, 2 + R() * 3.5]);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){
+    const t = S.grid[y][x]; if (t.type !== T.EMPTY) continue;
+    let near = false; for (const [sx, sy, r] of seeds) if ((x - sx) ** 2 + (y - sy) ** 2 < r * r) near = true;
+    if ((near && R() < 0.7) || R() < 0.05){ t.hasTree = true; t.treeType = Math.floor(R() * 3); }
+  }
+}
+
+/* 전력·수도 (원래 규칙) */
+function spread(sources, capacity, key, srcKey, linkList, passSource){
+  let used = 0, available = capacity;
+  if (sources.length && available > 0){
+    const q = [...sources], visited = new Set(sources.map(p => `${p.x},${p.y}`)); let head = 0;
+    while (head < q.length && available > 0){
+      const c = q[head++], tile = S.grid[c.y][c.x];
+      if ((tile.isZoned || tile.type === T.ENTERTAIN) && tile.level > 0 && !tile[srcKey]){
+        const cost = tile.level === 4 ? 3 : (tile.level === 3 ? 2 : 1);
+        if (available >= cost){ available -= cost; used += cost; tile[key] = true; } else { tile[key] = false; continue; }
+      } else tile[key] = true;
+      for (const w of linkList){
+        let n = null; if (w.x1 === c.x && w.y1 === c.y) n = {x:w.x2, y:w.y2}; else if (w.x2 === c.x && w.y2 === c.y) n = {x:w.x1, y:w.y1};
+        if (n){ const k = `${n.x},${n.y}`; if (!visited.has(k)){ visited.add(k); q.push(n); } }
+      }
+      for (const d of DIRS){
+        const nx = c.x + d[0], ny = c.y + d[1];
+        if (inG(nx, ny)){ const a = S.grid[ny][nx]; if (a.isZoned || (passSource && a.powerSource) || a.type === T.ENTERTAIN){ const k = `${nx},${ny}`; if (!visited.has(k)){ visited.add(k); q.push({x:nx, y:ny}); } } }
+      }
+    }
+  }
+  return used;
+}
+function updatePowerGrid(){
+  let capacity = 0; const sources = [];
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const t = S.grid[y][x]; t.powered = false;
+    if (t.powerSource && t.level > 0){ capacity += t.level === 1 ? 15 : 30; sources.push({x, y}); t.powered = true; } }
+  S.powerCapacity = capacity; S.powerUsed = spread(sources, capacity, 'powered', 'powerSource', S.wires, true);
+}
+function pumpHasWater(x, y){ for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; if (inG(nx, ny) && S.grid[ny][nx].type === T.WATER) return true; } return false; }
+function updateWaterGrid(){
+  let capacity = 0; const sources = [];
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const t = S.grid[y][x]; t.watered = false;
+    if (t.type === T.PUMP && t.level > 0 && pumpHasWater(x, y)){ capacity += t.level === 1 ? 15 : 30; sources.push({x, y}); t.watered = true; } }
+  S.waterCapacity = capacity; S.waterUsed = spread(sources, capacity, 'watered', 'waterSource', S.pipes, false);
+}
+function refreshNetworks(){ updatePowerGrid(); updateWaterGrid(); }
+function calculatePopulation(){
+  let pop = 0, jobs = 0;
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const t = S.grid[y][x];
+    if (t.type === T.RESIDENTIAL && t.level > 0) pop += t.density;
+    if ((t.type === T.COMMERCIAL || t.type === T.INDUSTRIAL) && t.level > 0) jobs += t.density; }
+  S.population = pop; S.jobs = jobs;
+}
+
+/* 수요와 행복도 (원래 계산식, 항목만 따로 기록) */
+function updateDemands(){
+  let workforce = 0, jobs = 0, shops = 0;
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const t = S.grid[y][x];
+    if (t.type === T.RESIDENTIAL && t.level > 0) workforce += t.density;
+    if (t.type === T.COMMERCIAL && t.level > 0){ jobs += t.density; shops += t.level; }
+    if (t.type === T.INDUSTRIAL && t.level > 0) jobs += t.density; }
+  ecoMap = null;
+  if (workforce === 0 && jobs === 0){ S.demand = {R:60, C:20, I:20}; S.happiness = 0; S.hapParts = null; return; }
+  S.demand.R = Math.max(0, Math.min(100, 40 + (jobs * 1.5 - workforce) * 2));
+  S.demand.C = Math.max(0, Math.min(100, 30 + (workforce - jobs) * 1.2));
+  S.demand.I = Math.max(0, Math.min(100, 40 + (workforce - jobs) * 1.5));
+  const shopRatio = workforce > 0 ? (shops * 10) / workforce : 1;
+  const shopPart = Math.min(50, shopRatio * 50);
+  const pRatio = S.powerCapacity > 0 ? (S.powerCapacity - S.powerUsed) / S.powerCapacity : 0;
+  const wRatio = S.waterCapacity > 0 ? (S.waterCapacity - S.waterUsed) / S.waterCapacity : 0;
+  const pPart = pRatio >= 0 ? 10 : -10, wPart = wRatio >= 0 ? 10 : -10;
+  let totalRes = 0, nimbyT = 0, entT = 0, forestT = 0;
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){
+    const t = S.grid[y][x]; if (!(t.type === T.RESIDENTIAL && t.level > 0)) continue;
+    totalRes++; let hasForest = false, nimby = 0, ent = 0;
+    for (let dy = -10; dy <= 10; dy++) for (let dx = -10; dx <= 10; dx++){
+      const nx = x + dx, ny = y + dy; if (!inG(nx, ny)) continue;
+      const nt = S.grid[ny][nx], dist = Math.abs(dx) + Math.abs(dy);
+      if (dist <= 5 && nt.hasTree) hasForest = true;
+      if (dist <= 5 && (nt.type === T.POWER || nt.type === T.PUMP)) nimby += 5;
+      if (dist <= 5 && nt.type === T.INDUSTRIAL && nt.level >= 3) nimby += 10;
+      if (dist <= 10 && nt.type === T.ENTERTAIN && nt.powered && nt.watered) ent += (nt.level === 1 ? 5 : (nt.level === 2 ? 10 : 20));
+    }
+    if (!hasForest) forestT += 10;
+    nimbyT += nimby; entT += Math.min(20, ent); t.hasNimby = nimby > 0;
+  }
+  let fPart = 0, nPart = 0, ePart = 0;
+  if (totalRes > 0){ fPart = -forestT / totalRes; nPart = -nimbyT / totalRes; ePart = entT / totalRes; }
+  S.happiness = Math.max(0, Math.min(100, Math.round(shopPart + pPart + wPart + fPart + nPart + ePart)));
+  S.hapParts = { shop:shopPart, power:pPart, water:wPart, forest:fPart, nimby:nPart, fun:ePart, ratio:shopRatio };
+}
+
+/* 성장 (원래 규칙) */
+function hasRoadAccess(x, y){ for (const d of DIRS){ const nx = x + d[0], ny = y + d[1]; if (inG(nx, ny) && isRoad(S.grid[ny][nx])) return true; } return false; }
+function nearWork(x, y){
+  let ci = false, ent = false;
+  for (let dy = -20; dy <= 20; dy++) for (let dx = -20; dx <= 20; dx++){
+    const nx = x + dx, ny = y + dy; if (!inG(nx, ny)) continue;
+    const nt = S.grid[ny][nx], dist = Math.abs(dx) + Math.abs(dy);
+    if ((nt.type === T.COMMERCIAL || nt.type === T.INDUSTRIAL) && active(nt)) ci = true;
+    if (dist <= 10 && nt.type === T.ENTERTAIN && nt.powered && nt.watered) ent = true;
+  }
+  return { ci, ent };
+}
+function simulateGrowth(){
+  let built = false;
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){
+    const t = S.grid[y][x];
+    if (t.isZoned && t.level > 0) t.age++;
+    if (!(t.isZoned && t.powered && t.watered && hasRoadAccess(x, y))) continue;
+    const d = S.demand[t.type.charAt(0)];
+    if (t.type === T.RESIDENTIAL && t.level === 0){
+      const n = nearWork(x, y);
+      if (n.ent || (n.ci && d > 15 && Math.random() < d / 100)){
+        t.level = 1; t.density = 10; burst(x, y, '#e8e2d4', 15); built = true;
+        if (n.ent) floatText('🎉 인기 동네!', x * TILE, y * TILE, '#c2487e');
+      }
+    } else if ((t.type === T.COMMERCIAL || t.type === T.INDUSTRIAL) && t.level === 0 && d > 15){
+      if (Math.random() < d / 100){ t.level = 1; t.density = 10; burst(x, y, '#e8e2d4', 15); built = true; }
+    }
+    if ((t.type === T.COMMERCIAL || t.type === T.INDUSTRIAL) && t.level > 0 && t.level < 4){
+      const req = t.level === 1 ? 20 : (t.level === 2 ? 60 : 120);
+      if (t.carArrivals >= req){ t.level++; t.density = t.level * 10; t.carArrivals = 0; burst(x, y, '#facc15', 20); built = true; floatText(`⬆ ${t.level}단계`, x * TILE, y * TILE, '#a5760c'); }
+    }
+  }
+  if (built){ calculatePopulation(); refreshNetworks(); dirty = true; }
+}
+
+/* 경제 (원래 규칙, 항목별 가계부) */
+function calculateEconomy(){
+  const L = S.ledger;
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){
+    const t = S.grid[y][x];
+    if (t.type === T.ROAD) L.roads += 1;
+    if (t.type === T.BRIDGE) L.roads += 2;
+    if (t.type === T.POWER) L.plants += t.level === 2 ? 30 : 10;
+    if (t.type === T.PUMP) L.plants += t.level === 2 ? 30 : 10;
+    if (t.type === T.ENTERTAIN && t.powered && t.watered) L.fun += t.level === 1 ? 150 : (t.level === 2 ? 300 : 600);
+    if (t.powered && t.watered && t.level > 0){
+      if (t.type === T.RESIDENTIAL){ L.ops += t.level * 2; L.tax += t.level * 15; }
+      if (t.type === T.COMMERCIAL) L.ops += t.level * 5;
+      if (t.type === T.INDUSTRIAL) L.ops += t.level * 10;
+    }
+  }
+  const upkeep = L.roads + L.plants + L.fun + L.ops;
+  S.money += L.tax - upkeep;
+  S.lastIncome = L.tax + L.trips - upkeep;
+  S.lastLedger = { ...L, upkeep, net:S.lastIncome };
+  S.ledger = { tax:0, trips:0, roads:0, plants:0, fun:0, ops:0 };
+  if (S.money < 0 && S.lastIncome < 0) toast('시 예산이 바닥났어요. 운영비가 많이 드는 시설을 살펴보세요.', 'err');
+}
+
+/* 차량 (원래 규칙, 길찾기만 빠르게 바꿈) */
+function findRoadPath(sx, sy, ex, ey){
+  const N = GW * GH, dist = new Float32Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), heap = [];
+  const push = (c, i) => { heap.push([c, i]); let k = heap.length - 1; while (k > 0){ const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length){ heap[0] = last; let k = 0; for (;;){ const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+  const s = sy * GW + sx, e = ey * GW + ex; dist[s] = 0; push(0, s);
+  while (heap.length){
+    const [c, i] = pop(); if (c > dist[i]) continue; if (i === e) break;
+    const x = i % GW, y = (i / GW) | 0;
+    for (const d of DIRS){
+      const nx = x + d[0], ny = y + d[1]; if (!inG(nx, ny) || !isRoad(S.grid[ny][nx])) continue;
+      const lv = congestion.get(`${nx},${ny}`) || 0, cost = lv >= 3 ? 15 : (lv >= 2 ? 4 : 1);
+      const j = ny * GW + nx, nc = c + cost; if (nc < dist[j]){ dist[j] = nc; prev[j] = i; push(nc, j); }
+    }
+  }
+  if (dist[e] === Infinity) return null;
+  const path = []; for (let i = e; i !== -1; i = prev[i]) path.push({ x:i % GW, y:(i / GW) | 0 });
+  return path.reverse();
+}
+function roadNext(bx, by){ for (const d of DIRS){ const t = S.grid[by + d[1]]?.[bx + d[0]]; if (isRoad(t)) return { x:bx + d[0], y:by + d[1] }; } return null; }
+function spawnCar(bx, by, type, level){
+  const maxCars = type === T.ENTERTAIN ? level + 1 : level;
+  let cur = 0; for (const c of cars) if (c.homeX === bx && c.homeY === by) cur++;
+  if (cur >= maxCars) return;
+  const dests = [];
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){
+    const dt = S.grid[y][x]; if (!active(dt)) continue;
+    if (type === T.RESIDENTIAL && (dt.type === T.COMMERCIAL || dt.type === T.INDUSTRIAL || dt.type === T.ENTERTAIN)) dests.push({x, y});
+    if (type === T.ENTERTAIN && dt.type === T.COMMERCIAL) dests.push({x, y});
+    if ((type === T.COMMERCIAL || type === T.INDUSTRIAL) && dt.type === T.RESIDENTIAL) dests.push({x, y});
+  }
+  if (!dests.length) return;
+  const dest = dests[Math.floor(Math.random() * dests.length)];
+  const a = roadNext(bx, by), b = roadNext(dest.x, dest.y); if (!a || !b) return;
+  const path = findRoadPath(a.x, a.y, b.x, b.y); if (!path || !path.length) return;
+  cars.push({ homeX:bx, homeY:by, destX:dest.x, destY:dest.y, x:a.x * TILE + TILE / 2, y:a.y * TILE + TILE / 2, wp:path, pi:0,
+    baseSpeed:1 + Math.random() * 0.5, speed:0, angle:0, stuck:0, ghost:0, boost:0,
+    color:['#d9532c','#3a67c9','#f4f1ea','#e0a91c','#3f8f4e','#7a5bc4'][Math.floor(Math.random() * 6)] });
+}
+function lerpAngle(a, b, t){ let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * t; }
+function stepCars(){
+  if (Math.random() < 0.2){
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){
+      const t = S.grid[y][x];
+      if ((t.isZoned || t.type === T.ENTERTAIN) && active(t) && Math.random() < 0.05){
+        if (t.type === T.RESIDENTIAL || t.type === T.ENTERTAIN || ((t.type === T.COMMERCIAL || t.type === T.INDUSTRIAL) && t.level >= 2)) spawnCar(x, y, t.type, t.level);
+      }
+    }
+  }
+  congestion.clear(); const boxes = [];
+  for (let i = cars.length - 1; i >= 0; i--){
+    const car = cars[i];
+    if (car.ghost > 0) car.ghost--;
+    if (car.pi >= car.wp.length){
+      const dt = S.grid[car.destY]?.[car.destX], ht = S.grid[car.homeY]?.[car.homeX];
+      if (dt && active(dt)){
+        let earned = 0;
+        if (ht && ht.type === T.RESIDENTIAL){
+          if (dt.type === T.COMMERCIAL){ earned = [0,2,4,6,8][dt.level] || 8; dt.carArrivals++; }
+          if (dt.type === T.INDUSTRIAL){ earned = [0,15,35,70,120][dt.level] || 120; dt.carArrivals++; }
+          if (dt.type === T.ENTERTAIN) earned = [0,15,30,45][dt.level] || 45;
+        } else if (ht && ht.type === T.ENTERTAIN && dt.type === T.COMMERCIAL){ earned = [0,8,16,24,32][dt.level] || 32; dt.carArrivals++; }
+        if (earned > 0){ S.money += earned; S.ledger.trips += earned; floatText(`+${earned}만`, car.x, car.y - 10, '#257a4f'); }
+      }
+      cars.splice(i, 1); continue;
+    }
+    const tg = car.wp[car.pi], gx = Math.floor(car.x / TILE), gy = Math.floor(car.y / TILE);
+    const k = `${gx},${gy}`; congestion.set(k, (congestion.get(k) || 0) + 1);
+    let dx = tg.x - gx, dy = tg.y - gy;
+    if (!dx && !dy && car.pi < car.wp.length - 1){ const n = car.wp[car.pi + 1]; dx = n.x - gx; dy = n.y - gy; }
+    if (!dx && !dy){ dx = Math.cos(car.angle); dy = Math.sin(car.angle); }
+    car.angle = lerpAngle(car.angle, Math.atan2(dy, dx), 0.1);
+    let rx = -dy, ry = dx; const rl = Math.hypot(rx, ry) || 1; rx /= rl; ry /= rl;
+    const tx = tg.x * TILE + TILE / 2 + rx * TILE * 0.2, ty = tg.y * TILE + TILE / 2 + ry * TILE * 0.2;
+    const ddx = tx - car.x, ddy = ty - car.y, dist = Math.hypot(ddx, ddy), vx = ddx / (dist || 1), vy = ddy / (dist || 1);
+    let blocked = false;
+    if (!car.ghost) for (const o of boxes){ const ox = o.x - car.x, oy = o.y - car.y, od = Math.hypot(ox, oy); if (od < 20 && (ox * vx + oy * vy) / (od || 1) > 0.7){ blocked = true; break; } }
+    if (blocked){ car.speed = Math.max(0, car.speed - 0.2); car.stuck++; if (car.stuck > 60){ car.x += -rx * 8; car.y += -ry * 8; car.speed = car.baseSpeed * 2; car.stuck = 0; car.ghost = 60; } }
+    else { car.speed = Math.min(car.baseSpeed * (car.boost > 0 ? 2.5 : 1), car.speed + 0.1); car.stuck = 0; }
+    if (car.boost > 0) car.boost--;
+    if (dist < car.speed){ car.x = tx; car.y = ty; car.pi++; } else { car.x += vx * car.speed; car.y += vy * car.speed; }
+    boxes.push({ x:car.x, y:car.y });
+  }
+  if (Math.random() < 0.3){
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const t = S.grid[y][x];
+      if (t.type === T.INDUSTRIAL && t.level > 1 && t.powered && t.watered && particles.length < 400) particles.push({ x:x * TILE + TILE / 2 + 5 + (Math.random() - .5) * 6, y:y * TILE - t.level * 10, vx:(Math.random() - .3) * .5, vy:-.5 - Math.random() * .5, life:1, color:'rgba(210,210,210,0.55)', size:2 + Math.random() * 3 }); }
+  }
+}
+
+/* 효과 */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(gx, gy, color, n){ if (reduceMotion) return; for (let i = 0; i < n; i++) particles.push({ x:gx * TILE + 20 + (Math.random() - .5) * 20, y:gy * TILE + 20 + (Math.random() - .5) * 20, vx:(Math.random() - .5) * 2, vy:(Math.random() - .5) * 2 - 1, life:1, color, size:Math.random() * 3 + 1 }); }
+function floatText(text, x, y, color){ floats.push({ text, x, y, color, life:1 }); if (floats.length > 60) floats.shift(); }
+function toast(msg, kind = ''){ const box = $('toasts'), el = document.createElement('div'); el.className = 'toast ' + kind; el.textContent = msg; box.appendChild(el); setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, 2400); while (box.children.length > 3) box.firstChild.remove(); }
+
+/* 도구 */
+function spend(amount, wx, wy){
+  if (S.money >= amount){ S.money -= amount; if (amount > 0) floatText(`−${amount}만`, wx, wy, '#c4441f'); return true; }
+  toast('시 예산이 부족해요!', 'err'); return false;
+}
+function applyTool(gx, gy, isClick){
+  if (!inG(gx, gy)) return;
+  const t = S.grid[gy][gx], wx = gx * TILE + 6, wy = gy * TILE + 12;
+  if (tool === 'TRAFFIC'){
+    if (!isClick) return;
+    floatText('🚦 소통 원활!', gx * TILE, gy * TILE, '#257a4f');
+    for (const c of cars) if (Math.abs(Math.floor(c.x / TILE) - gx) <= 1 && Math.abs(Math.floor(c.y / TILE) - gy) <= 1){ c.boost = 120; c.ghost = 120; }
+    return;
+  }
+  if (tool === 'INVEST'){
+    if (!isClick) return;
+    if ((t.isZoned && t.level > 0 && t.level < 4) || (t.type === T.INDUSTRIAL && t.level === 0)){
+      if (spend(COSTS.INVEST, wx, wy)){
+        t.level++; t.density = t.level * 10; burst(gx, gy, '#4ade80', 20);
+        floatText(t.level === 1 ? '🏭 공장 유치!' : `🚀 ${t.level}단계`, gx * TILE, gy * TILE, '#257a4f');
+        calculatePopulation(); refreshNetworks(); updateDemands(); changed();
+      }
+    } else if (t.level === 4) toast('이미 가장 큰 건물이에요.');
+    else if (t.isZoned && t.level === 0) toast('투자는 지어진 건물이나 빈 공업 지역에만 할 수 있어요.');
+    else toast('투자할 건물을 눌러 주세요.');
+    return;
+  }
+  if (tool === 'WIRE' || tool === 'PIPE'){
+    if (!isClick) return;
+    const start = tool === 'WIRE' ? wireStart : pipeStart;
+    if (!start){ if (tool === 'WIRE') wireStart = {x:gx, y:gy}; else pipeStart = {x:gx, y:gy}; floatText('시작점', gx * TILE, gy * TILE, tool === 'WIRE' ? '#a5760c' : '#2f6fb5'); return; }
+    if (start.x !== gx || start.y !== gy){
+      if (spend(COSTS[tool], wx, wy)){
+        (tool === 'WIRE' ? S.wires : S.pipes).push({ x1:start.x, y1:start.y, x2:gx, y2:gy });
+        refreshNetworks(); updateDemands(); changed();
+      }
+    }
+    wireStart = pipeStart = null; return;
+  }
+  if (tool === 'BULLDOZE'){
+    if (t.type === T.EMPTY && !t.hasTree) return;
+    if (spend(COSTS.BULLDOZE, wx, wy)){
+      burst(gx, gy, '#9a958a', 10);
+      t.type = (t.type === T.BRIDGE && t.onWater) ? T.WATER : T.EMPTY;
+      Object.assign(t, { isZoned:false, level:0, density:0, hasTree:false, powerSource:false, waterSource:false, carArrivals:0, onWater:false, hasNimby:false });
+      S.wires = S.wires.filter(w => !((w.x1 === gx && w.y1 === gy) || (w.x2 === gx && w.y2 === gy)));
+      S.pipes = S.pipes.filter(p => !((p.x1 === gx && p.y1 === gy) || (p.x2 === gx && p.y2 === gy)));
+      refreshNetworks(); calculatePopulation(); updateDemands(); changed();
+    }
+    return;
+  }
+  if (tool === 'BRIDGE'){
+    if (t.type === T.WATER || t.type === T.EMPTY){ const w = t.type === T.WATER; if (spend(COSTS.BRIDGE, wx, wy)){ t.type = T.BRIDGE; t.onWater = w; t.hasTree = false; refreshNetworks(); changed(); } }
+    return;
+  }
+  if (tool === 'ROAD' && t.type === T.WATER){ if (isClick) toast('강 위에는 🌉 다리를 놓아요.'); return; }
+  if (t.type !== T.EMPTY) return;
+  if (tool === 'FOREST'){ if (!t.hasTree && spend(COSTS.FOREST, wx, wy)){ t.hasTree = true; t.treeType = Math.floor(Math.random() * 3); updateDemands(); changed(); } return; }
+  if (tool === 'SELECT') return;
+  if (t.hasTree) t.hasTree = false;
+  if (tool === 'ROAD' || tool === 'WATER'){ if (spend(COSTS[tool], wx, wy)){ t.type = T[tool]; if (tool === 'WATER') refreshNetworks(); changed(); } }
+  else if (['RESIDENTIAL','COMMERCIAL','INDUSTRIAL','ENTERTAIN'].includes(tool)){
+    if (spend(COSTS[tool], wx, wy)){ t.type = T[tool]; t.isZoned = tool !== 'ENTERTAIN'; t.level = tool === 'ENTERTAIN' ? 1 : 0; t.age = 0; refreshNetworks(); updateDemands(); changed(); }
+  } else if (tool === 'POWER' || tool === 'PUMP'){
+    if (spend(COSTS[tool], wx, wy)){
+      t.type = T[tool]; t.level = 1; if (tool === 'POWER') t.powerSource = true; else t.waterSource = true;
+      refreshNetworks(); updateDemands(); changed();
+      if (tool === 'PUMP' && !pumpHasWater(gx, gy)) toast('이 정수장은 물과 붙어 있지 않아 일을 못 해요.', 'err');
+    }
+  }
+}
+function changed(){ dirty = true; checkMission(); renderSoon(); }
+
+/* 미션 */
+function cityStats(){
+  const s = { road:0, bridge:0, power:0, pump:0, zR:0, zC:0, zI:0, pop:S.population, hap:S.happiness, waterCap:S.waterCapacity, income:S.lastLedger ? S.lastIncome : null };
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const t = S.grid[y][x];
+    if (t.type === T.ROAD) s.road++; else if (t.type === T.BRIDGE) s.bridge++; else if (t.type === T.POWER) s.power++; else if (t.type === T.PUMP) s.pump++;
+    else if (t.type === T.RESIDENTIAL) s.zR++; else if (t.type === T.COMMERCIAL) s.zC++; else if (t.type === T.INDUSTRIAL) s.zI++; }
+  return s;
+}
+function checkMission(){
+  if (S.missionsDone) return;
+  const m = MISSIONS[S.mission], [v, goal] = m.prog(cityStats());
+  if (v < goal) return;
+  S.money += m.reward;
+  showReward(`미션 ${S.mission + 1} 완료`, m.title, `시민 감사 지원금 +${m.reward}만 원`);
+  S.mission++;
+  if (S.mission >= MISSIONS.length){ S.missionsDone = true; setTimeout(showCert, 1800); }
+  dirty = true; renderSoon();
+}
+function showReward(small, big, line){
+  const el = document.createElement('div'); el.className = 'reward';
+  el.innerHTML = `<small>${esc(small)}</small><b>${esc(big)}</b><span>${esc(line)}</span>`;
+  $('map').appendChild(el); setTimeout(() => { el.style.transition = 'opacity .4s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 420); }, 2300);
+}
+function showCert(){
+  if (S.certShown) return; S.certShown = true; dirty = true;
+  $('certTitle').textContent = `${S.cityName} 도시 계획 완성`;
+  $('certText').textContent = `${S.year}년 ${S.month}월, ${S.cityName}는 집과 일자리, 환경과 예산의 균형을 갖춘 살기 좋은 도시가 되었어요. 이제부터는 자유롭게 도시를 더 키워 보세요.`;
+  $('certNums').innerHTML = [[`${S.population}명`,'인구'],[`${S.happiness}%`,'행복도'],[fmt(S.money),'시 예산'],[`${S.year}년 ${S.month}월`,'완성한 때']].map(([b, s]) => `<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+  $('certModal').classList.remove('hide');
+}
+
+/* 시민의 목소리 */
+function citizenVoice(){
+  if (S.population === 0 && S.jobs === 0) return null;
+  let unP = 0, unW = 0, noRoad = 0, nimby = 0, jam = 0;
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const t = S.grid[y][x];
+    if (t.isZoned || t.type === T.ENTERTAIN){ if (!t.powered) unP++; if (!t.watered) unW++; if (t.isZoned && !hasRoadAccess(x, y)) noRoad++; }
+    if (t.type === T.RESIDENTIAL && t.level > 0 && t.hasNimby) nimby++; }
+  for (const v of congestion.values()) if (v >= 3) jam++;
+  const hp = S.hapParts || {}, list = [];
+  if (S.money < 0) list.push(['bad','💸 시청 금고가 비었대요. 이러다 도로도 못 고치는 거 아닐까요?']);
+  if (unP >= 2) list.push(['bad',`⚡ 우리 동네에 전기가 안 들어와요! (전기 없는 구역 ${unP}칸)`]);
+  if (unW >= 2) list.push(['bad',`💧 수돗물이 안 나와요. 정수장이 더 필요해요. (물 없는 구역 ${unW}칸)`]);
+  if (noRoad >= 2) list.push(['bad','🚧 길이 없어서 이사 갈 수가 없대요. 구역이 도로와 닿아 있나요?']);
+  if (nimby >= 1) list.push(['bad','🏭 집 바로 옆에 발전소랑 공장이 있어서 공기가 답답해요.']);
+  if (jam >= 3) list.push(['bad','🚗 출근길이 꽉 막혀요. 다른 길도 내 주세요!']);
+  if (hp.forest <= -5) list.push(['bad','🌳 동네에 나무가 하나도 없어요. 산책할 곳이 있으면 좋겠어요.']);
+  if (S.demand.R >= 70) list.push(['','🏠 회사 근처에 살 집이 부족해요. 주거 지역이 더 필요해요.']);
+  if (S.demand.C >= 60 || S.demand.I >= 70) list.push(['','💼 일자리가 부족해요. 상업·공업 지역이 더 있으면 좋겠어요.']);
+  if (hp.ratio !== undefined && hp.ratio < 0.4 && S.population > 30) list.push(['','🛒 장 보러 너무 멀리 가야 해요. 가게가 더 생기면 좋겠어요.']);
+  if (!list.length) list.push(['good', S.happiness >= 55 ? '😊 이 도시 정말 살기 좋아요! 친구한테 이사 오라고 했어요.' : '🙂 요즘 동네가 조금씩 좋아지고 있어요.']);
+  const pool = list.slice(0, 3), last = S.voices[0] && S.voices[0].t;
+  const fresh = pool.filter(v => v[1] !== last);
+  const pick = fresh.length ? fresh : pool;
+  return pick[Math.floor(Math.random() * pick.length)];
+}
+let voiceTimer = 0;
+function monthlyVoice(){
+  const v = citizenVoice(); if (!v) return;
+  S.voices.unshift({ d:`${S.year}년 ${S.month}월`, k:v[0], t:v[1] }); S.voices = S.voices.slice(0, 8);
+  const el = $('voice'); el.innerHTML = `<b>시민 한마디</b>${esc(v[1])}`; el.classList.add('show');
+  clearTimeout(voiceTimer); voiceTimer = setTimeout(() => el.classList.remove('show'), 6500);
+  if (currentTab !== 'city') $('cityDot').classList.add('show');
+}
+
+/* 시간 */
+function simTick(){
+  S.dayCounter++;
+  if (S.dayCounter % 5 === 0){ updateDemands(); simulateGrowth(); }
+  if (S.dayCounter >= 30){
+    S.dayCounter = 0; S.month++; if (S.month > 12){ S.month = 1; S.year++; }
+    calculateEconomy(); monthlyVoice(); dirty = true;
+    const ym = S.year * 12 + S.month;
+    if (S.money < 0 && S.lastIncome < 0 && ym - (S.aidAt || -99) >= 12){ S.aidAt = ym; S.money += 800; showReward('긴급 지원', '도에서 지원금을 보냈어요', '+800만 원 · 운영비를 줄이고 세금이 걷히는 집을 늘려 보세요'); }
+  }
+  checkMission(); renderSoon();
+}
+function step(){ stepCars(); simAcc += STEP_MS; if (simAcc >= 1000){ simAcc -= 1000; simTick(); } }
+
+/* 저장 */
+const TCODE = Object.keys(T);
+function save(silent){
+  try {
+    const g = S.grid.flat().map(t => [TCODE.indexOf(t.type), t.isZoned ? 1 : 0, t.level, t.age, t.density, t.hasTree ? 1 : 0, t.treeType, t.carArrivals, t.onWater ? 1 : 0, Math.round(t.shade * 100)]);
+    const data = { v:2, g, wires:S.wires, pipes:S.pipes, money:S.money, month:S.month, year:S.year, dayCounter:S.dayCounter, lastIncome:S.lastIncome, lastLedger:S.lastLedger,
+      mission:S.mission, missionsDone:S.missionsDone, certShown:S.certShown, voices:S.voices, aidAt:S.aidAt || null, cityName:S.cityName, cam:{ x:cam.x, y:cam.y, zoom:cam.zoom }, t:Date.now() };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data)); dirty = false; lastSaveT = performance.now();
+    if (!silent) toast('도시를 저장했어요.', 'ok');
+    return true;
+  } catch (e){ if (!silent) toast('이 브라우저에서는 저장할 수 없어요.', 'err'); return false; }
+}
+function readSave(){ try { const s = localStorage.getItem(SAVE_KEY); const d = s ? JSON.parse(s) : null; return d && d.v === 2 && d.g && d.g.length === GW * GH ? d : null; } catch (e){ return null; } }
+function load(d){
+  S.grid = [];
+  for (let y = 0; y < GH; y++){ const row = []; for (let x = 0; x < GW; x++){ const a = d.g[y * GW + x], t = newTile();
+    t.type = TCODE[a[0]] || 'EMPTY'; t.isZoned = !!a[1]; t.level = a[2]; t.age = a[3]; t.density = a[4]; t.hasTree = !!a[5]; t.treeType = a[6]; t.carArrivals = a[7]; t.onWater = !!a[8]; t.shade = (a[9] || 0) / 100;
+    t.powerSource = t.type === T.POWER; t.waterSource = t.type === T.PUMP; row.push(t); } S.grid.push(row); }
+  Object.assign(S, { wires:d.wires || [], pipes:d.pipes || [], money:d.money, month:d.month, year:d.year, dayCounter:d.dayCounter || 0, lastIncome:d.lastIncome || 0, lastLedger:d.lastLedger || null,
+    mission:Math.min(d.mission || 0, MISSIONS.length), missionsDone:!!d.missionsDone, certShown:!!d.certShown, voices:d.voices || [], aidAt:d.aidAt || null, cityName:d.cityName || '새빛시', ledger:{ tax:0, trips:0, roads:0, plants:0, fun:0, ops:0 } });
+  if (d.cam) Object.assign(cam, d.cam);
+  cars = []; particles = []; floats = []; selected = null; refreshNetworks(); calculatePopulation(); updateDemands();
+}
+function startNew(name, seed){
+  S.cityName = (name || '').trim().slice(0, 10) || '새빛시';
+  Object.assign(S, { wires:[], pipes:[], money:4000, month:1, year:1, dayCounter:0, lastIncome:0, lastLedger:null, mission:0, missionsDone:false, certShown:false, voices:[], aidAt:null, ledger:{ tax:0, trips:0, roads:0, plants:0, fun:0, ops:0 } });
+  makeMap(seed || ((Date.now() % 100000) + 7)); cars = []; particles = []; floats = []; selected = null; simAcc = 0;
+  refreshNetworks(); calculatePopulation(); updateDemands(); homeCam(); save(true);
+}
+
+/* 카메라와 입력 */
+const cv = $('cv'), ctx = cv.getContext('2d', { alpha:false });
+function resize(){
+  const r = cv.getBoundingClientRect(); view.dpr = Math.min(window.devicePixelRatio || 1, 2); view.w = r.width; view.h = r.height;
+  cv.width = Math.max(1, Math.round(r.width * view.dpr)); cv.height = Math.max(1, Math.round(r.height * view.dpr)); clampCam();
+  document.documentElement.style.setProperty('--topH', $('top').offsetHeight + 'px');
+  document.documentElement.style.setProperty('--railH', (innerWidth <= 980 ? $('rail').offsetHeight : 0) + 'px');
+}
+function clampCam(){
+  cam.zoom = Math.max(0.45, Math.min(2.2, cam.zoom));
+  const vw = view.w / cam.zoom, vh = view.h / cam.zoom, m = 120;
+  cam.x = vw >= WW ? (WW - vw) / 2 : Math.max(-m, Math.min(cam.x, WW - vw + m));
+  cam.y = vh >= WH ? (WH - vh) / 2 : Math.max(-m, Math.min(cam.y, WH - vh + m));
+}
+function homeCam(){ cam.zoom = view.w < 700 ? 0.8 : 1; cam.x = 14 * TILE - view.w / cam.zoom / 2; cam.y = WH / 2 - view.h / cam.zoom / 2; clampCam(); }
+function zoomAt(sx, sy, nz){ const wx = sx / cam.zoom + cam.x, wy = sy / cam.zoom + cam.y; cam.zoom = Math.max(0.45, Math.min(2.2, nz)); cam.x = wx - sx / cam.zoom; cam.y = wy - sy / cam.zoom; clampCam(); }
+function localPt(e){ const r = cv.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; }
+function tileAt(p){ const gx = Math.floor((p.x / cam.zoom + cam.x) / TILE), gy = Math.floor((p.y / cam.zoom + cam.y) / TILE); return inG(gx, gy) ? { x:gx, y:gy } : null; }
+
+const ptrs = new Map(); let gest = null, spaceDown = false;
+cv.addEventListener('pointerdown', e => {
+  if (!running) return;
+  try { cv.setPointerCapture(e.pointerId); } catch (_){}
+  const p = localPt(e); ptrs.set(e.pointerId, p);
+  if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; gest = { type:'pinch', d:Math.hypot(a.x - b.x, a.y - b.y) || 1, z:cam.zoom, mx:(a.x + b.x) / 2, my:(a.y + b.y) / 2 }; return; }
+  if (ptrs.size > 2) return;
+  const panBtn = e.button === 1 || e.button === 2 || spaceDown;
+  if (panBtn || tool === 'SELECT' || tool === 'TRAFFIC' || TAP_TOOLS.includes(tool)) gest = { type:'maybe', sx:p.x, sy:p.y, lx:p.x, ly:p.y, forcePan:panBtn };
+  else if (e.button === 0){ const t = tileAt(p); gest = { type:'paint', last:t }; if (t){ applyTool(t.x, t.y, true); if (e.pointerType !== 'mouse') hover = t; } }
+});
+cv.addEventListener('pointermove', e => {
+  const p = localPt(e);
+  if (e.pointerType === 'mouse') hover = tileAt(p);
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, p);
+  if (!gest) return;
+  if (gest.type === 'pinch'){
+    if (ptrs.size < 2) return;
+    const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    cam.x -= (mx - gest.mx) / cam.zoom; cam.y -= (my - gest.my) / cam.zoom; gest.mx = mx; gest.my = my;
+    zoomAt(mx, my, gest.z * d / gest.d); return;
+  }
+  if (gest.type === 'maybe' && Math.hypot(p.x - gest.sx, p.y - gest.sy) > 8){ gest.type = 'pan'; cv.classList.add('pan'); }
+  if (gest.type === 'pan'){ cam.x -= (p.x - gest.lx) / cam.zoom; cam.y -= (p.y - gest.ly) / cam.zoom; gest.lx = p.x; gest.ly = p.y; clampCam(); return; }
+  if (gest.type === 'paint'){
+    const t = tileAt(p); if (!t) return; const l = gest.last || t; let x = l.x, y = l.y;
+    while (x !== t.x || y !== t.y){ if (Math.abs(t.x - x) >= Math.abs(t.y - y)) x += Math.sign(t.x - x); else y += Math.sign(t.y - y); applyTool(x, y, false); }
+    gest.last = t; if (e.pointerType !== 'mouse') hover = t;
+  }
+});
+function endPtr(e, cancel){
+  const p = ptrs.get(e.pointerId) || localPt(e); ptrs.delete(e.pointerId);
+  if (gest && gest.type === 'pinch'){ if (ptrs.size === 0) gest = null; return; }
+  if (gest && gest.type === 'maybe' && !cancel && !gest.forcePan){
+    const t = tileAt(p);
+    if (t){ if (tool === 'SELECT') inspect(t.x, t.y); else applyTool(t.x, t.y, true); if (e.pointerType !== 'mouse') hover = t; }
+  }
+  gest = null; cv.classList.remove('pan');
+}
+cv.addEventListener('pointerup', e => endPtr(e, false));
+cv.addEventListener('pointercancel', e => endPtr(e, true));
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hover = null; });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => { e.preventDefault(); const p = localPt(e); zoomAt(p.x, p.y, cam.zoom * Math.exp(-e.deltaY * 0.0015)); }, { passive:false });
+window.addEventListener('blur', () => { ptrs.clear(); gest = null; spaceDown = false; });
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || !running) return;
+  if (e.code === 'Space'){ spaceDown = true; e.preventDefault(); }
+  if (e.key === 'Escape') setTool('SELECT');
+  if (e.key === '+' || e.key === '=') zoomAt(view.w / 2, view.h / 2, cam.zoom * 1.2);
+  if (e.key === '-') zoomAt(view.w / 2, view.h / 2, cam.zoom / 1.2);
+});
+window.addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
+$('zIn').onclick = () => zoomAt(view.w / 2, view.h / 2, cam.zoom * 1.25);
+$('zOut').onclick = () => zoomAt(view.w / 2, view.h / 2, cam.zoom / 1.25);
+$('zHome').onclick = () => homeCam();
+
+/* 건물 그림 (SVG) — 한 칸 너비 40, 바닥선 G=108, 그림 크기 56×112 */
+const SPR_W = 56, SPR_H = 112, G = 108;
+const SPR = (() => {
+  const f = n => +n.toFixed(2);
+  const P = (pts, fill, ex = '') => `<polygon points="${pts.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}" fill="${fill}"${ex ? ' ' + ex : ''}/>`;
+  const Rc = (x, y, w, h, fill, ex = '') => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${fill}"${ex ? ' ' + ex : ''}/>`;
+  const L = (d, stroke, w = 0.6, ex = '') => `<path d="${d}" stroke="${stroke}" stroke-width="${w}" fill="none" stroke-linecap="round"${ex ? ' ' + ex : ''}/>`;
+  const shadow = (x, w, d, h) => P([[x + 2, G], [x + w, G], [x + w + d + Math.min(16, h * 0.28), G - d + 3], [x + w + d + Math.min(16, h * 0.28), G + 3], [x + 4, G + 3]], 'rgba(20,30,20,0.2)');
+  // 비스듬한 상자: x는 앞면 왼쪽, y는 앞면 바닥, w 너비, d 깊이, h 높이
+  function box(x, y, w, d, h, c){
+    const t = y - h;
+    return P([[x + w, y], [x + w + d, y - d], [x + w + d, t - d], [x + w, t]], c.side)
+      + Rc(x, t, w, h, c.front)
+      + P([[x, t], [x + w, t], [x + w + d, t - d], [x + d, t - d]], c.top)
+      + L(`M${f(x)} ${f(t)}H${f(x + w)}V${f(y)}M${f(x + w)} ${f(t)}L${f(x + w + d)} ${f(t - d)}`, c.edge || 'rgba(0,0,0,.25)', 0.7);
+  }
+  function win(x, y, cols, rows, ww, wh, gx, gy, fill, frame){
+    let s = '';
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++){
+      const wx = x + k * (ww + gx), wy = y + r * (wh + gy);
+      s += Rc(wx, wy, ww, wh, fill) + (frame ? Rc(wx, wy + wh - 0.8, ww, 0.8, frame) : '');
+    }
+    return s;
+  }
+  // 옆면 창문 (기울어진 칸)
+  function sideWin(x, y, d, rows, wh, gy, fill){
+    let s = '';
+    for (let r = 0; r < rows; r++){ const yy = y + r * (wh + gy);
+      for (const a of [0.25, 0.6]){ const sx = x + d * a, sy = yy - d * a, dw = d * 0.22;
+        s += P([[sx, sy], [sx + dw, sy - dw], [sx + dw, sy - dw + wh], [sx, sy + wh]], fill); } }
+    return s;
+  }
+  // 박공지붕 (앞쪽 삼각형 + 오른쪽 경사면)
+  function gable(x, t, w, d, rh, roof, roofDark, wall){
+    const rx = x + w / 2;
+    return P([[x - 2, t + 1], [rx, t - rh], [rx + d, t - rh - d], [x - 2 + d, t + 1 - d]], roofDark)
+      + P([[x, t], [rx, t - rh], [x + w, t]], wall)
+      + P([[rx, t - rh], [x + w + 2, t + 1], [x + w + 2 + d, t + 1 - d], [rx + d, t - rh - d]], roof)
+      + L(`M${f(x - 2)} ${f(t + 1)}L${f(rx)} ${f(t - rh)}L${f(x + w + 2)} ${f(t + 1)}`, 'rgba(0,0,0,.25)', 0.8);
+  }
+  const tree = (x, y, r, c) => `<ellipse cx="${x}" cy="${y + 1}" rx="${r}" ry="${r * 0.45}" fill="rgba(0,0,0,.15)"/>` + Rc(x - 0.8, y - r, 1.6, r, '#6b4226') + `<circle cx="${x}" cy="${y - r - r * 0.4}" r="${r}" fill="${c}"/><circle cx="${x - r * 0.35}" cy="${y - r - r * 0.7}" r="${r * 0.4}" fill="rgba(255,255,255,.18)"/>`;
+
+  /* 주거 */
+  function res(lv){
+    let s = '';
+    if (lv === 1){ // 마당 있는 작은 집
+      s += shadow(6, 26, 9, 18);
+      s += Rc(2, G - 9, 36, 7, '#9bcf7a') + L(`M2 ${G - 2.5}H38`, '#e9e2cf', 1.2, 'stroke-dasharray="1.5 1.5"');
+      s += box(7, G - 4, 24, 9, 14, { front:'#fbf3df', side:'#e3cf9f', top:'#fbf3df', edge:'#c9b27a' });
+      s += gable(7, G - 18, 24, 9, 11, '#c9553a', '#a8432c', '#f6e9cb');
+      s += Rc(24, G - 36, 3, 6, '#8a5a3c') + Rc(23.5, G - 37, 4, 1.4, '#5c3a26');
+      s += Rc(16.5, G - 13, 5, 9, '#7b4a2c') + `<circle cx="20.6" cy="${G - 8.5}" r=".5" fill="#e9c46a"/>`;
+      s += Rc(9.5, G - 14, 5, 4.5, '#bfe0f5') + L(`M12 ${G - 14}V${G - 9.5}M9.5 ${G - 11.8}H14.5`, '#fff', 0.6);
+      s += Rc(24.5, G - 14, 4.5, 4.5, '#bfe0f5') + L(`M26.7 ${G - 14}V${G - 9.5}`, '#fff', 0.6);
+      s += `<circle cx="11" cy="${G - 4}" r="2.2" fill="#3c9a4f"/><circle cx="14" cy="${G - 3.6}" r="1.6" fill="#e07a9a"/>`;
+      s += tree(35, G - 3, 3.2, '#4aad5c');
+    } else if (lv === 2){ // 2층 주택
+      s += shadow(5, 30, 10, 30);
+      s += Rc(2, G - 7, 36, 5, '#9bcf7a');
+      s += box(5, G - 3, 30, 10, 24, { front:'#f2ede3', side:'#cdc4b2', top:'#f2ede3', edge:'#a79c86' });
+      s += gable(5, G - 27, 30, 10, 9, '#4f6d8f', '#3b5674', '#e8e1d2');
+      s += Rc(5, G - 15.5, 30, 1.4, '#a79c86');
+      s += win(8, G - 24, 3, 1, 6, 5, 3.5, 0, '#bfe0f5', '#fff');
+      s += Rc(8, G - 12.5, 6, 5, '#bfe0f5') + Rc(26, G - 12.5, 6, 5, '#bfe0f5');
+      s += Rc(17, G - 13, 6, 10, '#6b4a33');
+      s += Rc(7, G - 18.6, 12, 1, '#7d746a') + L(`M7 ${G - 18.6}V${G - 16}M10 ${G - 18.6}V${G - 16}M13 ${G - 18.6}V${G - 16}M16 ${G - 18.6}V${G - 16}M19 ${G - 18.6}V${G - 16}`, '#7d746a', 0.5);
+      s += sideWin(35, G - 24, 10, 2, 4, 6, '#a9cbe0');
+      s += tree(3.5, G - 2, 2.8, '#3c9a4f');
+    } else if (lv === 3){ // 5층 아파트
+      s += shadow(4, 32, 10, 48);
+      s += box(4, G - 3, 32, 10, 44, { front:'#ece4d4', side:'#c4b8a0', top:'#d9cfbd', edge:'#9e9177' });
+      for (let i = 0; i < 5; i++){ const yy = G - 44 + i * 8.4;
+        s += win(7, yy, 4, 1, 5, 4.6, 2.4, 0, '#a9d1ef');
+        s += Rc(5.5, yy + 5, 29, 1.3, '#b8ab92'); }
+      s += Rc(16.5, G - 9, 7, 6, '#7a6a55') + Rc(15.5, G - 10.4, 9, 1.4, '#c9553a');
+      s += sideWin(36, G - 44, 10, 5, 4, 4.4, '#98bcd3');
+      s += Rc(24, G - 54, 6, 4, '#b7ab95') + P([[24, G - 54], [30, G - 54], [32, G - 56], [26, G - 56]], '#cfc4ae');
+    } else { // 고층 아파트
+      s += shadow(5, 28, 10, 80);
+      s += box(5, G - 3, 28, 10, 76, { front:'#e7e2d7', side:'#b9b1a1', top:'#d4ccbb', edge:'#958b77' });
+      for (let i = 0; i < 10; i++){ const yy = G - 76 + i * 7.3;
+        s += win(7.5, yy + 1, 4, 1, 4.2, 3.8, 2.3, 0, i % 2 ? '#a9d1ef' : '#bcdcf2');
+        s += Rc(6, yy + 5.2, 26, 1, '#aea590'); }
+      s += Rc(5, G - 78, 28, 2, '#3f8f4e');
+      s += sideWin(33, G - 76, 10, 9, 3.6, 3.7, '#93b6cd');
+      s += Rc(13, G - 86, 8, 6, '#c0b6a2') + P([[13, G - 86], [21, G - 86], [24, G - 89], [16, G - 89]], '#d8cfbd');
+      s += Rc(16, G - 11, 6, 8, '#5f5446');
+    }
+    return s;
+  }
+  /* 상업 */
+  function com(lv){
+    let s = '';
+    if (lv === 1){ // 차양 있는 가게
+      s += shadow(4, 32, 8, 20);
+      s += box(4, G - 3, 32, 8, 20, { front:'#f4f1ea', side:'#cfd8ea', top:'#e4e9f4', edge:'#8fa2c7' });
+      s += Rc(4, G - 23, 32, 4, '#3a67c9') + `<text x="20" y="${G - 20}" font-size="3.4" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">우리 가게</text>`;
+      for (let i = 0; i < 8; i++) s += P([[4 + i * 4, G - 19], [8 + i * 4, G - 19], [8 + i * 4, G - 15], [6 + i * 4, G - 13.5], [4 + i * 4, G - 15]], i % 2 ? '#fff' : '#e15b3a');
+      s += Rc(7, G - 12, 16, 8.5, '#bfd6ef') + Rc(25, G - 12, 7, 9, '#6f8fd6');
+      s += `<circle cx="11" cy="${G - 7}" r="1.4" fill="#e9c46a"/><circle cx="15" cy="${G - 6.5}" r="1.2" fill="#e07a9a"/><circle cx="19" cy="${G - 7}" r="1.3" fill="#7fc87a"/>`;
+      s += Rc(37, G - 7, 2.5, 4, '#3a67c9');
+    } else if (lv === 2){ // 3층 상가
+      s += shadow(3, 34, 8, 34);
+      s += box(3, G - 3, 34, 8, 32, { front:'#dfe7f6', side:'#a9bce3', top:'#cbd8f0', edge:'#6f8fd6' });
+      s += Rc(3, G - 12, 34, 9, '#2a4a9a') + win(5, G - 10.5, 3, 1, 8.5, 6.5, 2.3, 0, '#bfe0f5');
+      s += Rc(3, G - 15, 34, 3, '#e15b3a') + `<text x="20" y="${G - 12.6}" font-size="2.6" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">새빛 상가</text>`;
+      s += win(5.5, G - 32, 5, 2, 4.4, 6, 2, 3, '#a9cbe9', '#fff');
+      s += sideWin(37, G - 31, 8, 2, 5, 3, '#93b2dc');
+      s += Rc(30, G - 41, 1, 6, '#6f8fd6') + Rc(26, G - 44, 9, 4, '#e9c46a');
+    } else if (lv === 3){ // 유리 사무실
+      s += shadow(4, 32, 9, 56);
+      s += box(4, G - 3, 32, 9, 54, { front:'#7fa3e3', side:'#4a6fc4', top:'#a9c1ef', edge:'#2f4f9a' });
+      for (let i = 1; i < 8; i++) s += L(`M${4 + i * 4} ${G - 57}V${G - 3}`, 'rgba(255,255,255,.35)', 0.4);
+      for (let i = 1; i < 9; i++) s += L(`M4 ${G - 57 + i * 6}H36`, 'rgba(255,255,255,.45)', 0.5);
+      s += P([[4, G - 57], [18, G - 57], [4, G - 30]], 'rgba(255,255,255,.22)');
+      s += Rc(14, G - 9, 12, 6, '#1e3a80') + Rc(4, G - 10.5, 32, 1.5, '#e9c46a');
+      s += sideWin(36, G - 54, 9, 7, 4.2, 2.6, '#6c8ed4');
+    } else { // 마천루
+      s += shadow(6, 28, 9, 90);
+      s += box(6, G - 3, 28, 9, 74, { front:'#5d86d8', side:'#3558aa', top:'#86a6e8', edge:'#22407f' });
+      s += box(10, G - 77, 20, 7, 12, { front:'#6f95df', side:'#3e62b3', top:'#93b1ec', edge:'#22407f' });
+      for (let i = 1; i < 7; i++) s += L(`M${6 + i * 4} ${G - 77}V${G - 3}`, 'rgba(255,255,255,.3)', 0.4);
+      for (let i = 1; i < 12; i++) s += L(`M6 ${G - 77 + i * 6.2}H34`, 'rgba(255,255,255,.4)', 0.5);
+      s += P([[6, G - 77], [16, G - 77], [6, G - 50]], 'rgba(255,255,255,.22)');
+      s += Rc(23, G - 104, 1, 15, '#c9cfd9') + `<circle cx="23.5" cy="${G - 104}" r="1.2" fill="#e15b3a"/>`;
+      s += Rc(14, G - 9, 12, 6, '#1a2f66');
+      s += sideWin(34, G - 74, 9, 12, 3.6, 2.4, '#5378c4');
+    }
+    return s;
+  }
+  /* 공업 */
+  function ind(lv){
+    let s = '';
+    const roofSaw = (x, y, w, n, c1, c2) => { let o = ''; const sw = w / n; for (let i = 0; i < n; i++){ o += P([[x + i * sw, y], [x + i * sw + sw * 0.75, y - 5], [x + (i + 1) * sw, y - 5], [x + (i + 1) * sw, y]], c1) + Rc(x + i * sw + sw * 0.75, y - 5, sw * 0.25, 5, c2); } return o; };
+    const chim = (x, top, h) => Rc(x, top, 4, h, '#8e867b') + Rc(x - 0.5, top, 5, 1.6, '#5a524a') + Rc(x, top + 4, 4, 1, '#d9532c');
+    if (lv === 1){ // 작은 공방
+      s += shadow(5, 30, 10, 16);
+      s += box(5, G - 3, 30, 10, 13, { front:'#f2c48d', side:'#c98a45', top:'#f7d8b2', edge:'#9a5b22' });
+      s += roofSaw(5, G - 16, 30, 3, '#9ba7b4', '#cfe3f2');
+      s += Rc(9, G - 11, 10, 8, '#8f877b') + L(`M9 ${G - 9}H19M9 ${G - 7}H19M9 ${G - 5}H19`, '#6f685f', 0.5);
+      s += Rc(23, G - 12, 8, 4, '#bfe0f5');
+      s += Rc(2, G - 6, 4, 3, '#b07a3c') + Rc(2.5, G - 9, 3, 3, '#c98a45');
+    } else if (lv === 2){ // 굴뚝 공장
+      s += chim(23, G - 60, 22);
+      s += shadow(4, 32, 11, 22);
+      s += box(4, G - 3, 32, 11, 20, { front:'#e29a4f', side:'#a85f1f', top:'#eeb57a', edge:'#62330f' });
+      s += roofSaw(4, G - 23, 32, 4, '#8b97a5', '#cfe3f2');
+      s += Rc(8, G - 14, 12, 11, '#7c746a') + L(`M8 ${G - 11}H20M8 ${G - 8}H20M8 ${G - 5}H20`, '#5e574f', 0.5);
+      s += win(23, G - 16, 3, 1, 3, 4, 1.4, 0, '#cfe3f2');
+      s += Rc(4, G - 3.8, 32, 0.9, '#e9c46a');
+    } else { // 큰 공장 (3·4단계)
+      const big = lv >= 4;
+      s += chim(23, G - 70, 32) + chim(29, G - 62, 24);
+      if (big) s += chim(15, G - 80, 42);
+      s += shadow(3, 34, 11, 30);
+      s += box(3, G - 3, 34, 11, big ? 28 : 24, { front:'#d88a3e', side:'#97521a', top:'#e9a865', edge:'#5a2d0c' });
+      s += roofSaw(3, G - (big ? 31 : 27), 34, 5, '#7f8b99', '#cfe3f2');
+      s += Rc(6, G - 14, 13, 11, '#6f675d') + L(`M6 ${G - 11}H19M6 ${G - 8}H19M6 ${G - 5}H19`, '#544d45', 0.5);
+      s += win(22, G - 20, 3, 2, 3.4, 3.6, 1.6, 2, '#cfe3f2');
+      // 저장 탱크
+      s += `<ellipse cx="41" cy="${G - 2}" rx="5" ry="2" fill="rgba(0,0,0,.18)"/>` + Rc(36.5, G - 16, 9, 14, '#c9cfd6') + `<ellipse cx="41" cy="${G - 16}" rx="4.5" ry="1.8" fill="#e3e7ec"/>` + Rc(36.5, G - 11, 9, 1.2, '#9aa3ad');
+      if (big) s += Rc(36.5, G - 7, 9, 1.2, '#9aa3ad') + `<text x="20" y="${G - 22}" font-size="3" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">새빛 공업</text>`;
+    }
+    return s;
+  }
+  /* 발전소 */
+  function power(lv){
+    let s = '';
+    const tower = (cx, base, hw, h, c1, c2) => {
+      const top = base - h, mid = base - h * 0.62;
+      return `<path d="M${cx - hw} ${base} Q${cx - hw * 0.55} ${mid} ${cx - hw * 0.62} ${top} L${cx + hw * 0.62} ${top} Q${cx + hw * 0.55} ${mid} ${cx + hw} ${base} Z" fill="${c1}"/>`
+        + `<path d="M${cx + hw * 0.15} ${base} Q${cx + hw * 0.3} ${mid} ${cx + hw * 0.25} ${top} L${cx + hw * 0.62} ${top} Q${cx + hw * 0.55} ${mid} ${cx + hw} ${base} Z" fill="${c2}"/>`
+        + `<ellipse cx="${cx}" cy="${top}" rx="${hw * 0.62}" ry="1.6" fill="#5c5850"/>`
+        + Rc(cx - hw, base - 5, hw * 2, 1.2, '#e0a91c');
+    };
+    s += shadow(2, 36, 10, 30);
+    s += box(22, G - 3, 16, 9, 12, { front:'#b7b2a8', side:'#7f7a70', top:'#d2cec5', edge:'#55514a' });
+    s += win(24, G - 12, 3, 1, 3, 3, 1.6, 0, '#e9c46a');
+    s += tower(12, G - 2, 9, lv >= 2 ? 34 : 26, '#cbc6bc', '#a9a49a');
+    if (lv >= 2) s += tower(31, G - 13, 7, 22, '#d4cfc5', '#b0ab9f');
+    s += Rc(36, G - 26, 1.2, 14, '#6b6760') + L(`M33 ${G - 24}H40M34 ${G - 21}H39`, '#6b6760', 0.6);
+    s += P([[24, G - 6], [27, G - 9], [26, G - 6.5], [29, G - 7], [25, G - 3.5], [26, G - 6]], '#e0a91c');
+    return s;
+  }
+  /* 정수장 */
+  function pump(lv){
+    let s = '';
+    const tank = (cx, base, rx, h) => `<ellipse cx="${cx}" cy="${base}" rx="${rx}" ry="${rx * 0.42}" fill="#7d93a8"/>` + Rc(cx - rx, base - h, rx * 2, h, '#d5dde6') + Rc(cx + rx * 0.3, base - h, rx * 0.7, h, '#b4c0cc') + `<ellipse cx="${cx}" cy="${base - h}" rx="${rx}" ry="${rx * 0.42}" fill="#5aa0dd"/><ellipse cx="${cx - rx * 0.2}" cy="${base - h - 0.3}" rx="${rx * 0.5}" ry="${rx * 0.16}" fill="rgba(255,255,255,.45)"/>`;
+    s += shadow(3, 34, 9, 16);
+    s += box(4, G - 3, 18, 9, 14, { front:'#e8edf2', side:'#b4c0cc', top:'#f4f7fa', edge:'#6f7f90' });
+    s += Rc(4, G - 17, 18, 2, '#2f6fb5') + win(6.5, G - 12, 3, 1, 3.2, 3.5, 2, 0, '#bfe0f5');
+    s += Rc(10, G - 7, 5, 4, '#5f7183');
+    if (lv >= 2) s += tank(34, G - 12, 5.5, 9) + L(`M34 ${G - 21}V${G - 26}`, '#9aa9b8', 1) + `<circle cx="34" cy="${G - 26.5}" r="1.2" fill="#2f6fb5"/>`;
+    s += tank(29, G - 4, 7, 7);
+    s += Rc(22, G - 6, 4, 1.4, '#2f6fb5') + `<circle cx="38" cy="${G - 18}" r="1.6" fill="#5aa0dd"/>`;
+    return s;
+  }
+  /* 놀이 시설 받침 (바퀴 칸은 캔버스가 돌린다) */
+  function fun(lv){
+    let s = '';
+    const cx = 24, cy = G - 29, r = 10 + lv * 5;
+    s += shadow(2, 36, 8, 12);
+    s += box(2, G - 3, 36, 8, 6, { front:'#f5d2de', side:'#c2487e', top:'#fae4eb', edge:'#8a2556' });
+    s += L(`M${cx - r * 0.6} ${G - 9}L${cx} ${cy}L${cx + r * 0.6} ${G - 9}`, '#8a2556', 1.6);
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#c2487e" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${r * 0.55}" fill="none" stroke="#e7a3bf" stroke-width=".8"/>`;
+    for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4; s += L(`M${cx} ${cy}L${f(cx + Math.cos(a) * r)} ${f(cy + Math.sin(a) * r)}`, '#e7a3bf', 0.6); }
+    s += `<circle cx="${cx}" cy="${cy}" r="2.4" fill="#e9c46a"/>`;
+    s += Rc(4, G - 15, 6, 6, '#fff') + P([[3, G - 15], [7, G - 19], [11, G - 15]], '#d9532c') + `<text x="7" y="${G - 10.5}" font-size="2.6" font-weight="800" text-anchor="middle" fill="#c2487e" font-family="sans-serif">표</text>`;
+    if (lv >= 3){ s += Rc(31, G - 14, 8, 6, '#fde9b8') + P([[30, G - 14], [35, G - 20], [40, G - 14]], '#3a67c9') + `<circle cx="35" cy="${G - 20.5}" r=".9" fill="#e9c46a"/>`; }
+    return s;
+  }
+  const wrap = body => `<svg xmlns="http://www.w3.org/2000/svg" width="${SPR_W * 4}" height="${SPR_H * 4}" viewBox="0 0 ${SPR_W} ${SPR_H}">${body}</svg>`;
+  const make = body => { const img = new Image(); const o = { img, ok:false, svg:wrap(body) }; img.onload = () => { o.ok = true; }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.svg); return o; };
+  const out = {};
+  out.RESIDENTIAL = [null, make(res(1)), make(res(2)), make(res(3)), make(res(4))];
+  out.COMMERCIAL = [null, make(com(1)), make(com(2)), make(com(3)), make(com(4))];
+  out.INDUSTRIAL = [null, make(ind(1)), make(ind(2)), make(ind(3)), make(ind(4))];
+  out.POWER = [null, make(power(1)), make(power(2)), make(power(2))];
+  out.PUMP = [null, make(pump(1)), make(pump(2)), make(pump(2))];
+  out.ENTERTAIN = [null, make(fun(1)), make(fun(2)), make(fun(3))];
+  return out;
+})();
+
+/* 그리기 */
+const GRASS = ['#93c675','#8bbf6d','#86ba69','#90c372'];
+function drawBox(c, x, y, w, d, h, base, hi, dark, accent){
+  const ry = y - h;
+  c.fillStyle = 'rgba(0,0,0,0.22)'; c.beginPath(); c.moveTo(x + w, y); c.lineTo(x + w + d, y - d); c.lineTo(x + w + d + 5, y - d + 5); c.lineTo(x + w, y + 5); c.fill(); c.fillRect(x + 5, y + 2, w, 4);
+  c.fillStyle = dark; c.beginPath(); c.moveTo(x + w, y); c.lineTo(x + w + d, y - d); c.lineTo(x + w + d, ry - d); c.lineTo(x + w, ry); c.fill();
+  c.fillStyle = base; c.fillRect(x, ry, w, h);
+  c.fillStyle = hi; c.beginPath(); c.moveTo(x, ry); c.lineTo(x + w, ry); c.lineTo(x + w + d, ry - d); c.lineTo(x + d, ry - d); c.fill();
+  c.strokeStyle = dark; c.lineWidth = 1; c.strokeRect(x, ry, w, h);
+  if (accent){ c.fillStyle = accent; c.fillRect(x, y - 2, w, 2); }
+}
+function drawRes(c, x, y, s, lv){
+  const d = 10, h = 15 + lv * 10;
+  if (lv === 1){ drawBox(c, x + 5, y - 5, s - 10, d, 15, '#fbf4e2', '#fbf4e2', '#d9c38a'); c.fillStyle = '#c2553a'; c.beginPath(); c.moveTo(x + 2, y - 20); c.lineTo(x + s / 2 + d / 2, y - 35 - d / 2); c.lineTo(x + s + d - 2, y - 20 - d); c.fill(); c.fillStyle = '#6b4226'; c.fillRect(x + s / 2 - 3, y - 15, 6, 10); c.fillStyle = '#bfe0f5'; c.fillRect(x + 8, y - 17, 6, 6); }
+  else if (lv === 2){ drawBox(c, x + 4, y - 4, s - 8, d, h, '#ece7dc', '#f6f2ea', '#a39b8b', '#4a4136'); c.fillStyle = '#bfe0f5'; for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) c.fillRect(x + 8 + j * 12, y - h + 4 + i * 10, 6, 6); }
+  else { drawBox(c, x + 2, y - 2, s - 4, d, h, '#d6d2c8', '#e8e4da', '#7d776b', '#2c2924'); c.fillStyle = '#9cc4e8'; for (let i = 0; i < 5; i++) c.fillRect(x + 5, y - h + 2 + i * 8, s - 14, 4); }
+}
+function drawCom(c, x, y, s, lv){
+  const d = 8, h = 20 + lv * 12;
+  if (lv === 1){ drawBox(c, x + 4, y - 4, s - 8, d, h, '#cfdcf6', '#e1e9fa', '#6f8fd6', '#2a4a9a'); c.fillStyle = '#e15b3a'; c.fillRect(x + 4, y - 15, s - 8, 5); c.fillStyle = '#fff'; for (let i = 0; i < 4; i++) c.fillRect(x + 6 + i * 7, y - 15, 3, 5); c.fillStyle = '#9db6e8'; c.fillRect(x + 7, y - 9, s - 14, 5); }
+  else if (lv === 2){ drawBox(c, x + 3, y - 3, s - 6, d, h, '#a9c1ef', '#cbd9f5', '#4a6fc4', '#1f3f8f'); c.strokeStyle = '#dce6f8'; c.lineWidth = .6; for (let i = 1; i < 4; i++){ c.beginPath(); c.moveTo(x + 3 + i * ((s - 6) / 4), y - h - 3); c.lineTo(x + 3 + i * ((s - 6) / 4), y - 3); c.stroke(); } for (let i = 1; i < 5; i++){ c.beginPath(); c.moveTo(x + 3, y - h - 3 + i * (h / 5)); c.lineTo(x + s - 3, y - h - 3 + i * (h / 5)); c.stroke(); } }
+  else { drawBox(c, x + 2, y - 2, s - 4, d, h, '#7398e0', '#a2bcef', '#3558aa', '#1e3a80'); c.fillStyle = 'rgba(255,255,255,0.3)'; c.beginPath(); c.moveTo(x + 2, y - h); c.lineTo(x + s - 2, y - h + 20); c.lineTo(x + 2, y - h + 40); c.fill(); if (lv >= 4){ c.fillStyle = '#e15b3a'; c.fillRect(x + s / 2 + 3, y - h - 20, 2, 12); } }
+}
+function drawInd(c, x, y, s, lv){
+  const d = 12, h = 15 + lv * 10;
+  if (lv === 1){ drawBox(c, x + 5, y - 5, s - 10, d, h, '#f2c48d', '#f7d8b2', '#c47a2c', '#7a4416'); c.fillStyle = '#6b4a1e'; c.fillRect(x + 8, y - 10, 8, 8); c.fillRect(x + s - 16, y - 10, 8, 8); }
+  else { drawBox(c, x + 4, y - 4, s - 8, d, h, '#e29a4f', '#eeb57a', '#a85f1f', '#62330f'); c.fillStyle = '#857d72'; c.fillRect(x + s - 15, y - h - 15 - d, 6, 15); c.fillStyle = '#4e4842'; c.fillRect(x + s - 15, y - h - 15 - d, 6, 2); if (lv >= 3){ c.fillStyle = '#857d72'; c.fillRect(x + 10, y - h - 20 - d, 6, 20); c.fillStyle = '#4e4842'; c.fillRect(x + 10, y - h - 20 - d, 6, 2); } }
+}
+function drawPower(c, x, y, s, lv){ const d = 10; drawBox(c, x + 2, y - 2, s - 4, d, 20 + lv * 5, '#a8a49b', '#cfcbc2', '#5c5850', '#2b2824'); c.fillStyle = '#7d786f'; c.beginPath(); c.moveTo(x + 5, y - 25); c.quadraticCurveTo(x + 15, y - 50, x + 25, y - 25); c.lineTo(x + 25 + d / 2, y - 25 - d / 2); c.quadraticCurveTo(x + 15 + d / 2, y - 50 - d / 2, x + 5 + d / 2, y - 25 - d / 2); c.fill(); c.fillStyle = '#5c5850'; c.beginPath(); c.ellipse(x + 15 + d / 4, y - 50 - d / 4, 10, 3, Math.PI / 4, 0, Math.PI * 2); c.fill(); c.fillStyle = '#e0a91c'; c.fillRect(x + 15, y - 15, 10, 5); }
+function drawPump(c, x, y, s, lv){ const d = 8; drawBox(c, x + 4, y - 4, s - 8, d, 15 + lv * 5, '#d5dde6', '#e8edf2', '#6f7f90', '#2f6fb5'); c.fillStyle = '#5aa0dd'; c.beginPath(); c.arc(x + s / 2, y - 25, 6, 0, Math.PI * 2); c.fill(); c.fillStyle = '#2f6fb5'; c.fillRect(x + s / 2 - 2, y - 15, 4, 15); }
+function drawFun(c, x, y, s, lv, tm){ const d = 8; drawBox(c, x + 2, y - 2, s - 4, d, 10, '#f5d2de', '#fae4eb', '#c2487e', '#8a2556'); const r = 10 + lv * 5, cx = x + s / 2 + d / 2, cy = y - 25 - d / 2; c.strokeStyle = '#c2487e'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke(); c.fillStyle = '#e9c46a'; c.beginPath(); c.arc(cx, cy, 3, 0, Math.PI * 2); c.fill(); const rot = reduceMotion ? 0 : tm / 3000; for (let i = 0; i < 8; i++){ const a = rot + i * Math.PI / 4; c.fillStyle = ['#d9532c','#3a67c9','#3f8f4e'][i % 3]; c.fillRect(cx + Math.cos(a) * r - 2, cy + Math.sin(a) * r - 2, 4, 4); } }
+function drawTree(c, px, py, type){ const off = type === 1 ? -5 : (type === 2 ? 5 : 0); c.fillStyle = 'rgba(0,0,0,0.16)'; c.beginPath(); c.ellipse(px + TILE / 2 + off, py + TILE - 5, 8, 4, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = '#6b4226'; c.fillRect(px + TILE / 2 - 2 + off, py + TILE - 15, 4, 10); c.fillStyle = ['#3c9a4f','#2f7f41','#4aad5c'][type] || '#3c9a4f'; c.beginPath(); c.arc(px + TILE / 2 + off, py + TILE - 20, 10, 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(255,255,255,0.15)'; c.beginPath(); c.arc(px + TILE / 2 + off - 3, py + TILE - 24, 4, 0, Math.PI * 2); c.fill(); }
+function drawGondolas(c, cx, cy, r, tm){ const rot = reduceMotion ? 0 : tm / 3000; for (let i = 0; i < 8; i++){ const a = rot + i * Math.PI / 4, gx = cx + Math.cos(a) * r, gy = cy + Math.sin(a) * r; c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(gx - 2.2, gy - 0.5, 4.4, 4); c.fillStyle = ['#d9532c','#3a67c9','#3f8f4e','#e0a91c'][i % 4]; c.fillRect(gx - 2.5, gy - 1, 5, 4); c.fillStyle = '#fff4c2'; c.fillRect(gx - 1.5, gy, 3, 1.2); } }
+function computeEco(){
+  ecoMap = new Float32Array(GW * GH);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const t = S.grid[y][x];
+    let w = 0; if (t.type === T.POWER || t.type === T.PUMP) w = 5; else if (t.type === T.INDUSTRIAL && t.level >= 3) w = 10;
+    if (!w) continue;
+    for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++){ const nx = x + dx, ny = y + dy; if (inG(nx, ny) && Math.abs(dx) + Math.abs(dy) <= 5) ecoMap[ny * GW + nx] += w; } }
+}
+function label(c, text, x, y, color){ c.lineWidth = 3; c.strokeStyle = 'rgba(28,38,51,0.85)'; c.strokeText(text, x, y); c.fillStyle = color; c.fillText(text, x, y); }
+function draw(tm){
+  const c = ctx, z = cam.zoom, dpr = view.dpr;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#27313d'; c.fillRect(0, 0, view.w, view.h);
+  c.setTransform(dpr * z, 0, 0, dpr * z, -cam.x * z * dpr, -cam.y * z * dpr);
+  const sC = Math.max(0, Math.floor(cam.x / TILE) - 1), eC = Math.min(GW, Math.ceil((cam.x + view.w / z) / TILE) + 1);
+  const sR = Math.max(0, Math.floor(cam.y / TILE) - 1), eR = Math.min(GH, Math.ceil((cam.y + view.h / z) / TILE) + 2);
+  c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(6, 8, WW, WH);
+  for (let y = sR; y < eR; y++) for (let x = sC; x < eC; x++){
+    const t = S.grid[y][x], px = x * TILE, py = y * TILE;
+    if (isWet(t)){ c.fillStyle = '#3f7fc0'; c.fillRect(px, py, TILE, TILE); c.fillStyle = 'rgba(255,255,255,0.18)'; const o = reduceMotion ? 0 : Math.floor(tm / 90 + x * 7 + y * 13); c.fillRect(px + (o % 30), py + 10, 10, 2); c.fillRect(px + ((o + 17) % 26), py + 26, 13, 2); }
+    else { c.fillStyle = GRASS[Math.min(3, Math.floor(t.shade * 4))]; c.fillRect(px, py, TILE, TILE); }
+  }
+  c.fillStyle = '#e6d6a6';
+  const wet = (nx, ny) => inG(nx, ny) && isWet(S.grid[ny][nx]);
+  for (let y = sR; y < eR; y++) for (let x = sC; x < eC; x++){
+    if (isWet(S.grid[y][x])) continue; const px = x * TILE, py = y * TILE;
+    if (wet(x, y - 1)) c.fillRect(px, py, TILE, 4); if (wet(x, y + 1)) c.fillRect(px, py + TILE - 4, TILE, 4); if (wet(x - 1, y)) c.fillRect(px, py, 4, TILE); if (wet(x + 1, y)) c.fillRect(px + TILE - 4, py, 4, TILE);
+  }
+  c.strokeStyle = 'rgba(0,0,0,0.045)'; c.lineWidth = 1; c.beginPath();
+  for (let x = sC; x <= eC; x++){ c.moveTo(x * TILE, sR * TILE); c.lineTo(x * TILE, eR * TILE); } for (let y = sR; y <= eR; y++){ c.moveTo(sC * TILE, y * TILE); c.lineTo(eC * TILE, y * TILE); } c.stroke();
+  if (overlay === 'water') drawLines(S.pipes, '#2f6fb5', 4, false);
+  for (let y = sR; y < eR; y++) for (let x = sC; x < eC; x++){
+    const t = S.grid[y][x], px = x * TILE, py = y * TILE;
+    if (isRoad(t)){
+      const br = t.type === T.BRIDGE, cg = congestion.get(`${x},${y}`) || 0;
+      const N = y > 0 && isRoad(S.grid[y - 1][x]), Sd = y < GH - 1 && isRoad(S.grid[y + 1][x]), E = x < GW - 1 && isRoad(S.grid[y][x + 1]), W = x > 0 && isRoad(S.grid[y][x - 1]);
+      if (!(br && t.onWater)){ c.fillStyle = '#cfc8b7'; c.fillRect(px, py, TILE, TILE); }
+      let road = br ? '#5b5850' : '#4f545b'; if (cg >= 3) road = '#c8452a'; else if (cg >= 2) road = '#d98a2b'; else if (overlay === 'traffic' && cg === 1) road = '#5f8a5a';
+      c.fillStyle = road; const m = br ? 3 : 5; c.fillRect(px + m, py + m, TILE - 2 * m, TILE - 2 * m);
+      if (N) c.fillRect(px + m, py, TILE - 2 * m, m); if (Sd) c.fillRect(px + m, py + TILE - m, TILE - 2 * m, m); if (E) c.fillRect(px + TILE - m, py + m, m, TILE - 2 * m); if (W) c.fillRect(px, py + m, m, TILE - 2 * m);
+      c.strokeStyle = '#e9c46a'; c.lineWidth = 1.5; c.setLineDash([5, 5]); c.beginPath(); const h = TILE / 2;
+      if (N){ c.moveTo(px + h, py + h); c.lineTo(px + h, py); } if (Sd){ c.moveTo(px + h, py + h); c.lineTo(px + h, py + TILE); } if (E){ c.moveTo(px + h, py + h); c.lineTo(px + TILE, py + h); } if (W){ c.moveTo(px + h, py + h); c.lineTo(px, py + h); }
+      c.stroke(); c.setLineDash([]);
+      if (br){ c.fillStyle = '#ece6d6'; if (N || Sd){ c.fillRect(px, py, 3, TILE); c.fillRect(px + TILE - 3, py, 3, TILE); } else { c.fillRect(px, py, TILE, 3); c.fillRect(px, py + TILE - 3, TILE, 3); } }
+    } else if (t.isZoned || t.powerSource || t.waterSource || t.type === T.ENTERTAIN){
+      c.fillStyle = '#b8b2a3'; c.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+      if (t.level === 0 && t.isZoned){
+        const col = t.type === T.RESIDENTIAL ? '63,143,78' : (t.type === T.COMMERCIAL ? '58,103,201' : '194,124,14');
+        c.fillStyle = `rgba(${col},0.32)`; c.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+        c.strokeStyle = `rgba(${col},0.95)`; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.strokeRect(px + 5, py + 5, TILE - 10, TILE - 10); c.setLineDash([]);
+        c.fillStyle = `rgba(${col},1)`; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t.type === T.RESIDENTIAL ? '주' : (t.type === T.COMMERCIAL ? '상' : '공'), px + TILE / 2, py + TILE / 2 + 1);
+      }
+    }
+    if (t.hasTree) drawTree(c, px, py, t.treeType);
+  }
+  if (overlay === 'power' || overlay === 'water'){
+    const key = overlay === 'power' ? 'powered' : 'watered';
+    for (let y = sR; y < eR; y++) for (let x = sC; x < eC; x++){ const t = S.grid[y][x];
+      const need = t.isZoned || t.type === T.ENTERTAIN || (overlay === 'power' ? t.powerSource : t.type === T.PUMP); if (!need) continue;
+      c.fillStyle = t[key] ? (overlay === 'power' ? 'rgba(233,196,106,0.6)' : 'rgba(90,160,221,0.6)') : 'rgba(217,83,44,0.55)'; c.fillRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4); }
+  }
+  if (overlay === 'eco'){
+    if (!ecoMap) computeEco();
+    for (let y = sR; y < eR; y++) for (let x = sC; x < eC; x++){ const v = ecoMap[y * GW + x]; if (v > 0 && !isWet(S.grid[y][x])){ c.fillStyle = `rgba(150,80,35,${Math.min(0.55, 0.18 + v / 40)})`; c.fillRect(x * TILE, y * TILE, TILE, TILE); } }
+  }
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  for (let y = sR; y < eR; y++) for (let x = sC; x < eC; x++){
+    const t = S.grid[y][x], px = x * TILE, by = (y + 1) * TILE;
+    if (t.level > 0){
+      const sp = SPR[t.type] && SPR[t.type][Math.min(t.level, SPR[t.type].length - 1)];
+      if (sp && sp.ok){
+        c.drawImage(sp.img, px, by - G, SPR_W, SPR_H);
+        if (t.type === T.ENTERTAIN) drawGondolas(c, px + 24, by - 29, 10 + t.level * 5, tm);
+      } else {
+      if (t.type === T.RESIDENTIAL) drawRes(c, px, by, TILE, t.level); else if (t.type === T.COMMERCIAL) drawCom(c, px, by, TILE, t.level); else if (t.type === T.INDUSTRIAL) drawInd(c, px, by, TILE, t.level);
+      else if (t.type === T.POWER) drawPower(c, px, by, TILE, t.level); else if (t.type === T.PUMP) drawPump(c, px, by, TILE, t.level); else if (t.type === T.ENTERTAIN) drawFun(c, px, by, TILE, t.level, tm);
+      }
+    }
+    const nP = !t.powered && (t.isZoned || t.powerSource || t.type === T.ENTERTAIN), nW = !t.watered && (t.isZoned || t.type === T.PUMP || t.type === T.ENTERTAIN);
+    if (nP || nW){
+      const bounce = reduceMotion ? 0 : Math.sin(tm / 300) * 3; let sp = nP;
+      if (nP && nW) sp = Math.floor(tm / 700) % 2 === 0;
+      const iy = by - 26 + bounce; c.fillStyle = sp ? '#d9532c' : '#2f6fb5'; c.beginPath(); c.arc(px + TILE / 2, iy, 9, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke();
+      c.font = '11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(sp ? '⚡' : '💧', px + TILE / 2, iy + 1); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    }
+  }
+  if (overlay === 'power') drawLines(S.wires, '#c58f10', 2.5, true);
+  for (const car of cars){ c.save(); c.translate(car.x, car.y); c.rotate(car.angle); c.fillStyle = 'rgba(0,0,0,0.2)'; c.fillRect(-5, -2, 12, 6); c.fillStyle = car.color; c.fillRect(-6, -3, 12, 6); c.fillStyle = 'rgba(30,40,50,0.6)'; c.fillRect(-2, -2, 4, 4); c.fillStyle = '#fff4c2'; c.fillRect(5, -2, 1.5, 1.2); c.fillRect(5, 1, 1.5, 1.2); c.restore(); }
+  for (const p of particles){ c.globalAlpha = Math.max(0, p.life); c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, p.size, 0, Math.PI * 2); c.fill(); } c.globalAlpha = 1;
+  c.font = 'bold 15px sans-serif';
+  for (const f of floats){ c.globalAlpha = Math.max(0, f.life); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.strokeText(f.text, f.x, f.y); c.fillStyle = f.color; c.fillText(f.text, f.x, f.y); } c.globalAlpha = 1;
+  const st = tool === 'WIRE' ? wireStart : (tool === 'PIPE' ? pipeStart : null);
+  if (st){ c.fillStyle = tool === 'WIRE' ? 'rgba(197,143,16,0.45)' : 'rgba(47,111,181,0.45)'; c.fillRect(st.x * TILE, st.y * TILE, TILE, TILE); }
+  if (selected){ c.strokeStyle = '#1c2633'; c.lineWidth = 3; c.setLineDash([6, 4]); c.strokeRect(selected.x * TILE + 1.5, selected.y * TILE + 1.5, TILE - 3, TILE - 3); c.setLineDash([]); }
+  if (hover && running){
+    const hx = hover.x * TILE, hy = hover.y * TILE; c.lineWidth = 2;
+    if (st){ c.strokeStyle = tool === 'WIRE' ? '#c58f10' : '#2f6fb5'; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(st.x * TILE + TILE / 2, st.y * TILE + TILE / 2); c.lineTo(hx + TILE / 2, hy + TILE / 2); c.stroke(); c.setLineDash([]); }
+    const cost = COSTS[tool] || 0, bad = tool === 'BULLDOZE' || S.money < cost;
+    c.fillStyle = bad ? 'rgba(217,83,44,0.3)' : 'rgba(255,255,255,0.28)'; c.strokeStyle = bad ? '#d9532c' : '#ffffff';
+    c.fillRect(hx, hy, TILE, TILE); c.strokeRect(hx, hy, TILE, TILE);
+    c.font = 'bold 12px sans-serif';
+    if (cost > 0) label(c, `${cost}만`, hx + TILE + 4, hy + 14, '#fff');
+    if (tool === 'PUMP' && S.grid[hover.y][hover.x].type === T.EMPTY){ const ok = pumpHasWater(hover.x, hover.y); label(c, ok ? '물과 맞닿음 ✓' : '물과 떨어짐 ✕', hx + TILE + 4, hy + 30, ok ? '#bff0d4' : '#ffc6b5'); }
+  }
+}
+function drawLines(list, color, w, sag){
+  const c = ctx;
+  for (const l of list){ const x1 = l.x1 * TILE + TILE / 2, y1 = l.y1 * TILE + TILE / 2, x2 = l.x2 * TILE + TILE / 2, y2 = l.y2 * TILE + TILE / 2;
+    c.strokeStyle = color; c.lineWidth = w; c.beginPath();
+    if (sag){ c.moveTo(x1, y1 - 12); c.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + 10, x2, y2 - 12); c.stroke(); c.fillStyle = '#6b4226'; c.fillRect(x1 - 2, y1 - 16, 4, 16); c.fillRect(x2 - 2, y2 - 16, 4, 16); }
+    else { c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.fillStyle = color; c.beginPath(); c.arc(x1, y1, 4, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(x2, y2, 4, 0, Math.PI * 2); c.fill(); } }
+}
+
+/* 화면 패널 */
+function swatch(color, size){ return `<span class="sw" style="color:${color};width:${size}px;height:${size}px;background:${color}33"></span>`; }
+function buildTools(){
+  const box = $('tools'); box.innerHTML = '';
+  for (const t of TOOLS){
+    if (t.g){ const g = document.createElement('div'); g.className = 'grp'; g.textContent = t.g; box.appendChild(g); continue; }
+    const b = document.createElement('button'); b.className = 'tool'; b.dataset.tool = t.id;
+    const cost = COSTS[t.id]; b.setAttribute('aria-label', `${t.nm}${cost ? ' ' + cost + '만 원' : ''}`);
+    b.innerHTML = `<span class="ic">${t.sw ? swatch(t.sw, 18) : t.ic}</span><span class="nm">${t.nm}</span><span class="ct">${cost ? cost.toLocaleString() + '만' : '무료'}</span>`;
+    b.onclick = () => setTool(t.id); box.appendChild(b);
+  }
+}
+function setTool(id){
+  tool = id; wireStart = pipeStart = null;
+  document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.tool === id));
+  if (id === 'WIRE' || id === 'POWER') setOverlay('power');
+  else if (id === 'PIPE' || id === 'PUMP' || id === 'WATER') setOverlay('water');
+  else if (id === 'TRAFFIC') setOverlay('traffic');
+  else if (overlay === 'power' || overlay === 'water' || overlay === 'traffic') setOverlay(null);
+  const t = TOOL_BY_ID[id], cost = COSTS[id];
+  $('toolcard').innerHTML = `<div class="big">${t.sw ? swatch(t.sw, 24) : t.ic}</div><div class="h">${t.nm}<span>${cost ? cost.toLocaleString() + '만 원' : '무료'}</span></div><div class="how">${t.how}</div><div class="why"><b>왜 필요할까?</b>${t.why}</div><span class="fold">접기</span>`;
+  cv.style.cursor = (id === 'SELECT' || id === 'TRAFFIC') ? 'pointer' : 'crosshair';
+}
+function setOverlay(o){ overlay = o; ecoMap = null; document.querySelectorAll('.ov[data-ov]').forEach(b => b.classList.toggle('on', b.dataset.ov === o)); }
+document.querySelectorAll('.ov[data-ov]').forEach(b => b.onclick = () => setOverlay(overlay === b.dataset.ov ? null : b.dataset.ov));
+function setSpeed(v){ speed = v; document.querySelectorAll('.speed button').forEach(x => x.classList.toggle('on', +x.dataset.sp === v)); }
+document.querySelectorAll('.speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.sp));
+function setTab(id){ currentTab = id; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === id)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + id)); if (id === 'city') $('cityDot').classList.remove('show'); renderPanels(); }
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$('toolcard').onclick = () => $('toolcard').classList.toggle('mini');
+$('sideToggle').onclick =() => $('side').classList.toggle('open');
+$('closeSide').onclick = () => $('side').classList.remove('open');
+
+function updateHUD(){
+  $('hMoney').textContent = fmt(S.money); $('hMoney').style.color = S.money < 0 ? '#ff9a7a' : '';
+  const inc = $('hIncome'); inc.textContent = S.lastLedger ? `지난달 ${fmtSigned(S.lastIncome)}` : '첫 결산 전'; inc.className = 's' + (!S.lastLedger ? '' : S.lastIncome >= 0 ? ' pos' : ' neg');
+  $('hPop').textContent = `${S.population.toLocaleString()}명`; $('hJobs').textContent = `일자리 ${S.jobs.toLocaleString()}`;
+  $('hHap').textContent = `${S.happiness}%`; $('hHapBar').style.width = S.happiness + '%'; $('hHapBar').style.background = S.happiness >= 55 ? '#7fd1a6' : (S.happiness >= 30 ? '#e9c46a' : '#ff9a7a');
+  $('hPow').textContent = `${S.powerUsed}/${S.powerCapacity}`; $('hPowBar').style.width = (S.powerCapacity ? S.powerUsed / S.powerCapacity * 100 : 0) + '%';
+  $('hWat').textContent = `${S.waterUsed}/${S.waterCapacity}`; $('hWatBar').style.width = (S.waterCapacity ? S.waterUsed / S.waterCapacity * 100 : 0) + '%';
+  $('hDate').textContent = `${S.year}년 ${S.month}월`;
+  $('cityName').textContent = S.cityName;
+  document.querySelectorAll('.tool').forEach(b => b.classList.toggle('poor', S.money < (COSTS[b.dataset.tool] || 0)));
+}
+function renderMission(){
+  const el = $('pane-mission'), s = cityStats();
+  const list = MISSIONS.map((m, i) => `<li class="${i < S.mission ? 'done' : (i === S.mission ? 'cur' : '')}"><span class="n">${i < S.mission ? '✓' : i + 1}</span>${m.title}</li>`).join('');
+  const steps = MISSIONS.map((m, i) => `<i class="${i < S.mission ? 'done' : (i === S.mission ? 'cur' : '')}"></i>`).join('');
+  if (S.missionsDone){
+    el.innerHTML = `<div class="mhead"><span class="lv">모든 미션 완료</span><span class="cnt">${MISSIONS.length}/${MISSIONS.length}</span></div><div class="steps">${steps}</div>
+      <h3 class="mtitle">자유 건설</h3><p class="mgoal">이제 ${esc(S.cityName)}를 마음껏 키워 보세요. 인구 500명, 행복도 70%에도 도전해 볼까요?</p>
+      <div class="concept"><b>생각해 보기</b>우리 동네에는 어떤 기반 시설이 있나요? 가까이 있으면 좋은 시설과 조금 떨어져 있으면 좋은 시설을 나눠 보세요.</div>
+      <ul class="mlist">${list}</ul>`;
+    return;
+  }
+  const m = MISSIONS[S.mission], [v, goal] = m.prog(s), pct = Math.min(100, Math.max(0, v) / goal * 100);
+  const sub = m.sub ? `<ul class="subgoals">${m.sub(s).map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${esc(t)}</li>`).join('')}</ul>` : '';
+  el.innerHTML = `<div class="mhead"><span class="lv">미션 ${S.mission + 1}</span><span class="cnt">${S.mission}/${MISSIONS.length} 완료</span></div><div class="steps">${steps}</div>
+    <h3 class="mtitle">${m.title}</h3><p class="mgoal">${m.goal}</p>
+    <div class="pbar"><i style="width:${pct}%"></i></div><div class="pnum">${Math.min(Math.max(0, v), goal)} / ${goal}</div>${sub}
+    <div class="concept"><b>사회 개념</b>${m.concept}</div><div class="hint">${m.hint}</div>
+    <ul class="mlist">${list}</ul>`;
+}
+function dbar(label, v, color){ return `<div class="drow"><span>${label}</span><span class="bar"><i style="width:${v}%;background:${color}"></i></span><span class="pc">${Math.round(v)}</span></div>`; }
+function renderCity(){
+  const el = $('pane-city'), d = S.demand, L = S.lastLedger, hp = S.hapParts;
+  let note = '아직 도시에 아무도 살지 않아요. 집과 일터를 함께 마련해 보세요.';
+  if (S.population || S.jobs){ const top = d.R >= d.C && d.R >= d.I ? 'R' : (d.C >= d.I ? 'C' : 'I');
+    note = top === 'R' ? '일자리에 비해 사는 사람이 적어요. <b>주거 지역</b>을 늘리면 좋아요.' : (top === 'C' ? '사람은 많은데 가게와 회사가 부족해요. <b>상업 지역</b>을 늘려 보세요.' : '일할 곳이 부족해요. <b>공업 지역</b>을 늘려 보세요.'); }
+  const sg = v => `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v))}</span>`;
+  const hap = hp ? `<ul class="hap"><li><span>🛒 가까운 가게 (주민 수에 견준 가게 수)</span>${sg(hp.shop)}</li><li><span>⚡ 전기 공급</span>${sg(hp.power)}</li><li><span>💧 수돗물 공급</span>${sg(hp.water)}</li><li><span>🌳 집 5칸 안에 숲이 없는 집</span>${sg(hp.forest)}</li><li><span>🏭 발전소·정수장·큰 공장과 가까움</span>${sg(hp.nimby)}</li><li><span>🎡 놀이 시설</span>${sg(hp.fun)}</li></ul>`
+    : '<p class="empty">집이 생기면 행복도를 계산해요.</p>';
+  const led = L ? `<table class="ledger"><tr><td>🏠 세금 (주민)</td><td class="up">+${L.tax}</td></tr><tr><td>🚗 가게·공장·놀이 시설 손님</td><td class="up">+${L.trips}</td></tr><tr><td>🛣️ 도로·다리 관리</td><td class="down">−${L.roads}</td></tr><tr><td>🏭 발전소·정수장 운영</td><td class="down">−${L.plants}</td></tr><tr><td>🎡 놀이 시설 운영</td><td class="down">−${L.fun}</td></tr><tr><td>🏢 건물 관리</td><td class="down">−${L.ops}</td></tr><tr class="tot"><td>지난달 합계</td><td class="${L.net >= 0 ? 'up' : 'down'}">${fmtSigned(L.net)}</td></tr></table>`
+    : '<p class="empty">한 달이 지나면 시청 가계부가 나와요.</p>';
+  const feed = S.voices.length ? `<ul class="feed">${S.voices.map(v => `<li class="${v.k}"><small>${esc(v.d)}</small><span>${esc(v.t)}</span></li>`).join('')}</ul>` : '<p class="empty">사람들이 이사 오면 매달 시민의 목소리가 들려요.</p>';
+  let bAll = 0, bP = 0, bW = 0;
+  for (const row of S.grid) for (const t of row) if ((t.isZoned || t.type === T.ENTERTAIN) && t.level > 0){ bAll++; if (t.powered) bP++; if (t.watered) bW++; }
+  const cov = bAll ? `${dbar('⚡ 전기', bP / bAll * 100, '#e0a91c')}${dbar('💧 수돗물', bW / bAll * 100, '#4f93d8')}<div class="dnote">건물 ${bAll}곳 가운데 전기는 ${bP}곳, 수돗물은 ${bW}곳에 들어가요.${bP < bAll || bW < bAll ? ' 발전소·정수장 한 곳은 15만큼만 보낼 수 있어요. 더 짓거나 조사 도구로 눌러 키워 보세요.' : ' 모든 건물에 잘 들어가고 있어요.'}</div>` : '<p class="empty">건물이 생기면 전기와 수돗물이 얼마나 들어가는지 보여 줘요.</p>';
+  el.innerHTML = `<div class="sec"><h4>시민의 목소리<small>매달 새로 들려요</small></h4>${feed}</div>
+    <div class="sec"><h4>기반 시설 공급<small>건물 몇 %에 들어갈까?</small></h4>${cov}</div>
+    <div class="sec"><h4>지역 수요<small>무엇이 더 필요할까?</small></h4>${dbar('🏠 주거', d.R, 'var(--res)')}${dbar('🏬 상업', d.C, 'var(--com)')}${dbar('⚙️ 공업', d.I, 'var(--ind)')}<div class="dnote">${note}</div></div>
+    <div class="sec"><h4>행복도 ${S.happiness}%<small>주민 평균</small></h4>${hap}</div>
+    <div class="sec"><h4>시청 가계부<small>단위: 만 원</small></h4>${led}${L ? '<div class="dnote" style="margin-top:8px">세금은 전기와 수돗물이 모두 들어오는 집에서만 걷혀요.</div>' : ''}</div>`;
+}
+function inspect(x, y){ selected = { x, y }; setTab('inspect'); $('side').classList.add('open'); }
+function renderInspect(){
+  const el = $('pane-inspect');
+  if (!selected){ el.innerHTML = `<p class="empty">🔍 조사 도구를 고른 뒤 지도에서 땅이나 건물을 눌러 보세요.<br>집이 왜 안 지어지는지, 무엇이 부족한지 알려 줘요.</p>`; return; }
+  const { x, y } = selected, t = S.grid[y][x];
+  let name = NAMES[t.type] || '빈 땅'; if (t.type === T.EMPTY && t.hasTree) name = '숲';
+  const lvName = t.isZoned ? (t.level ? `${t.level}단계 건물` : '아직 빈 구역') : (t.level ? `${t.level}단계` : '');
+  const checks = [], kv = []; let extra = '';
+  const ck = (ok, txt, sub) => checks.push(`<li class="${ok ? 'ok' : 'no'}"><span class="m">${ok ? '✓' : '✕'}</span><span>${txt}${sub ? `<small>${sub}</small>` : ''}</span></li>`);
+  if (t.isZoned || t.type === T.ENTERTAIN){
+    const road = hasRoadAccess(x, y);
+    if (t.isZoned) ck(road, '도로와 맞닿아 있어요', road ? '' : '구역 옆 칸에 도로를 깔아 주세요.');
+    ck(t.powered, '전기가 들어와요', t.powered ? '' : '발전소와 구역이 이어져 있거나 전선으로 연결돼야 해요. 발전소 용량이 모자랄 수도 있어요.');
+    ck(t.watered, '수돗물이 나와요', t.watered ? '' : '물과 붙은 정수장에서 구역이 이어지거나 수도관으로 연결돼야 해요.');
+    if (t.isZoned){
+      const d = Math.round(S.demand[t.type.charAt(0)]);
+      if (t.level === 0){
+        if (t.type === T.RESIDENTIAL){ const n = nearWork(x, y); ck(n.ci || n.ent, '가까이에 일터가 있어요', n.ci || n.ent ? '' : '전기·물이 들어오는 상업·공업 건물이 있어야 사람들이 이사 와요.'); }
+        ck(d > 15, `이 지역을 원하는 사람이 있어요 (수요 ${d})`, d > 15 ? '' : '수요가 15보다 커야 해요. 현황 탭에서 수요를 확인해 보세요.');
+      } else if (t.type !== T.RESIDENTIAL && t.level < 4){
+        const req = t.level === 1 ? 20 : (t.level === 2 ? 60 : 120);
+        extra = `<div class="sec"><h4>다음 단계까지<small>손님 ${t.carArrivals}/${req}대</small></h4><div class="pbar"><i style="width:${Math.min(100, t.carArrivals / req * 100)}%"></i></div><div class="dnote">주민의 차가 이곳에 도착할수록 건물이 커져요. 도로로 집과 잘 이어 주세요.${t.level === 1 ? ' 2단계부터는 이곳에서도 차가 나가요.' : ''}</div></div>`;
+      } else if (t.type === T.RESIDENTIAL && t.level < 4) extra = `<div class="dnote" style="margin-bottom:12px">집은 📈 투자로 더 높게 지을 수 있어요.</div>`;
+      if (t.type === T.RESIDENTIAL && t.level > 0) ck(!t.hasNimby, '공기가 깨끗해요', t.hasNimby ? '5칸 안에 발전소·정수장·큰 공장이 있어서 주민이 불편해해요.' : '');
+    }
+    kv.push([t.type === T.RESIDENTIAL ? '사는 사람' : (t.type === T.ENTERTAIN ? '놀이 시설 단계' : '일자리'), t.type === T.ENTERTAIN ? `${t.level}단계` : (t.density ? `${t.density}명` : '-')]);
+  } else if (t.type === T.POWER){
+    kv.push(['만드는 전기', `${t.level === 1 ? 15 : 30}칸분`], ['도시 전체 사용', `${S.powerUsed}/${S.powerCapacity}`]);
+    extra = `<div class="dnote" style="margin-bottom:12px">발전소와 맞닿은 구역부터 이웃 구역으로, 또 전선을 따라 전기가 퍼져요. 큰 건물일수록 전기를 많이 써요.</div>`;
+  } else if (t.type === T.PUMP){
+    const ok = pumpHasWater(x, y); ck(ok, ok ? '강·저수지와 맞닿아 있어요' : '물과 떨어져 있어요', ok ? '' : '정수장은 물 바로 옆(대각선 포함)에 있어야 일해요.');
+    kv.push(['만드는 수돗물', ok ? `${t.level === 1 ? 15 : 30}칸분` : '0'], ['도시 전체 사용', `${S.waterUsed}/${S.waterCapacity}`]);
+  } else if (t.type === T.WATER) extra = `<div class="dnote">강과 저수지 옆에 정수장을 지으면 수돗물을 만들 수 있어요. 건너가려면 🌉 다리를 놓아요.</div>`;
+  else if (isRoad(t)){ const cg = congestion.get(`${x},${y}`) || 0; kv.push(['지금 이 칸의 차', `${cg}대`], ['한 달 관리비', `${t.type === T.BRIDGE ? 2 : 1}만 원`]); extra = `<div class="dnote">차가 3대 이상 몰리면 빨갛게 막혀요. 다른 길을 내면 차들이 나눠 다녀요.</div>`; }
+  else if (t.hasTree) extra = `<div class="dnote">이 숲에서 5칸 안에 있는 집의 주민은 더 행복해요.</div>`;
+  else extra = `<div class="dnote">아무것도 없는 땅이에요. 도구에서 무엇을 지을지 골라 보세요.</div>`;
+  const miss = checks.filter(h => h.startsWith('<li class="no"')).length;
+  let lead = '';
+  if (t.isZoned && t.level === 0) lead = miss ? `<div class="lead no">✕ ${miss}가지가 부족해서 아직 건물이 들어서지 않아요.</div>` : `<div class="lead ok">✓ 조건이 모두 갖춰졌어요. 곧 건물이 들어설 거예요.</div>`;
+  else if (miss && (t.isZoned || t.type === T.ENTERTAIN || t.type === T.PUMP)) lead = `<div class="lead no">✕ ${miss}가지 문제가 있어요. 아래를 살펴보세요.</div>`;
+  let up = '';
+  const canUp = [T.POWER, T.PUMP, T.ENTERTAIN].includes(t.type) && t.level < 3 && (t.type === T.ENTERTAIN || t.level === 1);
+  if (canUp){ const cost = t.type === T.ENTERTAIN ? 500 : 1000; up = `<button class="btn teal" id="upBtn">시설 키우기 (${cost.toLocaleString()}만 원)</button>`; }
+  el.innerHTML = `<h3 class="itl">${name}</h3><div class="isub">${lvName ? lvName + ' · ' : ''}가로 ${x + 1}, 세로 ${y + 1}</div>${lead}
+    ${checks.length ? `<ul class="checks">${checks.join('')}</ul>` : ''}${kv.length ? `<dl class="ikv">${kv.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}${extra}${up}`;
+  const ub = $('upBtn'); if (ub) ub.onclick = () => { const cost = t.type === T.ENTERTAIN ? 500 : 1000; if (spend(cost, x * TILE, y * TILE)){ t.level++; refreshNetworks(); updateDemands(); changed(); toast('시설을 키웠어요!', 'ok'); } };
+}
+function renderPanels(){ updateHUD(); if (currentTab === 'mission') renderMission(); else if (currentTab === 'city') renderCity(); else renderInspect(); }
+let renderQueued = false; function renderSoon(){ if (renderQueued) return; renderQueued = true; requestAnimationFrame(() => { renderQueued = false; renderPanels(); }); }
+
+/* 메뉴 */
+$('menuBtn').onclick = () => { const d = readSave(); $('saveInfo').textContent = d ? `도시는 이 기기에 저절로 저장돼요. 마지막 저장: ${new Date(d.t).toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' })}` : '도시는 이 기기에 저절로 저장돼요.'; $('menuModal').classList.remove('hide'); };
+$('mClose').onclick = () => $('menuModal').classList.add('hide');
+$('mSave').onclick = () => { save(false); $('menuModal').classList.add('hide'); };
+$('mHelp').onclick = () => { $('menuModal').classList.add('hide'); save(true); openStart(); };
+$('mReset').onclick = () => { $('menuModal').classList.add('hide'); $('confirmModal').classList.remove('hide'); };
+$('cNo').onclick = () => $('confirmModal').classList.add('hide');
+$('cYes').onclick = () => { $('confirmModal').classList.add('hide'); try { localStorage.removeItem(SAVE_KEY); } catch (e){} openStart(true); };
+$('certOk').onclick = () => { $('certModal').classList.add('hide'); renderPanels(); };
+
+/* 시작 화면 */
+function openStart(fresh){
+  const d = fresh ? null : readSave();
+  $('contBtn').style.display = d ? '' : 'none'; if (d) $('contBtn').textContent = `이어서 하기 · ${d.cityName} ${d.year}년 ${d.month}월`;
+  $('nameIn').value = ''; $('startModal').classList.remove('hide'); running = false; drawArt();
+}
+$('newBtn').onclick = () => { startNew($('nameIn').value); begin(); toast(`${S.cityName}의 첫 시장이 되었어요!`, 'ok'); };
+$('contBtn').onclick = () => { const d = readSave(); if (d){ load(d); clampCam(); begin(); toast('지난번 도시를 불러왔어요.', 'ok'); } };
+$('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('newBtn').click(); });
+function begin(){ $('startModal').classList.add('hide'); running = true; setTool(tool); renderPanels(); }
+function drawArt(){
+  const a = $('artCv'), r = a.getBoundingClientRect(); if (!r.width) return;
+  const all = Object.values(SPR).flat().filter(Boolean);
+  if (!all.every(o => o.ok)){ clearTimeout(drawArt.tm); drawArt.tm = setTimeout(drawArt, 80); return; }
+  const dp = Math.min(devicePixelRatio || 1, 2); a.width = r.width * dp; a.height = r.height * dp;
+  const c = a.getContext('2d'); c.setTransform(dp, 0, 0, dp, 0, 0); c.fillStyle = '#27313d'; c.fillRect(0, 0, r.width, r.height);
+  const R = rng(42), s = 30, k = s / TILE, cols = Math.ceil(r.width / s) + 1, rows = Math.ceil(r.height / s) + 3;
+  const riverX = y => cols * 0.74 + Math.sin(y / 3) * 1.3;
+  const kinds = [['RESIDENTIAL',1],['RESIDENTIAL',2],['RESIDENTIAL',3],['RESIDENTIAL',4],['COMMERCIAL',1],['COMMERCIAL',2],['COMMERCIAL',3],['COMMERCIAL',4],['RESIDENTIAL',1],['INDUSTRIAL',2]];
+  const cell = [];
+  for (let y = 0; y < rows; y++){ cell.push([]); for (let x = 0; x < cols; x++){
+    const w = Math.abs(x - riverX(y)) < 1.2, road = !w && (y % 4 === 2 || x === 3 || x === 8), v = R();
+    cell[y].push({ w, road, v });
+    c.fillStyle = w ? '#3f7fc0' : (road ? '#cfc8b7' : GRASS[Math.floor(v * 4)]); c.fillRect(x * s, y * s, s, s);
+    if (road){ c.fillStyle = '#4f545b'; c.fillRect(x * s + 3, y * s + 3, s - 6, s - 6); }
+  } }
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++){
+    const q = cell[y][x]; if (q.w || q.road) continue;
+    if (x < riverX(y) - 2 && q.v > 0.32){ const [ty, lv] = kinds[Math.floor(q.v * 997) % kinds.length]; c.drawImage(SPR[ty][lv].img, x * s, (y + 1) * s - G * k, SPR_W * k, SPR_H * k); }
+    else if (q.v < 0.25 || x > riverX(y) + 1) drawTreeArt(c, x * s, y * s, s, q.v);
+  }
+  const g = c.createLinearGradient(0, r.height * .45, 0, r.height); g.addColorStop(0, 'rgba(28,38,51,0)'); g.addColorStop(1, 'rgba(28,38,51,.88)'); c.fillStyle = g; c.fillRect(0, 0, r.width, r.height);
+}
+function drawTreeArt(c, x, y, s, v){ if (v > 0.6) return; c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(x + s / 2, y + s - 4, 6, 3, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = ['#3c9a4f','#2f7f41','#4aad5c'][Math.floor(v * 30) % 3]; c.beginPath(); c.arc(x + s / 2, y + s - 13, 7, 0, Math.PI * 2); c.fill(); }
+
+/* 반복 */
+function frame(now){
+  const dt = Math.min(250, now - (lastFrame || now)); lastFrame = now;
+  if (running && speed > 0){ stepAcc += dt * speed; let n = 0; while (stepAcc >= STEP_MS && n < 24){ step(); stepAcc -= STEP_MS; n++; } if (n >= 24) stepAcc = 0; }
+  const k = dt / STEP_MS;
+  for (let i = particles.length - 1; i >= 0; i--){ const p = particles[i]; p.x += p.vx * k; p.y += p.vy * k; p.life -= 0.02 * k; if (p.life <= 0) particles.splice(i, 1); }
+  for (let i = floats.length - 1; i >= 0; i--){ const f = floats[i]; f.y -= 0.5 * k; f.life -= 0.02 * k; if (f.life <= 0) floats.splice(i, 1); }
+  if (running) $('hDayBar').style.width = (S.dayCounter / 30 * 100) + '%';
+  if (running && dirty && now - lastSaveT > 8000) save(true);
+  if (S.grid.length) draw(now);
+  requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && running) save(true); });
+window.addEventListener('pagehide', () => { if (running) save(true); });
+window.addEventListener('resize', () => { resize(); drawArt(); });
+
+buildTools(); makeMap(3); resize(); homeCam(); refreshNetworks(); updateDemands(); setTool('SELECT'); renderPanels(); openStart();
+requestAnimationFrame(frame);
+function clearFx(){ floats.length = 0; particles.length = 0; $('toasts').innerHTML = ''; document.querySelectorAll('.reward').forEach(e => e.remove()); }
+window.__city = { clearFx, S, cam, get cars(){ return cars; }, setTool, applyTool, inspect, setTab, setOverlay, setSpeed, save, startNew, begin, simTick, step, checkMission, renderPanels, homeCam, zoomAt, resize, showCert, monthlyVoice, updateDemands, refreshNetworks, calculatePopulation };
+</script>
 </body>
 </html>
