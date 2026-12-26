@@ -462,7 +462,7 @@ const WRONG=['땡! 역시 평균 40점의 반이구나!','틀렸지롱~ 교과�
 const MEMORIES=['말뚝이의 목소리가 들린다. "얼쑤! 기운 내시오!"','정약용의 목소리가 들린다. "배운 것은 쓸모가 있소!"','흥선대원군의 목소리가 들린다. "끝까지 버텨라!"','태조 이성계의 목소리가 들린다. "과녁을 똑바로 보아라!"','세종대왕의 목소리가 들린다. "배운 것을 믿거라!"','이순신의 목소리가 들린다. "죽고자 하면 살 것이다!"','원시인의 목소리가 들린다. "우가! 힘내!"','단군왕검의 목소리가 들린다. "널리 이롭게 하라!"','광개토 대왕의 목소리가 들린다. "더 넓게! 더 멀리!"','근초고왕의 목소리가 들린다. "바다 건너까지 뻗어라!"','선덕 여왕의 목소리가 들린다. "별을 보아라. 길이 보일 것이다."','대조영의 목소리가 들린다. "고구려의 기상을 잊지 마라!"','왕건의 목소리가 들린다. "하나로 모아라!"','강감찬의 목소리가 들린다. "귀주에서처럼, 끝까지!"'];
 const BOSSES=[
 {id:'caveman',fig:'caveman',name:'원시인',era:'제1장 · 선사시대',eraSub:'구석기와 신석기',hp:90,atk:2,k:0.85,qs:range(1,10),special:'tutorial',pitch:0.8,ask:'우가? 이거 알아?',
- intro:['우가! 안녕? 나는 원시인이야!','너 5학년 4반이지? 평균 40점... 동굴까지 소문 다 났어.','여긴 처음이구나? 그 먹물 방울이 바로 너야. 두루마리 밖으로 번지지 않게 조심해!'],
+ intro:['우가! 안녕? 나는 원시인이야!','너희 반 평균이 40점이라며? 동굴까지 소문 다 났어.','여긴 처음이구나? 그 먹물 방울이 바로 너야. 두루마리 밖으로 번지지 않게 조심해!'],
  retry:'우가! 또 왔어? 이번엔 뗀석기 제대로 보여 줄게!',
  flavor:['원시인이 주먹도끼를 갈고 있다.','동굴 냄새가 솔솔 풍긴다.','원시인이 불 피우는 법을 자랑하고 싶어 한다.','원시인이 막집을 다시 짓고 있다.'],
  taunt:['우가! 뗀석기 맛 좀 봐라!','동굴 기차 출발~!','불이다! 불을 찾았다!','고인돌 감옥이다!'],
@@ -583,7 +583,7 @@ const BOSSES=[
  spare:['칼을 거두겠다. 너희는 이미 싸워야 할 이유를 알고 있구나.','가라. 전쟁이 끝난 마을에서 놀이판이 벌어지고 있다.'],
  pats:['turtleShip','hakikjin','myeongnyang','cannonVolley']},
 {id:'maltugi',fig:'maltugi',name:'말뚝이',era:'제12장 · 조선 후기 서민 문화',eraSub:'탈놀이 · 풍속화 · 판소리',hp:265,atk:5,k:1.2,qs:range(111,120),pitch:1.2,ask:'얼쑤! 이 말뚝이 문제 한번 받아 보시오!',
- intro:['얼쑤! 쉬이~ 물렀거라! 말뚝이 납신다!','양반 나리들 흉보는 게 내 특기인데...','오늘은 5학년 4반 시험지를 흉볼 차례로구먼! 평균 40점! 얼쑤!'],
+ intro:['얼쑤! 쉬이~ 물렀거라! 말뚝이 납신다!','양반 나리들 흉보는 게 내 특기인데...','오늘은 너희 반 시험지를 흉볼 차례로구먼! 평균 40점! 얼쑤!'],
  retry:'또 왔구먼! 놀이판은 몇 번이고 다시 벌어지는 법이지!',
  flavor:['말뚝이가 한삼 소매를 휘휘 돌린다.','어디선가 판소리 북소리가 들린다. 둥, 둥딱!','김홍도의 그림 속 씨름꾼들이 힘을 겨룬다.','구경꾼들이 "얼쑤!" 하고 추임새를 넣는다.'],
  taunt:['탈춤 한마당, 시작이오!','한삼 소매 휘날린다~','씨름판이다, 붙어라!','북장단에 맞춰 피해 보시오!','까치호랑이 납신다!'],
@@ -618,7 +618,7 @@ const BOSSES=[
 {id:'thief',fig:'thief',name:'시간 도둑',era:'최종장 · 시간의 틈',eraSub:'뒤섞인 시대 순서를 되찾아라',hp:310,talkGain:20,ask:'시간에 대해 묻겠다.',
  talk:['...대화라고? 시간 도둑에게?','너희가 공부한 시간이... 나를 밀어낸다.','그만... 그런 눈으로 보지 마라.','...시간은 원래 주인에게 돌아가는 법이지.','...따뜻하군. 너희가 쌓은 시간은.'],
  spare:['...졌다. 훔친 시간을 돌려주마.','너희가 쌓은 시간... 소중히 써라.'],atk:4,k:1.15,qs:ALLQ,music:'final',special:'breakTalk',pitch:0.55,
- intro:['...왔구나, 5학년 4반.','나는 시간 도둑. 너희가 공부하지 않은 시간을 먹고 자랐지.','평균 40점... 아주 배부르더군.','대화로 풀자고? 미안하지만...'],
+ intro:['...왔구나, 너희 반.','나는 시간 도둑. 너희가 공부하지 않은 시간을 먹고 자랐지.','평균 40점... 아주 배부르더군.','대화로 풀자고? 미안하지만...'],
  retry:'다시 왔나. 시간은 되돌릴 수 없다고 했을 텐데.',
  flavor:['시간 도둑이 너를 가로막는다.','시곗바늘 소리가 째깍째깍 울린다.','시대의 순서가 뒤섞여 소용돌이친다.','시간 도둑이 훔친 시간을 세고 있다.'],
  taunt:['째깍, 째깍...','시간을 멈춰 주마!','모든 시대를 뒤섞어 주마!','시곗바늘에 베여라!','되감기다!'],
@@ -630,7 +630,7 @@ const BOSSES=[
 ];
 let GRADER_INTRO;
 const GRADER={id:'grader',fig:'grader',name:'진혁쌤',era:'진짜 최종장 · 재시험',eraSub:'채점은 아직 끝나지 않았다',hp:380,atk:5,k:1.3,hquiz:true,steal:true,examTurns:12,qs:ALLQ,music:'exam',partial:true,pitch:1.1,ask:'서술형이다. 말로 설명해 봐.',
- intro:['어이, 5학년 4반.','역사 인물들을 전부 이겼다며? 축하해. 진심이야.','근데 말이야. 평균 40점이라는 기록은 아직 내 채점표에 남아 있거든.','난 진혁쌤. 틀린 건 그냥 못 넘어가는 성격이지.','그럼... 재시험 시작한다. 연필 굴리기는 금지야.'],
+ intro:['어이, 우리 반.','역사 인물들을 전부 이겼다며? 축하해. 진심이야.','근데 말이야. 평균 40점이라는 기록은 아직 내 채점표에 남아 있거든.','난 진혁쌤. 틀린 건 그냥 못 넘어가는 성격이지.','그럼... 재시험 시작한다. 연필 굴리기는 금지야.'],
  retry:'또 왔네. 재재시험이야. 괜찮아, 난 시간 많거든.',
  flavor:['진혁쌤이 빨간 펜 뚜껑을 딸깍거린다.','진혁쌤이 안경을 고쳐 쓴다.','채점표에 40이라는 숫자가 보인다.','진혁쌤이 하품을 한다. "다음 문제."'],
  taunt:['자, 1번 문제. 정답 칸으로 가.','빗금 친다~','파란 줄은 가만히, 주황 줄은 움직이고. 시험 범위야.','빨간 펜 나간다.','중력도 시험 범위다.','이번 문제, 배점 높다.','동그라미 받을 자신 있어?','기말고사 모드.'],
@@ -1495,7 +1495,7 @@ async function breakTalk(B,first){
 async function gameOver(){
   const h=G.heart; G.go={x:h.x,y:h.y,t:0}; G.scene='gameover'; G.showUI=false; playSong('gameover'); SFX.crack();
   await sleep(1.3); SFX.dust(); await sleep(0.9);
-  const lines=mkText(['평균 40점으로 끝낼 순 없어...!','5학년 4반, 다시 일어나!'],{star:false,font:`22px ${FK}`,w:460});
+  const lines=mkText(['평균 40점으로 끝낼 순 없어...!','우리 반, 다시 일어나!'],{star:false,font:`22px ${FK}`,w:460});
   const ui={type:'gotext',lines,shown:0,len:totalLen(lines),speed:22,pitch:0.6};
   ui.onKey=k=>{ if(k==='ok'||k==='tap'){ if(ui.shown<ui.len)ui.shown=ui.len; else ui.done(); } };
   await waitUI(ui); G.go=null;
@@ -1507,19 +1507,19 @@ async function eraCard(def){ G.scene='era'; G.boss=null; G.showUI=false; G.era={
 /* ===================== 이야기 ===================== */
 const INTRO=[
   ['class','아주 먼 옛날...\n은 아니고, 2026년 가을.'],
-  ['class','5학년 4반에는 용감한(?) 학생들이 살고 있었다.'],
+  ['class','우리 반에는 용감한(?) 학생들이 살고 있었다.'],
   ['test','어느 날, 그들은 사회 1단원 역사 시험을 보았다.'],
   ['test','결과는...\n반 평균 40점.'],
   ['confused','"선사시대가 뭐예요?"\n"선생님이 사시던 시대!"\n"고인돌은... 고인 돌!"'],
   ['figures','이 소식을 들은 역사 속 인물들은 크게 분노했다.'],
   ['figures','"이 아이들... 우리가 직접 가르쳐야겠다."'],
-  ['vortex','그렇게 5학년 4반은 역사 두루마리 속으로 빨려 들어갔다.'],
+  ['vortex','그렇게 우리 반은 역사 두루마리 속으로 빨려 들어갔다.'],
   ['fall','평균 40점의 오명을 씻을 수 있을까...?'],
 ];
 const ENDING=[
   ['timeline','시간 도둑이 사라지자, 뒤섞였던 시대들이 제자리를 찾았다.'],
   ['timeline','선사시대 → 고조선 → 삼국 → 남북국 → 후삼국 → 고려 → 조선 → 조선 후기.'],
-  ['home','5학년 4반은 무사히 두루마리 밖, 교실로 돌아왔다.'],
+  ['home','우리 반은 무사히 두루마리 밖, 교실로 돌아왔다.'],
   ['home','그리고 다음 시험의 평균 점수는...\n아직 아무도 모른다.'],
   ['watch','...그런데, 누군가 빨간 펜을 들고 지켜보고 있다.'],
 ];
@@ -1540,8 +1540,8 @@ function setupFinal(run){
   GRADER.hp=paci?200:380; G.allies=run.spared.slice(); G.lives=geno?0:run.spared.length; G.atkMul=1+0.05*run.killed.length;
   G.allyFlavor=G.allies.map(n=>`${n}의 가호가 너를 감싸고 있다.`);
   G.route=paci?'pacifist':geno?'genocide':'neutral';
-  GRADER.intro=paci?['어이, 5학년 4반.','너희... 아무도 때리지 않았더라. 전부 말로 설득했지.','솔직히 감동했어. 그래서 이번 시험은 조금 쉽게 낼게.','...조금만. 재시험 시작한다.']
-   :geno?['어이, 5학년 4반.','전부 쓰러뜨렸더라. 공격 점수는 만점이네.','근데 도덕 점수는... 빵점이야.','도와줄 친구도 이제 없지? 그럼 재시험 시작한다.']
+  GRADER.intro=paci?['어이, 우리 반.','너희... 아무도 때리지 않았더라. 전부 말로 설득했지.','솔직히 감동했어. 그래서 이번 시험은 조금 쉽게 낼게.','...조금만. 재시험 시작한다.']
+   :geno?['어이, 우리 반.','전부 쓰러뜨렸더라. 공격 점수는 만점이네.','근데 도덕 점수는... 빵점이야.','도와줄 친구도 이제 없지? 그럼 재시험 시작한다.']
    :GRADER_INTRO;
 }
 async function runFrom(start){
@@ -1571,7 +1571,7 @@ async function hiddenRun(intercept){
   SAVE.hidden=true; SAVE.best=Math.max(SAVE.best||0,pct); persist();
   const rt=G.route==='pacifist'?'설득 루트: 아무도 해치지 않고 끝까지 왔다.':G.route==='genocide'?'정면 승부 루트: 모두 쓰러뜨리고 혼자 이겨 냈다.':'보통 루트: 싸우기도 하고, 설득하기도 했다.';
   G.lives=0;
-  await narration([['home','재시험 결과가 나왔다.'],['home',rt],['home',`이번 여정의 정답률: ${pct}%`],['home',pct>=40?`5학년 4반 평균 40점? 이제는 ${pct}점이다!`:'...다음엔 꼭 40점을 넘어 보자!'],['class','진혁쌤은 빨간 펜을 내려놓고 조용히 웃었다.\n"다음 시험 때 또 보자고."']],'ending');
+  await narration([['home','재시험 결과가 나왔다.'],['home',rt],['home',`이번 여정의 정답률: ${pct}%`],['home',pct>=40?`우리 반 평균 40점? 이제는 ${pct}점이다!`:'...다음엔 꼭 40점을 넘어 보자!'],['class','진혁쌤은 빨간 펜을 내려놓고 조용히 웃었다.\n"다음 시험 때 또 보자고."']],'ending');
 }
 async function resultCard(title,lines){ const pct=G.stats.t?Math.round(G.stats.c/G.stats.t*100):0;
   G.scene='result'; G.showUI=false; G.boss=null; playSong('title');
@@ -1751,14 +1751,14 @@ function drawBubble(ui){
 function drawHUD(){
   ctx.textBaseline='middle'; ctx.textAlign='left';
   // 이름 패(작은 한지 꼬리표) + 단계 + 붓 획 기력 막대
-  ctx.fillStyle=PAPER2; ctx.beginPath(); ctx.roundRect?ctx.roundRect(32,401,84,24,3):ctx.rect(32,401,84,24); ctx.fill();
-  ctx.font=`bold 15px ${FK}`; ctx.fillStyle=INKC; ctx.fillText('5-4 학생',42,413);
-  ctx.font=`15px ${FP}`; ctx.fillStyle=GOLD; ctx.fillText(G.lv+'단계',126,414);
-  ctx.font=`bold 13px ${FK}`; ctx.fillStyle=CW; ctx.fillText('기력',182,413);
-  const bw=118, bx=216, by=405; ctx.fillStyle='#3a2a22'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,by,bw,16,8):ctx.rect(bx,by,bw,16); ctx.fill();
+  ctx.fillStyle=PAPER2; ctx.beginPath(); ctx.roundRect?ctx.roundRect(32,401,100,24,3):ctx.rect(32,401,100,24); ctx.fill();
+  ctx.font=`bold 15px ${FK}`; ctx.fillStyle=INKC; ctx.fillText('우리 반 학생',41,413);
+  ctx.font=`15px ${FP}`; ctx.fillStyle=GOLD; ctx.fillText(G.lv+'단계',142,414);
+  ctx.font=`bold 13px ${FK}`; ctx.fillStyle=CW; ctx.fillText('기력',196,413);
+  const bw=112, bx=228, by=405; ctx.fillStyle='#3a2a22'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,by,bw,16,8):ctx.rect(bx,by,bw,16); ctx.fill();
   const fw=Math.max(0,bw*G.hp/G.maxhp); if(fw>0){ const gg=ctx.createLinearGradient(bx,0,bx+bw,0); gg.addColorStop(0,'#3fae8c'); gg.addColorStop(1,JADE); ctx.fillStyle=gg; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,by,fw,16,8):ctx.rect(bx,by,fw,16); ctx.fill(); }
   ctx.fillStyle=CW; ctx.font=`15px ${FP}`; ctx.fillText(`${G.hp} / ${G.maxhp}`,bx+bw+10,414);
-  if(G.lives>0){ ctx.textAlign='left'; ctx.font=`bold 14px ${FK}`; ctx.fillStyle=CB; ctx.fillText(`가호 ×${G.lives}`,420,413); }
+  if(G.lives>0){ ctx.textAlign='left'; ctx.font=`bold 14px ${FK}`; ctx.fillStyle=CB; ctx.fillText(`가호 ×${G.lives}`,428,413); }
   { const B=G.boss; if(B&&B.examLeft!==undefined&&!B.hidden){ ctx.textAlign='right'; ctx.font=`bold 14px ${FK}`; ctx.fillStyle=CY; ctx.fillText(`남은 시험 ${B.examLeft}턴`,604,413); } }
   const B=G.boss; if(B&&B.spare>0&&!B.hidden){ ctx.textAlign='right'; ctx.font=`bold 14px ${FK}`; ctx.fillStyle=CY; ctx.fillText(`설득 ${B.spare}%`,604,413); }
 }
@@ -1909,11 +1909,11 @@ function drawBattle(){
 /* ----- 이야기 장면 ----- */
 const SEP='#ece0c4',INK='#2b2118',PAPER='#cdb88f';
 const SCENES={
-  class(t){ ctx.fillStyle=INK; ctx.fillRect(70,16,260,76); ctx.fillStyle=SEP; ctx.font=`bold 30px ${FK}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('5-4',200,44); ctx.font=`bold 13px ${FK}`; ctx.fillText('사회: 선사 ~ 조선',200,76);
+  class(t){ ctx.fillStyle=INK; ctx.fillRect(70,16,260,76); ctx.fillStyle=SEP; ctx.font=`bold 30px ${FK}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('우리 반',200,44); ctx.font=`bold 13px ${FK}`; ctx.fillText('사회: 선사 ~ 조선',200,76);
     for(let r=0;r<2;r++)for(let c=0;c<5;c++){ const x=46+c*66,y=140+r*48, sleepy=c===3&&r===1; ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(x+18,y-8+(sleepy?6:Math.sin(t*3+c)*1),10,0,7); ctx.fill(); ctx.fillRect(x,y+4,36,10); ctx.fillRect(x+4,y+14,4,14); ctx.fillRect(x+28,y+14,4,14); }
     ctx.fillStyle=INK; ctx.font=`bold 15px ${FK}`; ctx.fillText('Zzz',46+3*66+44,170+Math.sin(t*2)*3); },
   test(t){ ctx.save(); ctx.translate(200,118); ctx.rotate(-0.06); ctx.fillStyle=PAPER; ctx.fillRect(-100,-104,200,208); ctx.fillStyle=INK; ctx.font=`bold 14px ${FK}`; ctx.textAlign='left'; ctx.textBaseline='middle';
-    ctx.fillText('사회 1단원 평가',-86,-86); ctx.fillText('5학년 4반',-86,-66);
+    ctx.fillText('사회 1단원 평가',-86,-86); ctx.fillText('우리 반',-86,-66);
     const rows=['1. 고인 돌','2. 단군왕 검','3. 선생님이 사시던 시대','4. ???','5. 빗살 무늬 토끼'];
     rows.forEach((r,i)=>{ ctx.font=`13px ${FK}`; ctx.fillText(r,-86,-36+i*24); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(60,-42+i*24); ctx.lineTo(72,-30+i*24); ctx.moveTo(72,-42+i*24); ctx.lineTo(60,-30+i*24); ctx.stroke(); });
     const p=Math.min(1,t/0.8); ctx.font=`bold ${Math.round(48+20*(1-p))}px ${FK}`; ctx.textAlign='center'; ctx.fillText('40',56,-78); ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(56,-78,34,24,0.1,0,Math.PI*2*p); ctx.stroke(); ctx.restore(); },
@@ -1953,7 +1953,7 @@ function drawTitle(){ const ui=G.ui;
   ctx.strokeStyle='rgba(120,90,50,0.35)'; ctx.lineWidth=1; for(let i=1;i<6;i++){ ctx.beginPath(); ctx.moveTo(sx+8,sy+i*sh/6); ctx.lineTo(sx+sw-8,sy+i*sh/6+2); ctx.stroke(); }
   for(const rx of [sx-8,sx+sw+8]){ const rg=ctx.createLinearGradient(rx-9,0,rx+9,0); rg.addColorStop(0,'#4a2e17'); rg.addColorStop(0.5,'#a5733f'); rg.addColorStop(1,'#3b2412'); ctx.fillStyle=rg; ctx.fillRect(rx-9,sy-10,18,sh+20); ctx.fillStyle=GOLD; ctx.fillRect(rx-11,sy-18,22,9); ctx.fillRect(rx-11,sy+sh+9,22,9); }
   ctx.font=`56px ${FP}`; ctx.fillStyle=INKC; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(GAME_NAME,320,sy+64);
-  ctx.save(); ctx.translate(sx+sw-32,sy+112); ctx.rotate(-0.08); ctx.fillStyle=SEAL; ctx.fillRect(-20,-20,40,40); ctx.fillStyle=PAPER2; ctx.font=`bold 13px ${FK}`; ctx.fillText('5-4',0,-6); ctx.fillText('사회',0,9); ctx.restore();
+  ctx.save(); ctx.translate(sx+sw-32,sy+112); ctx.rotate(-0.08); ctx.fillStyle=SEAL; ctx.fillRect(-20,-20,40,40); ctx.fillStyle=PAPER2; ctx.font=`bold 13px ${FK}`; ctx.fillText('우리',0,-6); ctx.fillText('반',0,9); ctx.restore();
   ctx.font=`bold 13px ${FK}`; ctx.fillStyle='#6b5a44'; ctx.fillText(GAME_SUB,300,sy+116);
   ctx.font=`bold 14px ${FK}`; ctx.fillStyle='#9a917f'; ctx.fillText('5학년 사회 · 선사시대부터 조선까지',320,206);
   if(!ui||ui.type!=='title')return; ui.rects=[];
