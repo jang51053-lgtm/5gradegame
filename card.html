@@ -1,1242 +1,1608 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>수(數)들의 전쟁: 심연의 규칙 v1.8</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --parchment: #d4b483;
-            --ink: #1a1a1a;
-            --blood: #8a0303;
-            --magic: #6b21a8;
-            --forest-dark: #050801;
-            --glow-gold: rgba(212, 180, 131, 0.4);
-            --star-brown: #4a2e1b;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>수(數)들의 전쟁: 약수와 배수의 탑 v2.0</title>
+<style>
+:root{
+  --night:#0c0f22; --night2:#141a38; --night3:#1d2550;
+  --parch:#efdcb2; --parch2:#dcc08a; --parch3:#b8945a; --ink:#2a1d10;
+  --gold:#f4c55c; --gold2:#ffdf8f; --teal:#59d2c3; --violet:#a98bff; --violet2:#6a4fd8;
+  --crimson:#ef5f66; --foe:#3b1626; --foe2:#5a2034;
+  --text:#f4ecd8; --muted:#b9b3c9; --line:rgba(239,220,178,.18);
+  --ok:#6fe0a0; --bad:#ff7b7b;
+  --vh:1vh; --side:300px;
+  --cw:96px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--text);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.38}
+.serif{font-family:"Nanum Myeongjo","AppleMyungjo","Batang","Noto Serif KR",serif}
+.num-font{font-variant-numeric:tabular-nums;font-family:"Georgia","Times New Roman","Nanum Myeongjo",serif}
+#app{position:fixed;inset:0;height:calc(var(--vh)*100);
+  background:
+   radial-gradient(1200px 600px at 50% -10%,rgba(112,92,220,.28),transparent 60%),
+   radial-gradient(900px 500px at 50% 115%,rgba(244,197,92,.14),transparent 60%),
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Ccircle cx='22' cy='22' r='1.1' fill='%23efdcb2' fill-opacity='.10'/%3E%3C/svg%3E"),
+   linear-gradient(180deg,#0e1230,#0a0c1c 70%)}
+.screen{position:absolute;inset:0;display:none}
+.screen.active{display:flex}
 
-        body {
-            font-family: 'Courier Prime', 'Noto Sans KR', monospace;
-            background-color: var(--forest-dark);
-            color: var(--parchment);
-            overflow: hidden;
-            touch-action: manipulation;
-            margin: 0;
-            padding: 0;
-        }
+/* ---------- 공통 버튼 ---------- */
+.btn{border:1.5px solid var(--parch2);background:rgba(12,15,34,.6);padding:.7em 1.2em;border-radius:12px;font-weight:800;letter-spacing:-.01em;transition:transform .12s,background .15s,box-shadow .15s}
+.btn:hover:not(:disabled){background:rgba(239,220,178,.12)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1c05;border-color:#ffe7a8;box-shadow:0 4px 0 #9b6d17,0 8px 20px rgba(244,197,92,.25)}
+.btn.gold:active:not(:disabled){box-shadow:0 2px 0 #9b6d17;transform:translateY(2px)}
+.btn.ghost{border-color:var(--line);background:transparent;color:var(--muted)}
+.btn.small{padding:.45em .8em;font-size:13px;border-radius:9px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:700;background:rgba(255,255,255,.04)}
+.chip.hit{background:rgba(244,197,92,.2);border-color:var(--gold);color:var(--gold2)}
+.chip.teal{background:rgba(89,210,195,.15);border-color:var(--teal);color:#bff4ec}
+.chip.violet{background:rgba(169,139,255,.16);border-color:var(--violet);color:#ddd2ff}
+.chip.bad{background:rgba(239,95,102,.16);border-color:var(--crimson);color:#ffc9cb}
+.home-link{position:absolute;left:14px;top:12px;z-index:5;font-size:14px;padding:.45em .9em;border-radius:999px;border:1px solid var(--line);background:rgba(12,15,34,.55);color:var(--muted);font-weight:700;text-decoration:none}
+.home-link:hover{color:var(--text)}
 
-        .vignette {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(circle, transparent 30%, rgba(0,0,0,0.9) 100%);
-            pointer-events: none;
-            z-index: 50;
-        }
+/* ---------- 타이틀 ---------- */
+#scr-title{align-items:center;justify-content:center;gap:min(6vw,70px);padding:20px}
+.title-art{width:min(42vw,calc(var(--vh)*62),460px);aspect-ratio:1;position:relative}
+.title-art svg{width:100%;height:100%;display:block}
+.title-box{display:flex;flex-direction:column;gap:14px;width:min(380px,88vw)}
+.title-box h1{margin:0;font-size:clamp(40px,6.4vw,74px);line-height:1;color:var(--parch);text-shadow:0 0 28px rgba(244,197,92,.35);letter-spacing:-.03em}
+.title-box .sub{margin:2px 0 14px;color:var(--gold2);font-weight:700;letter-spacing:.18em;font-size:14px}
+.title-box .btn{font-size:18px;padding:.85em 1em;text-align:left;display:flex;align-items:center;gap:12px}
+.title-box .btn small{display:block;font-size:12px;font-weight:600;opacity:.75;margin-top:2px}
+.title-box .btn .ico{width:30px;height:30px;flex:none}
+.title-meta{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media (max-aspect-ratio:1/1){#scr-title{flex-direction:column;gap:14px}.title-art{width:min(70vw,calc(var(--vh)*38))}}
 
-        .table-surface {
-            background-color: #121212;
-            background-image: url("https://www.transparenttextures.com/patterns/dark-wood.png");
-            box-shadow: inset 0 0 150px #000;
-        }
+/* ---------- 지도 ---------- */
+#scr-map{flex-direction:column;padding:56px 22px 18px;gap:14px}
+.map-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.map-head h2{margin:0;font-size:28px;color:var(--parch)}
+.map-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.map-body{flex:1;min-height:0;display:grid;grid-template-columns:1fr minmax(240px,300px);gap:18px}
+.tower{position:relative;border:1px solid var(--line);border-radius:20px;background:rgba(20,26,56,.55);padding:16px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:14px;min-height:0}
+.tower svg.path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage-node{position:relative;z-index:1;border-radius:16px;border:1.5px solid var(--line);background:linear-gradient(180deg,rgba(29,37,80,.95),rgba(16,20,44,.95));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 8px;text-align:center;transition:transform .15s,border-color .15s}
+.stage-node:not(.locked):hover{transform:translateY(-3px);border-color:var(--gold)}
+.stage-node.locked{opacity:.45;filter:grayscale(.6)}
+.stage-node.next{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,197,92,.18),0 0 24px rgba(244,197,92,.25)}
+.stage-node .no{font-size:12px;font-weight:800;color:var(--gold2);letter-spacing:.1em}
+.stage-node .av{width:min(74px,9vw,calc(var(--vh)*9));aspect-ratio:1}
+.stage-node .nm{font-weight:800;font-size:15px}
+.stage-node .cp{font-size:12px;color:var(--muted)}
+.stars3{display:flex;gap:2px;font-size:15px;letter-spacing:1px}
+.stars3 .on{color:var(--gold)} .stars3 .off{color:rgba(255,255,255,.18)}
+.free-col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.free-col h3{margin:0;font-size:16px;color:var(--parch)}
+.free-note{font-size:13px;line-height:1.6;color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:12px;margin:0}
+.free-card{flex:none;border-radius:16px;border:1.5px solid var(--line);background:rgba(20,26,56,.6);display:flex;align-items:center;gap:12px;padding:12px;text-align:left}
+.free-card:hover{border-color:var(--crimson)}
+.free-card .av{width:64px;height:64px;flex:none}
+.free-card b{display:block;font-size:17px}
+.free-card span{font-size:12.5px;color:var(--muted)}
+@media (max-aspect-ratio:1/1){
+  .map-body{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  .tower{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr)}
+  .free-col{flex-direction:row;flex-wrap:wrap}.free-col h3{width:100%}.free-card{flex:1 1 45%;padding:8px}.free-card .av{width:48px;height:48px}.free-note{display:none}
+  .stage-node{padding:6px;gap:2px}.stage-node .av{width:calc(var(--vh)*6.5)}.tower{gap:10px;padding:12px}
+}
 
-        .card {
-            transition: all 0.2s ease-out;
-            background: var(--parchment);
-            color: var(--ink);
-            border: 2px solid #5d4037;
-            box-shadow: 4px 4px 0px rgba(0,0,0,0.6);
-            image-rendering: pixelated;
-            user-select: none;
-            position: relative;
-        }
+/* ---------- 도감 ---------- */
+#scr-dict{flex-direction:column;padding:56px 22px 18px;gap:12px}
+.dict-wrap{flex:1;min-height:0;display:grid;grid-template-columns:200px 1fr;gap:16px}
+.dict-tabs{display:flex;flex-direction:column;gap:8px}
+.dict-tabs button{text-align:left;border:1px solid var(--line);background:rgba(20,26,56,.55);border-radius:12px;padding:12px 14px;font-weight:800;font-size:15px}
+.dict-tabs button.on{border-color:var(--gold);background:rgba(244,197,92,.14);color:var(--gold2)}
+.dict-pane{min-height:0;overflow:auto;border:1px solid var(--line);border-radius:18px;background:rgba(20,26,56,.5);padding:18px}
+.concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.concept{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(10,12,28,.5)}
+.concept h4{margin:0 0 6px;font-size:17px;color:var(--gold2)}
+.concept p{margin:0 0 8px;font-size:14px;line-height:1.55;color:#e6dfcc}
+.concept .ex{font-size:13.5px;background:rgba(239,220,178,.07);border-radius:10px;padding:8px 10px;line-height:1.6}
+.magic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.magic-row{display:flex;gap:12px;align-items:center;border:1px solid rgba(169,139,255,.3);border-radius:14px;padding:12px;background:rgba(42,27,80,.35)}
+.magic-row .mi{width:52px;height:52px;flex:none}
+.magic-row b{display:block;color:#ddd2ff;margin-bottom:3px}
+.magic-row p{margin:0;font-size:13px;line-height:1.5;color:#e3ddf3}
+.explorer{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:16px}
+.ex-box{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(10,12,28,.5);display:flex;flex-direction:column;gap:10px;min-height:0}
+.ex-box h4{margin:0;font-size:16px;color:var(--gold2)}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper .btn{white-space:nowrap}.stepper button{min-width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:20px;font-weight:800}
+.stepper .val{min-width:64px;text-align:center;font-size:34px;font-weight:900;color:var(--parch)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.ex-art{background:rgba(239,220,178,.06);border-radius:12px;padding:8px;display:flex;justify-content:center}
+.ex-art svg{width:100%;max-height:120px}
+@media (max-aspect-ratio:1/1){.dict-wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr}.dict-tabs{flex-direction:row;flex-wrap:wrap}.dict-tabs button{flex:1 1 30%;padding:9px;font-size:14px}.explorer{grid-template-columns:1fr}}
 
-        .card.dragging { opacity: 0.5; transform: scale(1.05); box-shadow: 0 10px 25px rgba(0,0,0,0.8); }
-        .card.magic-card { background: #2a1b38; color: var(--parchment); border-color: #9333ea; }
-        .card.summoning-sickness { filter: grayscale(0.8) opacity(0.7); }
-        .card:hover:not(.disabled) { transform: translateY(-5px); filter: brightness(1.1); }
-        .card-selected { border-color: #fff !important; box-shadow: 0 0 20px #fff; transform: translateY(-10px) scale(1.05); z-index: 10; }
-        
-        .slot {
-            border: 2px dashed rgba(212, 180, 131, 0.15);
-            background: rgba(0,0,0,0.4);
-            transition: all 0.3s;
-            position: relative;
-        }
+/* ---------- 전투 화면 ---------- */
+#scr-battle{display:none;grid-template-columns:var(--side) 1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"side field" "side dock"}
+#scr-battle.active{display:grid}
+.field{grid-area:field;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:8px 12px 4px;min-height:0;position:relative}
+.topbar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.topbar .left,.topbar .right{display:flex;align-items:center;gap:8px}
+.stage-chip{font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;background:rgba(244,197,92,.13);border:1px solid rgba(244,197,92,.5);color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.turn-chip{font-weight:800;font-size:13px;color:var(--muted)}
+.turn-chip b{color:var(--text)}
+.whose{font-weight:900;font-size:15px;padding:5px 12px;border-radius:999px;background:rgba(111,224,160,.14);border:1px solid rgba(111,224,160,.45);color:#c9f5dc}
+.whose.foe{background:rgba(239,95,102,.14);border-color:rgba(239,95,102,.5);color:#ffd0d2}
+.foe-head{display:flex;align-items:center;gap:12px}
+.foe-av{width:calc(var(--cw)*.64);height:calc(var(--cw)*.64);min-width:46px;min-height:46px;border-radius:50%;border:2px solid var(--foe2);background:radial-gradient(circle at 50% 40%,#2a2040,#120d1e);position:relative;transition:box-shadow .2s}
+.foe-av svg{width:100%;height:100%;display:block}
+.foe-av.target{border-color:var(--gold);box-shadow:0 0 0 4px rgba(244,197,92,.25),0 0 30px rgba(239,95,102,.7);cursor:crosshair;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(244,197,92,.12),0 0 40px rgba(239,95,102,.9)}}
+.hp{display:flex;flex-direction:column;gap:3px;min-width:150px}
+.hp .lbl{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800}
+.hp .bar{height:10px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.hp .bar i{display:block;height:100%;width:100%;border-radius:6px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.hp.foe .bar i{background:linear-gradient(90deg,#b8324a,#ef5f66)}
+.hp.me .bar i{background:linear-gradient(90deg,#4bb9a8,#8af0d8)}
+.row{display:flex;gap:calc(var(--cw)*.16)}
+.slot{width:var(--cw);height:calc(var(--cw)*1.38);border-radius:12px;border:2px dashed rgba(239,220,178,.16);background:rgba(0,0,0,.22);position:relative;transition:border-color .15s,background .15s,box-shadow .15s}
+.slot.ok{border-color:var(--gold);border-style:solid;background:rgba(244,197,92,.12);box-shadow:0 0 18px rgba(244,197,92,.35)}
+.slot.ok .card{box-shadow:0 0 0 3px var(--gold),0 0 24px rgba(244,197,92,.75);animation:okPulse 1.4s ease-in-out infinite}
+@keyframes okPulse{50%{box-shadow:0 0 0 3px var(--gold2),0 0 34px rgba(244,197,92,.95)}}
+.slot.no{border-color:rgba(239,95,102,.6);background:rgba(239,95,102,.08)}
+.slot.hint{animation:hintGlow 1s ease-in-out 3}
+@keyframes hintGlow{50%{box-shadow:0 0 0 5px rgba(89,210,195,.45),0 0 30px rgba(89,210,195,.6)}}
+.slot .ghost-lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(239,220,178,.25);font-weight:700}
+.base-strip{display:flex;align-items:center;gap:12px;width:min(100%,640px)}
+.base-strip .ln{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.base{display:flex;align-items:center;gap:10px;padding:6px 16px;border-radius:14px;border:1.5px solid rgba(244,197,92,.6);background:radial-gradient(circle at 30% 30%,rgba(244,197,92,.18),rgba(12,15,34,.85));box-shadow:0 0 26px rgba(244,197,92,.18);cursor:pointer}
+.base .k{font-size:11px;font-weight:800;color:var(--gold2);letter-spacing:.06em;line-height:1.2}
+.base .v{font-size:calc(var(--cw)*.36);min-width:1.4em;text-align:center;font-weight:900;color:var(--gold);line-height:1}
+.base .dv{font-size:11.5px;color:var(--muted);max-width:180px;line-height:1.35}
+.base.flip .v{animation:flip .6s}
+@keyframes flip{0%{transform:rotateX(90deg);opacity:0}100%{transform:none;opacity:1}}
 
-        .slot.available { border-color: rgba(212, 180, 131, 0.5); background: rgba(212, 180, 131, 0.05); cursor: pointer; }
-        .slot.available:hover { background: rgba(212, 180, 131, 0.15); }
-        .slot-valid-target { border-color: #fbbf24 !important; background: rgba(251, 191, 36, 0.2) !important; box-shadow: 0 0 15px rgba(251, 191, 36, 0.5); cursor: pointer; }
-        .slot-invalid-target { border-color: #ef4444 !important; background: rgba(239, 68, 68, 0.2) !important; }
+/* ---------- 카드 ---------- */
+.card{--w:var(--cw);width:var(--w);height:calc(var(--w)*1.38);border-radius:11px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(var(--w)*.06) calc(var(--w)*.06) 0;
+  background:linear-gradient(170deg,#f8ebc9,var(--parch) 55%,var(--parch2));color:var(--ink);border:2px solid #8a6634;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.35);transition:transform .14s,box-shadow .14s,filter .2s}
+.card .top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:calc(var(--w)*.12);font-weight:900;line-height:1;height:calc(var(--w)*.15)}
+.card .stars{color:#8a5a12;letter-spacing:-1px}
+.card .tag{font-size:calc(var(--w)*.095);padding:1px 4px;border-radius:5px;background:rgba(42,29,16,.12);font-weight:800}
+.card .tag.bonus{background:#2b1c05;color:var(--gold2)}
+.card .num{font-size:calc(var(--w)*.38);font-weight:900;line-height:1.05;letter-spacing:-.03em;margin-top:calc(var(--w)*.02)}
+.card .num.long{font-size:calc(var(--w)*.29)}
+.card .art{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-bottom:calc(var(--w)*.04)}
+.card .art svg{width:94%;height:100%;display:block}
+.card .foot{position:absolute;left:0;right:0;bottom:calc(var(--w)*-.13);text-align:center;font-size:calc(var(--w)*.1);font-weight:800;color:var(--muted);white-space:nowrap}
+.card.s2{border-color:#3d8d86;background:linear-gradient(170deg,#f1f3e2,#dfe9d5 55%,#bcd7c9)}
+.card.s2 .stars{color:#1d6d66}
+.card.s3{border-color:#6a4fd8;background:linear-gradient(170deg,#f6edff,#e4d9fa 55%,#c9b8f2)}
+.card.s3 .stars{color:#4a2fb0}
+.card.one{border-color:#2fb3c9;background:radial-gradient(circle at 50% 60%,#ffffff,#d8f6fb 55%,#a5e3ee)}
+.card.one .stars{color:#137a8c}
+.card.prime{border-color:#c5862b;background:linear-gradient(170deg,#fff3d6,#f5d996 55%,#e3b55b)}
+.card.foe{background:linear-gradient(170deg,#4a1c2c,var(--foe) 60%,#230c16);color:#ffe4e4;border-color:#a83a52;box-shadow:0 4px 0 rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.06)}
+.card.foe .stars{color:#ff9aa6}.card.foe .tag{background:rgba(255,255,255,.1)}
+.card.magic{background:linear-gradient(170deg,#3b2a74,#2a1b55 60%,#1b1240);color:#efe9ff;border-color:#9d84ff}
+.card.magic .mname{font-size:calc(var(--w)*.13);font-weight:900;text-align:center;line-height:1.15;word-break:keep-all;margin-top:calc(var(--w)*.03)}
+.card.magic .art svg{width:70%}
+.card.magic .top{color:#c8b8ff}
+.card.rest{filter:saturate(.45) brightness(.82)}
+.card.ready-glow{box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 0 2px rgba(111,224,160,.55),0 0 16px rgba(111,224,160,.35)}
+.card.sel{transform:translateY(-8px) scale(1.04);box-shadow:0 0 0 3px #fff,0 0 26px rgba(255,255,255,.55);z-index:3}
+.card.src{box-shadow:0 0 0 3px var(--violet),0 0 26px rgba(169,139,255,.8)}
+.card.dim{opacity:.42}
+.card.hit{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.card.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.slot .card{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);--w:var(--cw)}
 
-        .hp-segment { height: 100%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+/* ---------- 아래 독 ---------- */
+.dock{grid-area:dock;border-top:1px solid var(--line);background:linear-gradient(180deg,rgba(14,18,42,.92),rgba(8,10,24,.97));padding:8px 14px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dock-row{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.res{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ap{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--muted)}
+.ap i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7d6,var(--gold) 60%,#a86f12);box-shadow:0 0 10px rgba(244,197,92,.6);display:inline-block}
+.ap i.off{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(244,197,92,.4)}
+.pill{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:#c9f5dc;border-color:rgba(111,224,160,.45)}
+.pill.used{color:#ffc9cb;border-color:rgba(239,95,102,.45)}
+.acts{display:flex;gap:8px}
+.acts .btn{padding:.55em .95em;font-size:14px}
+.say{display:flex;align-items:center;gap:8px;min-height:34px}
+.say .owl{width:34px;height:34px;flex:none}
+.say p{margin:0;font-size:14px;line-height:1.35;color:#f3e7c4;background:rgba(239,220,178,.07);border:1px solid var(--line);border-radius:12px;padding:5px 11px;flex:1}
+.say p.warn{color:#ffd2d2;border-color:rgba(239,95,102,.45);background:rgba(239,95,102,.08)}
+.hand{display:flex;gap:calc(var(--cw)*.1);justify-content:center;align-items:flex-end;min-height:calc(var(--cw)*.86*1.38 + 10px);padding-top:8px;overflow-x:auto;overflow-y:visible;scrollbar-width:none}
+.hand::-webkit-scrollbar{display:none}
+.hand .card{--w:calc(var(--cw)*.86);flex:none;touch-action:none}
 
-        .base-number-display {
-            background: #000; border: 3px double var(--parchment);
-            box-shadow: 0 0 30px var(--glow-gold); animation: pulse-glow 3s infinite;
-        }
-        @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 15px var(--glow-gold); } 50% { box-shadow: 0 0 30px var(--glow-gold); } }
+/* ---------- 옆 패널 ---------- */
+.side{grid-area:side;border-right:1px solid var(--line);background:rgba(10,12,28,.72);display:flex;flex-direction:column;min-height:0}
+.side-tabs{display:flex;gap:4px;padding:8px 8px 0}
+.side-tabs button{flex:1;border:1px solid var(--line);border-bottom:none;background:rgba(255,255,255,.03);border-radius:10px 10px 0 0;padding:8px 2px;font-size:13px;font-weight:800;color:var(--muted);position:relative}
+.side-tabs button.on{background:rgba(244,197,92,.13);color:var(--gold2);border-color:rgba(244,197,92,.45)}
+.side-tabs button .dot{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--crimson)}
+.side-body{flex:1;min-height:0;overflow:auto;border-top:1px solid rgba(244,197,92,.3);padding:12px}
+.side-body h5{margin:0 0 8px;font-size:14px;color:var(--gold2)}
+.lens-card{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.lens-card .card{--w:70px;flex:none}
+.lens-info{font-size:13px;line-height:1.5}
+.lens-info b{color:var(--parch)}
+.kv{display:flex;flex-direction:column;gap:7px;font-size:13px}
+.kv .k{font-size:12px;color:var(--muted);font-weight:800;margin-bottom:2px}
+.formula{font-family:"Georgia","Nanum Myeongjo",serif;font-size:14px;background:rgba(239,220,178,.07);border-radius:8px;padding:6px 9px;line-height:1.55}
+.formula .ok{color:var(--ok);font-weight:800}.formula .no{color:var(--bad);font-weight:800}
+.muted{color:var(--muted)}
+.hint-item{border:1px solid rgba(89,210,195,.35);background:rgba(89,210,195,.07);border-radius:12px;padding:9px 10px;margin-bottom:8px;font-size:13px;line-height:1.5}
+.hint-item b{color:#bff4ec}
+.hint-item button{margin-top:6px}
+.mission{border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:8px;display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.45}
+.mission .st{font-size:18px;line-height:1}
+.mission.done{border-color:rgba(244,197,92,.6);background:rgba(244,197,92,.08)}
+.mission.done .st{color:var(--gold)}
+.mission .st{color:rgba(255,255,255,.2)}
+.concept-mini{border-radius:12px;background:rgba(239,220,178,.07);padding:10px;font-size:13px;line-height:1.55;margin-top:6px}
+.log-item{font-size:12.5px;line-height:1.45;padding:6px 8px;border-left:3px solid var(--line);margin-bottom:5px;background:rgba(255,255,255,.025);border-radius:0 8px 8px 0}
+.log-item.me{border-left-color:var(--teal)}.log-item.foe{border-left-color:var(--crimson)}.log-item.miss{border-left-color:#ff9f43;color:#ffe0c2}
+.log-item .f{display:block;font-family:"Georgia","Nanum Myeongjo",serif;color:var(--gold2);font-size:12.5px}
 
-        .action-point { width: 12px; height: 12px; border-radius: 50%; background: var(--parchment); box-shadow: 0 0 8px var(--parchment); }
-        .action-point.spent { background: #333; box-shadow: none; border: 1px solid var(--parchment); }
+@media (max-aspect-ratio:1/1){
+  #scr-battle{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"field" "side" "dock"}
+  .side{border-right:none;border-top:1px solid var(--line);height:calc(var(--vh)*21);min-height:150px}
+  .side-body{padding:9px 12px}
+}
 
-        .screen { display: none; height: 100vh; width: 100vw; position: absolute; top: 0; left: 0; }
-        .screen.active { display: flex; }
+/* ---------- 판정 칠판 & 효과 ---------- */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:80}
+.judge{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);opacity:0;min-width:min(420px,86vw);max-width:92vw;
+  border-radius:18px;padding:14px 22px;text-align:center;background:linear-gradient(180deg,#203528,#13241b);border:3px solid #8a6634;box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.35);transition:opacity .18s,transform .18s}
+.judge.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.judge.bad{background:linear-gradient(180deg,#3a2020,#241212)}
+.judge .jt{font-size:13px;font-weight:800;letter-spacing:.08em;color:#cfe8c9;margin-bottom:6px}
+.judge.bad .jt{color:#ffc9c9}
+.judge .jl{font-family:"Georgia","Nanum Myeongjo",serif;font-size:clamp(19px,2.6vw,28px);line-height:1.45;color:#f6f2e4;text-shadow:0 0 2px rgba(255,255,255,.3)}
+.judge .jl .ok{color:#9ff0b4}.judge .jl .no{color:#ffa2a2}
+.judge .jn{font-size:15px;margin-top:6px;color:#f4e2a8;font-weight:700}
+.burst{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;pointer-events:none}
+.burst svg{width:100%;height:100%;animation:burst .6s ease-out forwards}
+@keyframes burst{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.floatnum{position:absolute;font-weight:900;font-size:30px;color:#ff8b8b;text-shadow:0 2px 0 #3a0d14;animation:floatUp 1s ease-out forwards}
+.floatnum.heal{color:#9ff0b4}
+@keyframes floatUp{0%{transform:translate(-50%,0);opacity:0}15%{opacity:1}100%{transform:translate(-50%,-60px);opacity:0}}
+#ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:90;display:none;opacity:.92;transform:translate(-50%,-60%) rotate(-4deg)}
+#ghost .card{--w:calc(var(--cw)*.9)}
 
-        .dice-anim { animation: dice-roll 0.6s ease-out; }
-        @keyframes dice-roll { 0% { transform: rotate(0deg) scale(0.5); opacity: 0; } 50% { transform: rotate(180deg) scale(1.2); } 100% { transform: rotate(360deg) scale(1); opacity: 1; } }
-        .blood-splatter { animation: splatter 0.6s ease-out forwards; pointer-events: none; }
-        @keyframes splatter { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
-
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
-        .info-fade-in { animation: fadeIn 0.2s ease-in; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        .avatar-targetable { animation: targetPulse 1.5s infinite; border-color: #fbbf24; cursor: crosshair; }
-        @keyframes targetPulse { 0%, 100% { box-shadow: 0 0 5px #ef4444; } 50% { box-shadow: 0 0 30px #ef4444; } }
-
-        /* 매개체 마법 대상 카드 강조 */
-        .magic-source-active { border-color: #a855f7 !important; box-shadow: 0 0 15px rgba(168,85,247,0.8); }
-    </style>
+/* ---------- 모달 ---------- */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(5,6,16,.78);display:none;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.sheet{width:min(860px,96vw);max-height:calc(var(--vh)*94);border-radius:22px;border:1.5px solid rgba(244,197,92,.45);background:linear-gradient(180deg,#1a2150,#10142e);box-shadow:0 30px 80px rgba(0,0,0,.6);padding:20px 22px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.sheet h3{margin:0;font-size:24px;color:var(--parch)}
+.sheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:0;overflow:auto}
+.sheet .foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.brief-concept{border-radius:16px;background:rgba(239,220,178,.08);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px}
+.brief-concept .lab{font-size:12px;font-weight:800;color:var(--gold2);letter-spacing:.08em}
+.brief-concept h4{margin:0;font-size:20px}
+.brief-concept p{margin:0;font-size:14.5px;line-height:1.6}
+.brief-concept .demo{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 0;flex-wrap:wrap}
+.brief-concept .demo .card{--w:64px}
+.brief-concept .demo .op{font-size:22px;font-weight:900;color:var(--gold2)}
+.brief-foe{display:flex;gap:12px;align-items:center}
+.brief-foe .av{width:84px;height:84px;flex:none;border-radius:50%;border:2px solid var(--foe2);background:radial-gradient(circle at 50% 40%,#2a2040,#120d1e)}
+.brief-foe p{margin:4px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.goal{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.45;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.035);margin-top:6px}
+.goal .s{color:var(--gold)}
+.result-big{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.result-big .av{width:110px;height:110px}
+.result-big h3{font-size:34px}
+.result-big .stars-big{font-size:38px;letter-spacing:4px}
+.result-big .stars-big .on{color:var(--gold);text-shadow:0 0 18px rgba(244,197,92,.7)}.result-big .stars-big .off{color:rgba(255,255,255,.15)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.03)}
+.stat .k{font-size:12px;color:var(--muted);font-weight:800}
+.stat .v{font-size:22px;font-weight:900;color:var(--parch)}
+.review{font-size:13.5px;line-height:1.5;border-left:3px solid #ff9f43;padding:6px 10px;background:rgba(255,159,67,.07);border-radius:0 10px 10px 0;margin-top:6px}
+.rules-stage{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center;min-height:0}
+.rules-demo{border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line);min-height:230px;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;flex-wrap:wrap;position:relative}
+.rules-demo .card{--w:96px}
+.rules-demo .op{font-size:24px;font-weight:900;color:var(--gold2)}
+.rules-text h4{margin:0 0 8px;font-size:21px;color:var(--gold2)}
+.rules-text p{margin:0 0 8px;font-size:15px;line-height:1.65}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2)}
+.dots i.on{background:var(--gold)}
+.dice-box{display:flex;gap:40px;justify-content:center;align-items:center;padding:10px}
+.dice{width:96px;height:96px;border-radius:20px;background:linear-gradient(160deg,#fff7e2,#e8d3a3);box-shadow:0 6px 0 #8a6634;display:flex;align-items:center;justify-content:center}
+.dice svg{width:80%;height:80%}
+.dice.roll{animation:roll .7s ease-out}
+@keyframes roll{0%{transform:rotate(-200deg) scale(.4)}100%{transform:none}}
+.menu-list{display:flex;flex-direction:column;gap:10px}
+.menu-list .btn{text-align:left}
+@media (max-aspect-ratio:1/1){.sheet .cols,.rules-stage{grid-template-columns:1fr}.rules-demo{min-height:170px}}
+@media (max-width:560px){.acts .btn{padding:.5em .7em;font-size:13px}.hp{min-width:110px}.side-tabs button{font-size:12px}}
+</style>
 </head>
-<body class="table-surface">
-    <div class="vignette"></div>
+<body>
+<div id="app">
 
-    <div id="home-screen" class="screen active flex-col items-center justify-center p-4 z-10">
-        <div class="mb-12 text-center">
-            <h1 class="text-6xl md:text-8xl font-black mb-4 tracking-tighter" style="color: var(--parchment); text-shadow: 0 0 25px rgba(212, 180, 131, 0.5);">
-                수들의 전쟁
-            </h1>
-            <p class="text-xl opacity-60 italic tracking-widest">심연의 규칙 v1.8</p>
+  <!-- 타이틀 -->
+  <section id="scr-title" class="screen active">
+    <a class="home-link" href="./">← 게임방</a>
+    <div class="title-art" id="title-art"></div>
+    <div class="title-box">
+      <div>
+        <h1 class="serif">수들의 전쟁</h1>
+        <div class="sub">약수와 배수의 탑 · v2.0</div>
+      </div>
+      <button class="btn gold" id="btn-continue" style="display:none" onclick="resumeBattle()"><span class="ico" data-ico="play"></span><span>이어하기<small id="continue-info"></small></span></button>
+      <button class="btn" onclick="openMap()"><span class="ico" data-ico="tower"></span><span>탑 오르기<small>8층, 층마다 개념 하나씩</small></span></button>
+      <button class="btn" onclick="openRules(0)"><span class="ico" data-ico="book"></span><span>규칙 배우기<small>그림으로 보는 7장</small></span></button>
+      <button class="btn" onclick="openDict('concept')"><span class="ico" data-ico="lens"></span><span>수 도감<small>개념 · 마법 · 수 탐험기</small></span></button>
+      <div class="title-meta" id="title-meta"></div>
+    </div>
+  </section>
+
+  <!-- 탑 지도 -->
+  <section id="scr-map" class="screen">
+    <a class="home-link" href="#" onclick="showScreen('scr-title');return false">← 처음으로</a>
+    <div class="map-head">
+      <div><h2 class="serif">약수와 배수의 탑</h2><p>한 층을 이기면 다음 층이 열려요. 별은 승리 · 개념 미션 · 도전으로 하나씩 얻어요.</p></div>
+      <div class="chip hit" id="map-total">★ 0 / 24</div>
+    </div>
+    <div class="map-body">
+      <div class="tower" id="tower"></div>
+      <div class="free-col">
+        <h3>자유 대결 <span class="muted" style="font-size:12px;font-weight:600">원래 버전의 두 상대</span></h3>
+        <button class="free-card" onclick="openBrief('free1')"><span class="av" data-av="wolf"></span><span><b>눈먼 들개</b><span>1~20의 수 · 적 영혼 40</span></span></button>
+        <button class="free-card" onclick="openBrief('free2')"><span class="av" data-av="tyrant"></span><span><b>숫자의 폭군</b><span>1~100의 수 · 적 영혼 100 · 마법 전부</span></span></button>
+        <p class="free-note">탑의 층마다 오늘의 개념, 개념 미션, 도전이 있어요. 자유 대결은 미션 없이 겨루기만 해요. 수업에서는 1층부터 차례로, 쉬는 시간에는 자유 대결을 권해요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 도감 -->
+  <section id="scr-dict" class="screen">
+    <a class="home-link" href="#" onclick="dictBack();return false">← 돌아가기</a>
+    <div class="map-head"><div><h2 class="serif">수 도감</h2><p>게임에 나오는 수학을 모아 두었어요.</p></div></div>
+    <div class="dict-wrap">
+      <div class="dict-tabs" id="dict-tabs">
+        <button data-t="concept">개념 다섯 가지</button>
+        <button data-t="rank">별 등급과 소환</button>
+        <button data-t="magic">마법 일곱 가지</button>
+        <button data-t="explore">수 탐험기</button>
+      </div>
+      <div class="dict-pane" id="dict-pane"></div>
+    </div>
+  </section>
+
+  <!-- 전투 -->
+  <section id="scr-battle" class="screen">
+    <aside class="side">
+      <div class="side-tabs" id="side-tabs">
+        <button data-t="lens" class="on">수 돋보기</button>
+        <button data-t="hint">힌트</button>
+        <button data-t="mission">미션</button>
+        <button data-t="log">기록</button>
+      </div>
+      <div class="side-body" id="side-body"></div>
+    </aside>
+
+    <div class="field">
+      <div class="topbar">
+        <div class="left">
+          <button class="btn small ghost" onclick="openMenu()">메뉴</button>
+          <span class="stage-chip" id="stage-chip">1층</span>
         </div>
-        <div class="flex flex-col gap-6 w-full max-w-xs">
-            <button onclick="showScreen('stage-screen')" class="py-5 border-2 border-[var(--parchment)] hover:bg-[var(--parchment)] hover:text-black transition-all font-bold text-2xl uppercase tracking-[0.3em]">
-                계약 맺기
-            </button>
-            <button onclick="showScreen('dictionary-screen')" class="py-3 border border-[var(--parchment)] hover:bg-[var(--parchment)] hover:text-black transition-all font-bold text-lg uppercase tracking-widest">
-                심연의 기록 (도감)
-            </button>
-            <button onclick="startTutorial()" class="text-sm opacity-40 hover:opacity-100 transition-all underline decoration-dotted">
-                규칙을 설명해 주게
-            </button>
+        <div class="right">
+          <span class="turn-chip">턴 <b id="turn-no">1</b></span>
+          <span class="whose" id="whose">내 차례</span>
         </div>
+      </div>
+      <div class="foe-head">
+        <div class="foe-av" id="foe-av"></div>
+        <div class="hp foe"><div class="lbl"><span id="foe-name">적</span><span id="foe-hp-t">40</span></div><div class="bar"><i id="foe-hp"></i></div></div>
+      </div>
+      <div class="row" id="foe-row"></div>
+      <div class="base-strip">
+        <div class="ln"></div>
+        <div class="base" id="base-box" title="중심수">
+          <div><div class="k">중심수</div><div class="k" style="color:var(--muted);font-weight:700">이번 턴</div></div>
+          <div class="v num-font" id="base-v">7</div>
+          <div class="dv" id="base-dv"></div>
+        </div>
+        <div class="ln"></div>
+      </div>
+      <div class="row" id="me-row"></div>
     </div>
 
-    <!-- 도감 화면 (새로 추가됨) -->
-    <div id="dictionary-screen" class="screen flex-col items-center p-6 overflow-y-auto z-10 hide-scrollbar">
-        <button onclick="showScreen('home-screen')" class="absolute top-6 left-6 text-[var(--parchment)] hover:opacity-50 transition-all font-bold">
-            [ 되돌아가기 ]
-        </button>
-        <h2 class="text-4xl font-bold mt-16 mb-12 tracking-widest uppercase">심연의 기록</h2>
-        
-        <div class="w-full max-w-4xl flex flex-col gap-12 pb-20">
-            <!-- 마법 카드 도감 -->
-            <section>
-                <h3 class="text-2xl font-bold border-b border-[var(--parchment)] pb-2 mb-6 text-purple-400">기믹 (심연의 마법)</h3>
-                <div id="dict-magic-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- JS에서 렌더링 -->
-                </div>
-            </section>
-
-            <!-- 특수 숫자 도감 -->
-            <section>
-                <h3 class="text-2xl font-bold border-b border-[var(--parchment)] pb-2 mb-6 text-cyan-400">특이점 (Special)</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="border border-cyan-900 bg-cyan-950/30 p-5 flex gap-6 items-center">
-                        <div class="card w-16 h-24 shrink-0 border-cyan-400 bg-cyan-100 text-cyan-900 flex flex-col items-center justify-center relative shadow-[0_0_10px_rgba(34,211,238,0.3)]">
-                            <div class="absolute top-1 text-[10px] text-[var(--star-brown)] font-black">★</div>
-                            <div class="text-3xl font-black">1</div>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-lg text-cyan-300 mb-2">희귀 카드 (1)</h4>
-                            <p class="text-xs opacity-80 leading-relaxed">모든 수의 약수. 어떤 2성이나 3성 카드를 소환할 때든 <span class="text-yellow-400 font-bold">만능 제물</span>로 사용할 수 있는 가장 가치 있는 카드입니다.</p>
-                        </div>
-                    </div>
-                    <div class="border border-blue-900 bg-blue-950/30 p-5 flex gap-6 items-center">
-                        <div class="card w-16 h-24 shrink-0 border-[var(--parchment)] bg-[var(--parchment)] text-var(--ink) flex flex-col items-center justify-center relative">
-                            <div class="absolute top-1 text-[10px] text-[var(--star-brown)] font-black">★</div>
-                            <div class="text-3xl font-black">13</div>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-lg text-blue-300 mb-2">위대한 소수 (Prime)</h4>
-                            <p class="text-xs opacity-80 leading-relaxed">10 이상의 소수는 약수가 없으므로 일반적인 방법으로 소환할 수 없습니다. 오직 <span class="text-purple-400 font-bold">'소수 소환'</span> 마법을 통해서만 덱에서 즉시 강림합니다.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 위계 (별 등급) 도감 -->
-            <section>
-                <h3 class="text-2xl font-bold border-b border-[var(--parchment)] pb-2 mb-6 text-yellow-500">위계 (몬스터 등급)</h3>
-                <div class="grid grid-cols-1 gap-4">
-                    <div class="border border-slate-700 bg-black/50 p-4 flex gap-6 items-center">
-                        <div class="text-2xl text-[var(--star-brown)] font-black w-12 text-center">★</div>
-                        <div>
-                            <h4 class="font-bold text-sm text-yellow-500 mb-1">1성 몬스터 (2 ~ 9)</h4>
-                            <p class="text-xs opacity-80">전장의 빈 슬롯에 <span class="font-bold text-white">AP 1을 소모</span>하여 즉시 소환합니다. 상위 몬스터를 위한 기본 제물 역할을 합니다.</p>
-                        </div>
-                    </div>
-                    <div class="border border-slate-700 bg-black/50 p-4 flex gap-6 items-center">
-                        <div class="text-2xl text-[var(--star-brown)] font-black w-12 text-center">★★</div>
-                        <div>
-                            <h4 class="font-bold text-sm text-yellow-500 mb-1">2성 몬스터 (10 ~ 29)</h4>
-                            <p class="text-xs opacity-80">해당 숫자의 <span class="font-bold text-white">약수 1개</span>를 필드에서 희생하여 소환합니다. <span class="text-green-400">AP가 소모되지 않습니다.</span></p>
-                        </div>
-                    </div>
-                    <div class="border border-slate-700 bg-black/50 p-4 flex gap-6 items-center">
-                        <div class="text-2xl text-[var(--star-brown)] font-black w-12 text-center">★★★</div>
-                        <div>
-                            <h4 class="font-bold text-sm text-yellow-500 mb-1">3성 몬스터 (30 ~ 100)</h4>
-                            <p class="text-xs opacity-80">해당 숫자의 <span class="font-bold text-white">약수 2개</span>를 필드에서 희생하여 소환합니다. <span class="text-green-400">AP가 소모되지 않으며</span>, 가장 강력한 파괴력을 가집니다.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
+    <div class="dock">
+      <div class="dock-row">
+        <div class="res">
+          <div class="hp me"><div class="lbl"><span>나의 영혼</span><span id="me-hp-t">30</span></div><div class="bar"><i id="me-hp"></i></div></div>
+          <div class="ap">AP <span id="ap-orbs"></span></div>
+          <span class="pill" id="summon-pill">1성 소환 가능</span>
+          <span class="pill" id="deck-pill">덱 40</span>
         </div>
+        <div class="acts">
+          <button class="btn small" id="btn-draw" onclick="drawAction()">한 장 뽑기 (AP 1)</button>
+          <button class="btn small" id="btn-discard" onclick="discardAction()">버리기 (AP 1)</button>
+          <button class="btn small gold" id="btn-end" onclick="endTurn()">턴 끝내기</button>
+        </div>
+      </div>
+      <div class="say"><span class="owl" data-av="owl"></span><p id="say">카드를 끌어다 놓거나, 카드를 누른 뒤 자리를 누르게.</p></div>
+      <div class="hand" id="hand"></div>
     </div>
+  </section>
+</div>
 
-    <div id="stage-screen" class="screen flex-col items-center p-6 overflow-y-auto z-10">
-        <button onclick="showScreen('home-screen')" class="absolute top-6 left-6 text-[var(--parchment)] hover:opacity-50 transition-all font-bold">
-            [ 되돌아가기 ]
-        </button>
-        <h2 class="text-4xl font-bold mt-16 mb-12 tracking-widest uppercase">제물을 고르게</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
-            <div onclick="initGameFlow(1)" class="group border border-[var(--parchment)] p-8 cursor-pointer hover:bg-[var(--parchment)] hover:text-black transition-all">
-                <span class="text-xs block mb-2 opacity-50 font-bold uppercase">심연의 문턱</span>
-                <h3 class="text-3xl font-bold mb-4">눈먼 들개 (1-20)</h3>
-                <p class="text-sm opacity-60 group-hover:opacity-80">이성을 잃은 가련한 짐승.</p>
-            </div>
-            <div onclick="initGameFlow(2)" class="group border border-red-900 p-8 cursor-pointer hover:bg-red-900 hover:text-white transition-all">
-                <span class="text-xs block mb-2 opacity-50 font-bold uppercase">심연의 끝</span>
-                <h3 class="text-3xl font-bold mb-4">숫자의 폭군 (1-100)</h3>
-                <p class="text-sm opacity-60">모든 마법과 수의 지배자.</p>
-            </div>
-        </div>
+<div id="fx"></div>
+<div id="ghost"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script>
+/* ===================== 그림 (모두 파일 안 SVG) ===================== */
+const TONE = {
+  1:{dot:'#a8692a',hi:'#e8a95a',line:'#7a4a16'},
+  2:{dot:'#1f7d74',hi:'#53c7b8',line:'#155a54'},
+  3:{dot:'#5536c4',hi:'#9b82ff',line:'#3a2496'},
+  one:{dot:'#1a9ab0',hi:'#7fe6f5',line:'#137a8c'},
+  prime:{dot:'#b0701a',hi:'#ffcf6a',line:'#7a4a10'},
+  foe:{dot:'#ff8a98',hi:'#ffd0d6',line:'#ff8a98'}
+};
+
+/* 수의 모양: 직사각형 배열(행 × 열). 직사각형이 한 줄뿐이면 '외줄'로 그린다. */
+function bestRect(n){ let r=1; for(let i=1;i*i<=n;i++) if(n%i===0) r=i; return [r, n/r]; }
+function dotArt(n, toneKey){
+  const t = TONE[toneKey] || TONE[1];
+  const W=100, H=64;
+  if(n===1){
+    return `<svg viewBox="0 0 ${W} ${H}"><defs><radialGradient id="g1" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${t.hi}"/><stop offset="1" stop-color="${t.dot}" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="50" cy="32" r="26" fill="url(#g1)"/><circle cx="50" cy="32" r="9" fill="${t.dot}"/><circle cx="47" cy="29" r="3" fill="#fff" opacity=".9"/>
+      <g stroke="${t.hi}" stroke-width="1.6" stroke-linecap="round" opacity=".8"><path d="M50 2v8M50 54v8M20 32h8M72 32h8M29 11l5 5M66 48l5 5M71 11l-5 5M34 48l-5 5"/></g></svg>`;
+  }
+  if(n>100){
+    const [r,c]=bestRect(n);
+    return `<svg viewBox="0 0 ${W} ${H}"><g fill="none" stroke="${t.line}" stroke-width="1.4" opacity=".55">${Array.from({length:5},(_,i)=>`<rect x="${14+i*3}" y="${8+i*3}" width="${72-i*6}" height="${48-i*6}" rx="4"/>`).join('')}</g>
+      <text x="50" y="38" text-anchor="middle" font-size="15" font-weight="900" fill="${t.line}" font-family="Georgia,serif">${r} × ${c}</text></svg>`;
+  }
+  let [r,c]=bestRect(n);
+  // 외줄(1 × n): 뱀처럼 굽이치는 점줄
+  if(r===1 && n>3){
+    const per = n<=12 ? Math.ceil(n/2) : Math.min(10, Math.ceil(n/Math.ceil(n/10)));
+    const rows = Math.ceil(n/per);
+    const gx = Math.min(13, 84/(per-1||1)), gy = Math.min(16, 46/Math.max(1,rows-1));
+    const ox = (W-(per-1)*gx)/2, oy = (H-(rows-1)*gy)/2;
+    const pts=[];
+    for(let i=0;i<n;i++){ const row=Math.floor(i/per), k=i%per, col=row%2? per-1-k : k; pts.push([ox+col*gx, oy+row*gy]); }
+    const rad = Math.max(1.6, Math.min(5.5, gx*.38, gy*.36));
+    const head = pts[pts.length-1];
+    return `<svg viewBox="0 0 ${W} ${H}"><path d="M${pts.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="${t.line}" stroke-width="${rad*.9}" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/>
+      ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(i===n-1?rad*1.45:rad).toFixed(2)}" fill="${i===n-1?t.hi:t.dot}"/>`).join('')}
+      <circle cx="${(head[0]-rad*.45).toFixed(1)}" cy="${(head[1]-rad*.4).toFixed(1)}" r="${(rad*.35).toFixed(2)}" fill="#1a1208"/><circle cx="${(head[0]+rad*.45).toFixed(1)}" cy="${(head[1]-rad*.4).toFixed(1)}" r="${(rad*.35).toFixed(2)}" fill="#1a1208"/></svg>`;
+  }
+  // 너무 길쭉한 배열은 큰 쪽을 세로로
+  if(c>14 && r>1){ /* 그대로 두되 점을 작게 */ }
+  const gx = Math.min(18, 78/Math.max(1,c-1)), gy = Math.min(18, 44/Math.max(1,r-1));
+  const g = Math.min(gx, gy);
+  const ox = (W-(c-1)*g)/2, oy=(H-(r-1)*g)/2, sy=g;
+  const rad = Math.max(1.3, Math.min(7.5, g*.4));
+  let s='';
+  for(let i=0;i<r;i++) for(let j=0;j<c;j++){
+    const cx=ox+j*g, cy=oy+i*sy;
+    s+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(2)}" fill="${(i+j)%2?t.dot:t.hi}"/>`;
+  }
+  const fw=(c-1)*g+rad*3.2, fh=(r-1)*sy+rad*3.2;
+  return `<svg viewBox="0 0 ${W} ${H}"><rect x="${(ox-rad*1.6).toFixed(1)}" y="${(oy-rad*1.6).toFixed(1)}" width="${fw.toFixed(1)}" height="${fh.toFixed(1)}" rx="${(rad*1.4).toFixed(1)}" fill="none" stroke="${t.line}" stroke-width="1.2" opacity=".45"/>${s}</svg>`;
+}
+
+/* 마법 그림 */
+function magicIcon(id){
+  const S = (b)=>`<svg viewBox="0 0 64 64">${b}</svg>`;
+  const ring = 'fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
+  switch(id){
+    case 'M1': return S(`<circle cx="24" cy="32" r="14" ${ring} stroke="#ffdf8f"/><circle cx="40" cy="32" r="14" ${ring} stroke="#a98bff"/><path d="M32 20v24" stroke="#fff" stroke-width="2" stroke-dasharray="2 3"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="#ffdf8f">최소공배수</text>`);
+    case 'M2': return S(`<path d="M10 18h44L36 38v14l-8 4V38z" ${ring} stroke="#ffdf8f"/><g fill="#a98bff"><circle cx="22" cy="12" r="3"/><circle cx="32" cy="8" r="3"/><circle cx="42" cy="12" r="3"/></g><circle cx="32" cy="58" r="3" fill="#fff"/>`);
+    case 'M3': return S(`<path d="M14 46c0-10 18-6 18-16s-16-8-16-16c0-6 8-8 14-6" ${ring} stroke="#ffcf6a"/><circle cx="34" cy="9" r="4" fill="#ffcf6a"/><path d="M36 30l8-8 8 8-8 8z" fill="#a98bff"/><path d="M44 42v12M38 48h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`);
+    case 'M4': return S(`<circle cx="32" cy="32" r="22" ${ring} stroke="#a98bff"/><path d="M16 32h32" stroke="#ffdf8f" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="21" r="4" fill="#ffdf8f"/><circle cx="32" cy="43" r="4" fill="#ffdf8f"/>`);
+    case 'M5': return S(`<rect x="10" y="22" width="18" height="24" rx="3" ${ring} stroke="#a98bff"/><rect x="20" y="16" width="18" height="24" rx="3" ${ring} stroke="#c8b8ff"/><rect x="30" y="10" width="18" height="24" rx="3" ${ring} stroke="#ffdf8f"/><path d="M44 44l10 10M54 44 44 54" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`);
+    case 'M6': return S(`<path d="M14 50 44 20l6-8-8 6-30 30z" fill="#ffdf8f" stroke="#ffdf8f" stroke-width="2" stroke-linejoin="round"/><path d="M12 42l10 10" stroke="#a98bff" stroke-width="5" stroke-linecap="round"/><path d="M40 40l12 12M52 40 40 52" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`);
+    case 'M7': return S(`<path d="M32 6l6 26-6 26-6-26z" fill="#c8b8ff"/><path d="M20 32h24" stroke="#ffdf8f" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="20" r="4" fill="#ffdf8f"/><circle cx="12" cy="44" r="4" fill="#ffdf8f"/><path d="M6 32h12" stroke="#ffdf8f" stroke-width="3" stroke-linecap="round"/>`);
+  }
+  return S('');
+}
+
+/* 적과 길잡이 그림 */
+function avatarSVG(kind){
+  const W = (b,bg='#1b1630')=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${bg}"/>${b}</svg>`;
+  switch(kind){
+    case 'mouse': return W(`<circle cx="26" cy="34" r="16" fill="#8f8aa3"/><circle cx="74" cy="34" r="16" fill="#8f8aa3"/><circle cx="26" cy="34" r="9" fill="#e8a4b4"/><circle cx="74" cy="34" r="9" fill="#e8a4b4"/><ellipse cx="50" cy="58" rx="27" ry="24" fill="#b3aec6"/><path d="M50 82c-6 0-10-4-10-8h20c0 4-4 8-10 8z" fill="#9993ad"/><circle cx="40" cy="54" r="4.5" fill="#1a1208"/><circle cx="60" cy="54" r="4.5" fill="#1a1208"/><circle cx="41.5" cy="52.5" r="1.4" fill="#fff"/><circle cx="61.5" cy="52.5" r="1.4" fill="#fff"/><ellipse cx="50" cy="68" rx="5" ry="3.5" fill="#e8a4b4"/><path d="M30 66h-14M30 71l-13 4M70 66h14M70 71l13 4" stroke="#e6e2f0" stroke-width="1.6" stroke-linecap="round"/><text x="50" y="95" text-anchor="middle" font-size="11" font-weight="900" fill="#f4c55c">÷</text>`);
+    case 'bat': return W(`<path d="M8 40c10 0 18 6 22 14 4-6 10-10 20-10s16 4 20 10c4-8 12-14 22-14-4 14-8 22-18 26-6 10-14 14-24 14s-18-4-24-14C16 62 12 54 8 40z" fill="#4a3d72"/><path d="M36 26l6 14M64 26l-6 14" stroke="#4a3d72" stroke-width="7" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="16" ry="15" fill="#6b5aa0"/><circle cx="44" cy="55" r="4" fill="#f4c55c"/><circle cx="56" cy="55" r="4" fill="#f4c55c"/><circle cx="44" cy="55" r="1.6" fill="#1a1208"/><circle cx="56" cy="55" r="1.6" fill="#1a1208"/><path d="M45 66l2 4 3-3 3 3 2-4" fill="#fff"/>`,'#151430');
+    case 'hog': return W(`<g fill="#6a4a2a">${Array.from({length:11},(_,i)=>{const a=Math.PI*(1.05+i*.09);return `<path d="M50 56 L${(50+44*Math.cos(a)).toFixed(1)} ${(56+44*Math.sin(a)).toFixed(1)} L${(50+30*Math.cos(a+.12)).toFixed(1)} ${(56+30*Math.sin(a+.12)).toFixed(1)}z"/>`}).join('')}</g><ellipse cx="50" cy="60" rx="28" ry="24" fill="#c99a6a"/><ellipse cx="50" cy="70" rx="14" ry="11" fill="#ead2b0"/><circle cx="40" cy="56" r="4" fill="#1a1208"/><circle cx="60" cy="56" r="4" fill="#1a1208"/><circle cx="50" cy="68" r="4.5" fill="#2a1d10"/><text x="50" y="95" text-anchor="middle" font-size="12" font-weight="900" fill="#f4c55c">×</text>`);
+    case 'fox': return W(`<path d="M20 18l18 26H18zM80 18 62 44h20z" fill="#d86a2c"/><path d="M24 26l10 16H22zM76 26 66 42h12z" fill="#3a1f2c"/><path d="M18 44h64c0 22-14 40-32 44C32 84 18 66 18 44z" fill="#e47a36"/><path d="M30 60c6 8 14 12 20 22 6-10 14-14 20-22-8-2-14 0-20 6-6-6-12-8-20-6z" fill="#f6e6d4"/><path d="M36 54l8 3M64 54l-8 3" stroke="#1a1208" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="78" r="3.5" fill="#1a1208"/>`,'#1c1430');
+    case 'golem': return W(`<rect x="22" y="26" width="56" height="54" rx="8" fill="#6f7a8e"/><rect x="22" y="26" width="56" height="54" rx="8" fill="none" stroke="#3d4556" stroke-width="3"/><circle cx="50" cy="20" r="10" fill="none" stroke="#f4c55c" stroke-width="4" stroke-dasharray="5 3"/><rect x="32" y="42" width="12" height="9" rx="2" fill="#59d2c3"/><rect x="56" y="42" width="12" height="9" rx="2" fill="#59d2c3"/><path d="M34 64h32" stroke="#3d4556" stroke-width="4" stroke-linecap="round"/><g fill="#3d4556"><rect x="36" y="60" width="4" height="8"/><rect x="48" y="60" width="4" height="8"/><rect x="60" y="60" width="4" height="8"/></g>`,'#141a2e');
+    case 'bull': return W(`<path d="M12 30c4 10 12 14 22 14M88 30c-4 10-12 14-22 14M50 14v18" stroke="#efdcb2" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M26 40h48c4 16 0 36-24 44-24-8-28-28-24-44z" fill="#5b3a2c"/><ellipse cx="50" cy="74" rx="15" ry="10" fill="#8a5d48"/><circle cx="44" cy="74" r="2.5" fill="#2a1408"/><circle cx="56" cy="74" r="2.5" fill="#2a1408"/><circle cx="39" cy="54" r="4" fill="#ffdf8f"/><circle cx="61" cy="54" r="4" fill="#ffdf8f"/><text x="50" y="35" text-anchor="middle" font-size="10" font-weight="900" fill="#2a1d10">★★★</text>`);
+    case 'snake': return W(`<path d="M26 84c0-14 34-10 34-24S30 48 30 34s16-18 28-14" fill="none" stroke="#c5862b" stroke-width="13" stroke-linecap="round"/><path d="M26 84c0-14 34-10 34-24S30 48 30 34s16-18 28-14" fill="none" stroke="#ffcf6a" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/><ellipse cx="64" cy="22" rx="14" ry="11" fill="#c5862b"/><circle cx="60" cy="19" r="3" fill="#1a1208"/><circle cx="70" cy="19" r="3" fill="#1a1208"/><path d="M76 26l8 3-8 1" stroke="#ef5f66" stroke-width="2" fill="none"/><text x="24" y="30" font-size="12" font-weight="900" fill="#ffdf8f">1</text>`,'#1b1424');
+    case 'tyrant': return W(`<path d="M24 34l8-18 10 12 8-16 8 16 10-12 8 18z" fill="#f4c55c" stroke="#9b6d17" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="16" r="3" fill="#ef5f66"/><circle cx="50" cy="12" r="3" fill="#59d2c3"/><circle cx="68" cy="16" r="3" fill="#a98bff"/><ellipse cx="50" cy="60" rx="32" ry="22" fill="#f4ecd8"/><circle cx="50" cy="60" r="16" fill="#7a1830"/><circle cx="50" cy="60" r="7" fill="#100810"/><circle cx="45" cy="55" r="3" fill="#fff"/><path d="M18 60c10-26 54-26 64 0" fill="none" stroke="#3b1626" stroke-width="4"/><text x="50" y="93" text-anchor="middle" font-size="10" font-weight="900" fill="#f4c55c">1 ~ 100</text>`,'#170c18');
+    case 'wolf': return W(`<path d="M20 16l14 28M80 16 66 44" stroke="#5c5a6e" stroke-width="12" stroke-linecap="round"/><path d="M18 44c0-12 14-18 32-18s32 6 32 18c0 18-14 40-32 44-18-4-32-26-32-44z" fill="#77758c"/><path d="M36 64h28l-6 18c-2 4-14 4-16 0z" fill="#b7b4c8"/><path d="M16 46h68v12H16z" fill="#3b1626"/><path d="M16 52h68" stroke="#7a2a3a" stroke-width="2"/><ellipse cx="50" cy="68" rx="6" ry="4" fill="#1a1208"/>`,'#151424');
+    case 'owl': return W(`<path d="M22 22l12 10M78 22 66 32" stroke="#8a6634" stroke-width="7" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="32" ry="34" fill="#9b7246"/><ellipse cx="50" cy="66" rx="20" ry="22" fill="#e9d3a6"/><circle cx="36" cy="44" r="13" fill="#f4ecd8"/><circle cx="64" cy="44" r="13" fill="#f4ecd8"/><circle cx="36" cy="44" r="13" fill="none" stroke="#2a1d10" stroke-width="2.5"/><circle cx="64" cy="44" r="13" fill="none" stroke="#2a1d10" stroke-width="2.5"/><path d="M49 44h2" stroke="#2a1d10" stroke-width="2.5"/><circle cx="37" cy="45" r="5" fill="#2a1d10"/><circle cx="63" cy="45" r="5" fill="#2a1d10"/><circle cx="38.5" cy="43.5" r="1.6" fill="#fff"/><circle cx="64.5" cy="43.5" r="1.6" fill="#fff"/><path d="M46 56l4 8 4-8z" fill="#f4c55c"/><path d="M38 72q6 4 12 0q6 4 12 0M40 80q5 3 10 0q5 3 10 0" stroke="#b8945a" stroke-width="2" fill="none"/>`,'#1d2550');
+  }
+  return W('');
+}
+
+/* 작은 아이콘 */
+function icon(name){
+  const S=b=>`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+  switch(name){
+    case 'play': return S('<circle cx="16" cy="16" r="13"/><path d="M13 10l9 6-9 6z" fill="currentColor"/>');
+    case 'tower': return S('<path d="M8 28h16M10 28V12l6-6 6 6v16M13 28v-6h6v6M13 15h6"/>');
+    case 'book': return S('<path d="M4 7c4-2 8-2 12 1v18c-4-3-8-3-12-1zM28 7c-4-2-8-2-12 1v18c4-3 8-3 12-1z"/>');
+    case 'lens': return S('<circle cx="13" cy="13" r="8"/><path d="M19 19l8 8M10 13h6M13 10v6"/>');
+  }
+  return '';
+}
+function diceSVG(n){
+  const P={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,26],[72,26],[28,50],[72,50],[28,74],[72,74]]}[n]||[];
+  return `<svg viewBox="0 0 100 100">${P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#2a1d10"/>`).join('')}</svg>`;
+}
+function burstSVG(color){
+  return `<svg viewBox="0 0 100 100">${Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;return `<path d="M${50+12*Math.cos(a)} ${50+12*Math.sin(a)} L${50+44*Math.cos(a)} ${50+44*Math.sin(a)}" stroke="${color}" stroke-width="5" stroke-linecap="round"/>`}).join('')}<circle cx="50" cy="50" r="10" fill="${color}"/></svg>`;
+}
+function titleArtSVG(){
+  // 탑과 수 배열: 12 = 1×12, 2×6, 3×4
+  const grid=(x,y,r,c,g,col)=>{let s='';for(let i=0;i<r;i++)for(let j=0;j<c;j++)s+=`<circle cx="${x+j*g}" cy="${y+i*g}" r="${g*.32}" fill="${col}"/>`;return s;};
+  return `<svg viewBox="0 0 400 400">
+   <defs><radialGradient id="tg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#3a3478"/><stop offset="1" stop-color="#0c0f22" stop-opacity="0"/></radialGradient>
+   <linearGradient id="tw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b3570"/><stop offset="1" stop-color="#151a38"/></linearGradient></defs>
+   <circle cx="200" cy="190" r="190" fill="url(#tg)"/>
+   <g stroke="#efdcb2" stroke-opacity=".18" fill="none"><circle cx="200" cy="190" r="150"/><circle cx="200" cy="190" r="118" stroke-dasharray="3 7"/></g>
+   <path d="M140 360V150l60-70 60 70v210z" fill="url(#tw)" stroke="#f4c55c" stroke-opacity=".6" stroke-width="2"/>
+   <path d="M128 360h144" stroke="#f4c55c" stroke-width="4" stroke-linecap="round"/>
+   ${[0,1,2,3].map(i=>`<path d="M140 ${190+i*42}h120" stroke="#f4c55c" stroke-opacity=".25"/>`).join('')}
+   <path d="M186 360v-34a14 14 0 0 1 28 0v34z" fill="#0c0f22" stroke="#f4c55c" stroke-opacity=".5"/>
+   <g>${grid(176,108,1,1,0,'#000')}</g>
+   <circle cx="200" cy="112" r="14" fill="#f4c55c"/><circle cx="200" cy="112" r="26" fill="#f4c55c" opacity=".18"/>
+   <g transform="translate(160 160)">${grid(0,0,1,12,7.2,'#e8a95a')}</g>
+   <g transform="translate(172 200)">${grid(0,0,2,6,10,'#53c7b8')}</g>
+   <g transform="translate(176 248)">${grid(0,0,3,4,14,'#9b82ff')}</g>
+   <text x="60" y="110" font-size="30" font-weight="900" fill="#efdcb2" fill-opacity=".55" font-family="Georgia,serif">12</text>
+   <text x="300" y="150" font-size="24" font-weight="900" fill="#f4c55c" fill-opacity=".6" font-family="Georgia,serif">÷3</text>
+   <text x="44" y="250" font-size="22" font-weight="900" fill="#59d2c3" fill-opacity=".55" font-family="Georgia,serif">×4</text>
+   <text x="302" y="270" font-size="20" font-weight="900" fill="#a98bff" fill-opacity=".6" font-family="Georgia,serif">최대공약수</text>
+   <text x="30" y="330" font-size="18" font-weight="900" fill="#efdcb2" fill-opacity=".4" font-family="Georgia,serif">최소공배수</text>
+  </svg>`;
+}
+function hydrateArt(root=document){
+  root.querySelectorAll('[data-av]').forEach(el=>{ if(!el.dataset.done){ el.innerHTML=avatarSVG(el.dataset.av); el.dataset.done=1; }});
+  root.querySelectorAll('[data-ico]').forEach(el=>{ if(!el.dataset.done){ el.innerHTML=icon(el.dataset.ico); el.dataset.done=1; }});
+}
+</script>
+<script>
+/* ===================== 수학 도구 ===================== */
+function gcd(a, b) { while (b) { a %= b; [a, b] = [b, a]; } return a; }
+function lcm(a, b) { return a / gcd(a, b) * b; }
+function isPrime(num) {
+  if(num<=1) return false; if(num<=3) return true;
+  if(num%2===0 || num%3===0) return false;
+  for(let i=5; i*i<=num; i+=6) if(num%i===0 || num%(i+2)===0) return false;
+  return true;
+}
+function divisors(n){ const a=[],b=[]; for(let i=1;i*i<=n;i++) if(n%i===0){ a.push(i); if(i*i!==n) b.unshift(n/i); } return a.concat(b); }
+function commonDivisors(a,b){ return divisors(gcd(a,b)); }
+function divLine(a,b){ const q=Math.floor(a/b), r=a%b; return r===0 ? `${a} ÷ ${b} = ${q}` : `${a} ÷ ${b} = ${q} … ${r}`; }
+/* 숫자·낱말 뒤 조사 (4는, 3은, 12와, 7로) */
+function J(w, p){
+  const s=String(w), ch=s[s.length-1]; let bat=false, rieul=false;
+  if(/[0-9]/.test(ch)){ bat='013678'.includes(ch); rieul='178'.includes(ch); }
+  else { const c=ch.charCodeAt(0)-0xAC00; if(c>=0 && c<11172){ const f=c%28; bat=f!==0; rieul=f===8; } }
+  const T={'은':['은','는'],'는':['은','는'],'이':['이','가'],'가':['이','가'],'을':['을','를'],'를':['을','를'],'과':['과','와'],'와':['과','와'],'으로':['으로','로'],'로':['으로','로']}[p];
+  if(p==='로'||p==='으로') return s + (bat && !rieul ? '으로' : '로');
+  return s + (bat ? T[0] : T[1]);
+}
+const OK = t=>`<span class="ok">${t}</span>`, NO = t=>`<span class="no">${t}</span>`;
+const rnd = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick = arr=>arr[Math.floor(Math.random()*arr.length)];
+const sleep = ms=>new Promise(r=>setTimeout(r, ms*SPEED()));
+
+/* ===================== 마법 ===================== */
+const MAGIC_TYPES = [
+  { id:'M1', name:'최소공배수 소환', short:'내 몬스터 → 중심수와의 최소공배수', desc:'내 몬스터를 중심수와의 최소공배수로 바꿔요. 수가 커지니 힘도 세져요.', how:'내 몬스터 하나를 고르면 돼요.', ex:'내 4, 중심수 6 → 4와 6의 최소공배수 12로 변신' },
+  { id:'M2', name:'최대공약수 함정', short:'적 몬스터 → 중심수와의 최대공약수', desc:'적 몬스터를 중심수와의 최대공약수로 줄여요. 2, 3, 5, 7, 11처럼 약수가 1과 자기 자신뿐인 수에는 통하지 않아요.', how:'적 몬스터 하나를 고르면 돼요.', ex:'적 18, 중심수 12 → 18과 12의 최대공약수 6으로 약해짐' },
+  { id:'M3', name:'소수 소환', short:'덱의 외줄 수를 제물 없이 소환', desc:'덱에 숨어 있는 10 이상의 외줄 수(소수)를 제물 없이 빈자리에 불러내요. 그 턴의 1성 소환 기회를 써요.', how:'내 빈자리 하나를 고르면 돼요.', ex:'빈자리에 덱 속 13이 바로 강림' },
+  { id:'M4', name:'약수 마법', short:'약수·배수 관계인 적을 나눗셈으로 약하게', desc:'내 몬스터와 적 몬스터가 약수와 배수 관계일 때, 적의 수를 내 수로 나눈 몫으로 줄여요. 적이 더 작으면 1이 돼요.', how:'내 몬스터를 먼저 고르고, 적 몬스터를 골라요.', ex:'내 3, 적 12 → 12 ÷ 3 = 4, 적이 4로 약해짐' },
+  { id:'M5', name:'배수 마법', short:'내 몬스터를 2배·3배·4배로', desc:'내 몬스터의 수를 2배, 3배, 4배 중 하나로 키워요. 몇 배가 될지는 써 봐야 알아요.', how:'내 몬스터 하나를 고르면 돼요.', ex:'내 7 → 7 × 3 = 21' },
+  { id:'M6', name:'배수 공격', short:'내 수의 배수인 적을 바로 쓰러뜨림', desc:'적 몬스터가 내 몬스터 수의 배수이면 그 적을 바로 쓰러뜨려요.', how:'내 몬스터를 먼저 고르고, 적 몬스터를 골라요.', ex:'내 4, 적 20 → 20 = 4 × 5, 20은 4의 배수라 쓰러짐' },
+  { id:'M7', name:'약수 침투', short:'내 수의 약수인 적과 함께 사라짐', desc:'적 몬스터가 내 몬스터 수의 약수이면 둘이 함께 사라져요. 큰 적을 없앨 때보다 자리를 비울 때 쓰기 좋아요.', how:'내 몬스터를 먼저 고르고, 적 몬스터를 골라요.', ex:'내 18, 적 6 → 18 ÷ 6 = 3, 6은 18의 약수라 함께 사라짐' }
+];
+const MAGIC = Object.fromEntries(MAGIC_TYPES.map(m=>[m.id,m]));
+const TWO_TARGET = ['M4','M6','M7'];
+
+/* ===================== 탑의 층 ===================== */
+const STAGES = [
+  { id:1, foe:'mouse', name:'덜그럭 생쥐', range:20, hp:18, magic:[], magicRate:0, setup:'divisor',
+    concept:{ key:'약수', title:'약수를 제물로', text:'12를 3으로 나누면 몫이 4이고 나머지가 없어요. 이렇게 나누어떨어지게 하는 수 3을 12의 약수라고 해요. 별 두 개짜리 몬스터는 자기 수의 약수를 제물로 바쳐야 나와요.', demo:[{n:3},'→',{n:12}], formula:'12 ÷ 3 = 4 (나머지 0)' },
+    line:'찍찍! 나누어떨어지는지도 모르는 녀석은 내 굴을 못 지나가.',
+    mission:{ text:'약수를 제물로 2성 몬스터 부르기', key:'summon2', need:1 },
+    challenge:{ text:'내 영혼을 20 이상 남기고 이기기', test:s=>s.playerHP>=20 } },
+  { id:2, foe:'bat', name:'안개 박쥐', range:20, hp:24, magic:[], magicRate:0, setup:'bonus',
+    concept:{ key:'공약수', title:'중심수와 공약수', text:'매 턴 바뀌는 중심수와 내 몬스터의 수가 1 말고도 같은 약수를 가지면 공격력이 3 올라요. 두 수에 똑같이 들어 있는 약수를 공약수라고 해요.', demo:[{n:12},'와',{base:8}], formula:'12의 약수 1,2,3,4,6,12 · 8의 약수 1,2,4,8 → 공약수 1, 2, 4' },
+    line:'끼익… 안개 속에서는 공통점을 찾는 쪽이 이기지.',
+    mission:{ text:'공약수 보너스(+3)를 받은 몬스터로 적 몬스터 이기기', key:'bonusWins', need:1 },
+    challenge:{ text:'12턴 안에 이기기', test:s=>s.turn<=12 } },
+  { id:3, foe:'hog', name:'가시 고슴도치', range:30, hp:28, magic:['M6','M4','M5'], magicRate:.16, setup:'m6',
+    concept:{ key:'배수', title:'배수로 꿰뚫기', text:'4를 1배, 2배, 3배… 한 수 4, 8, 12, 16, 20…을 4의 배수라고 해요. 배수 공격 마법은 내 수의 배수인 적을 한 번에 쓰러뜨려요.', demo:[{n:4},'×5 =',{n:20,foe:true}], formula:'20 = 4 × 5 → 20은 4의 배수' },
+    line:'가시를 세웠다! 내 가시는 전부 몇 배씩 늘어나지.',
+    mission:{ text:'배수 공격 마법으로 적 쓰러뜨리기', key:'M6', need:1 },
+    challenge:{ text:'규칙에 맞지 않는 시도 3번 이하로 이기기', test:s=>s.stats.mathMiss<=3 } },
+  { id:4, foe:'fox', name:'그림자 여우', range:30, hp:30, magic:['M2','M7','M4'], magicRate:.16, setup:'m2',
+    concept:{ key:'최대공약수', title:'최대공약수 함정', text:'두 수의 공약수 가운데 가장 큰 수를 최대공약수라고 해요. 18과 12의 공약수는 1, 2, 3, 6이고 그중 가장 큰 6이 최대공약수예요. 함정에 걸린 적은 이 수로 작아져요.', demo:[{n:18,foe:true},'과',{base:12},'→',{n:6,foe:true}], formula:'18과 12의 공약수 1, 2, 3, 6 → 최대공약수 6' },
+    line:'후후, 너의 수를 가장 크게 나누어 주지. 반대로 당하지 않게 조심해.',
+    mission:{ text:'최대공약수 함정 마법 쓰기', key:'M2', need:1 },
+    challenge:{ text:'약수 침투 마법도 한 번 쓰기', test:s=>(s.stats.magic.M7||0)>=1 } },
+  { id:5, foe:'golem', name:'톱니 골렘', range:40, hp:34, magic:['M1','M5','M6'], magicRate:.16, setup:'m1',
+    concept:{ key:'최소공배수', title:'최소공배수로 변신', text:'두 수의 공통인 배수를 공배수, 그중 가장 작은 수를 최소공배수라고 해요. 4의 배수 4, 8, 12…와 6의 배수 6, 12…가 처음 만나는 12가 최소공배수예요.', demo:[{n:4},'와',{base:6},'→',{n:12}], formula:'4의 배수 4, 8, 12 · 6의 배수 6, 12 → 최소공배수 12' },
+    line:'철컥, 철컥. 톱니가 다시 맞물리는 그때를 아느냐?',
+    mission:{ text:'최소공배수 소환 마법으로 내 몬스터 키우기', key:'M1', need:1 },
+    challenge:{ text:'한 번에 15 이상 직접 공격하기', test:s=>s.stats.maxDirect>=15 } },
+  { id:6, foe:'bull', name:'세 뿔 들소', range:60, hp:40, magic:['M5','M6','M2'], magicRate:.12, setup:'three',
+    concept:{ key:'약수 두 개', title:'3성 강림', text:'30 이상의 별 세 개 몬스터는 약수 두 개를 제물로 바쳐야 나와요. 36은 4로도, 9로도 나누어떨어지니 4와 9가 함께 제물이 될 수 있어요.', demo:[{n:4},'+',{n:9},'→',{n:36}], formula:'36 ÷ 4 = 9 · 36 ÷ 9 = 4' },
+    line:'음머어! 뿔 하나로는 어림없다. 둘을 모아 와라.',
+    mission:{ text:'약수 두 개로 3성 몬스터 부르기', key:'summon3', need:1 },
+    challenge:{ text:'규칙에 맞지 않는 시도 3번 이하로 이기기', test:s=>s.stats.mathMiss<=3 } },
+  { id:7, foe:'snake', name:'외줄 뱀', range:60, hp:40, magic:['M3','M6','M7'], magicRate:.14, setup:'prime',
+    concept:{ key:'외줄 수', title:'한 줄로만 서는 수', text:'13개의 점은 1줄로 세울 수밖에 없어요. 약수가 1과 자기 자신뿐이기 때문이에요. 이런 외줄 수는 1을 제물로 바치거나 소수 소환 마법으로만 부를 수 있어요. 중학교에서는 이런 수를 소수라고 불러요.', demo:[{n:1},'→',{n:13}], formula:'13의 약수: 1, 13 (둘뿐)' },
+    line:'스스스… 나처럼 한 줄로 늘어선 수는 아무도 나눌 수 없지.',
+    mission:{ text:'외줄 수(10 이상의 소수) 소환하기', key:'prime', need:1 },
+    challenge:{ text:'12턴 안에 이기기', test:s=>s.turn<=12 } },
+  { id:8, foe:'tyrant', name:'숫자의 폭군', range:100, hp:60, magic:['M1','M2','M3','M4','M5','M6','M7'], magicRate:.12, setup:'none',
+    concept:{ key:'모두', title:'탑의 꼭대기', text:'1부터 100까지 모든 수와 일곱 가지 마법이 다 나와요. 약수 제물, 공약수 보너스, 배수와 최대공약수, 최소공배수를 모두 떠올려 보세요.', demo:[{n:6},'·',{n:30},'·',{n:60}], formula:'60 = 2×30 = 3×20 = 4×15 = 5×12 = 6×10' },
+    line:'여기까지 올라왔나. 모든 수는 결국 내 발밑에 있다.',
+    mission:{ text:'적 본체를 직접 3번 공격하기', key:'direct', need:3 },
+    challenge:{ text:'내 영혼을 15 이상 남기고 이기기', test:s=>s.playerHP>=15 } }
+];
+const FREE = {
+  free1:{ key:'free1', foe:'wolf', name:'눈먼 들개', range:20, hp:40, original:true, line:'으르렁… 이성을 잃은 가련한 짐승이 탁자 건너편에 앉았다.', desc:'1~20의 수만 나오는 원래 버전의 첫 상대예요. 마법도 섞여 나와요.' },
+  free2:{ key:'free2', foe:'tyrant', name:'숫자의 폭군', range:100, hp:100, original:true, line:'모든 마법과 수의 지배자가 기다린다.', desc:'1~100의 수와 마법 일곱 가지가 모두 나오는 원래 버전의 마지막 상대예요. 적 영혼이 100이라 오래 걸려요.' }
+};
+function stageCfg(key){ return typeof key==='number' ? STAGES[key-1] : FREE[key]; }
+
+/* ===================== 저장 ===================== */
+const SAVE_KEY = 'numwar-v2';
+let SAVE = { progress:{}, settings:{ speed:1, unlockAll:false }, battle:null, free:{} };
+function loadSave(){ try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(d) SAVE=Object.assign(SAVE,d); }catch(e){} }
+function writeSave(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); }catch(e){} }
+const SPEED = ()=> SAVE.settings.speed===2 ? .55 : SAVE.settings.speed===0 ? .02 : 1;
+loadSave();
+</script>
+<script>
+/* ===================== 카드 만들기 ===================== */
+let UID = 1;
+function makeMonster(num){
+  let stars = num>=30 ? 3 : num>=10 ? 2 : 1;
+  return { uid:UID++, type:'monster', num, stars, ready:false, isPrime: num>=10 && isPrime(num) };
+}
+function makeMagic(id){ return { uid:UID++, type:'magic', id }; }
+
+/* 원래 버전의 카드 섞기 (자유 대결) */
+function genOriginal(range){
+  const rand = Math.random();
+  if (rand < 0.10) return makeMagic(pick(MAGIC_TYPES).id);
+  let num;
+  if (rand < 0.13) num = 1;
+  else if (range <= 20) num = rand < 0.63 ? rnd(2,9) : rnd(10,20);
+  else if (rand < 0.63) num = rnd(2,9);
+  else if (rand < 0.86) num = rnd(10,29);
+  else num = rnd(30, range);
+  return makeMonster(num);
+}
+/* 탑의 층 카드 섞기 */
+function genStage(cfg, forFoe){
+  if(!forFoe && cfg.magic.length && Math.random() < cfg.magicRate) return makeMagic(pick(cfg.magic));
+  const r = Math.random();
+  let num;
+  if (r < 0.035) num = 1;
+  else if (r < 0.58) num = rnd(2,9);
+  else if (cfg.range < 30 || r < 0.84) num = rnd(10, Math.min(29, cfg.range));
+  else num = rnd(30, cfg.range);
+  return makeMonster(num);
+}
+
+/* ===================== 전투 상태 ===================== */
+let S = null;
+function freshStats(){ return { summon1:0, summon2:0, summon3:0, prime:0, magic:{}, bonusWins:0, attacks:0, wins:0, direct:0, maxDirect:0, ok:0, mathMiss:0, miss:[], hints:0 }; }
+
+function newBattle(key){
+  const cfg = stageCfg(key);
+  S = { key, turn:1, playerHP:30, playerMax:30, aiHP:cfg.hp, aiMax:cfg.hp,
+    pHand:[], aHand:[], pDeck:[], aDeck:[], pField:[null,null,null], aField:[null,null,null],
+    ap:3, hasSummoned:false, base:7, isPlayer:true, busy:false, over:false,
+    sel:null, fsel:null, src:null, lens:null, stats:freshStats(), log:[], missionShown:false, sideTab:'lens' };
+  for(let i=0;i<40;i++){
+    S.pDeck.push(cfg.original ? genOriginal(cfg.range) : genStage(cfg,false));
+    S.aDeck.push(cfg.original ? genOriginal(cfg.range) : genStage(cfg,true));
+  }
+  for(let i=0;i<3;i++){ S.pHand.push(S.pDeck.shift()); S.aHand.push(S.aDeck.shift()); }
+  if(!cfg.original) stageSetup(cfg);
+  ensureStarter(S.pHand, S.pDeck);
+  newBase(true);
+}
+function ensureStarter(hand){
+  if(!hand.some(c=>c.type==='monster' && c.stars===1 && c.num!==1)){
+    const i = hand.findIndex(c=>c.type==='monster'); const n = makeMonster(rnd(2,6));
+    if(i>=0) hand[i]=n; else hand.push(n);
+  }
+}
+function putDeck(pos, card){ S.pDeck.splice(Math.min(pos,S.pDeck.length),0,card); }
+function stageSetup(cfg){
+  const H = S.pHand;
+  const pair = ()=>{ const d=pick([2,3,4,5]); const ms=[]; for(let m=10;m<=Math.min(29,cfg.range);m++) if(m%d===0 && !isPrime(m)) ms.push(m); return [makeMonster(d), makeMonster(pick(ms))]; };
+  switch(cfg.setup){
+    case 'divisor': { const [d,m]=pair(); H.splice(0,3,d,m,makeMonster(rnd(2,9))); const [d2,m2]=pair(); putDeck(1,m2); putDeck(3,d2); break; }
+    case 'bonus':   { const [d,m]=pair(); H.splice(0,2,d,m); putDeck(2, makeMonster(pick([12,14,15,16,18,20]))); break; }
+    case 'm6':      { H.splice(0,2, makeMonster(pick([2,3])), makeMagic('M6')); putDeck(2, makeMagic('M6')); putDeck(5, makeMagic('M4')); break; }
+    case 'm2':      { H.splice(0,2, makeMonster(rnd(4,8)), makeMagic('M2')); putDeck(2, makeMagic('M7')); putDeck(4, makeMonster(pick([12,16,18,24]))); break; }
+    case 'm1':      { H.splice(0,2, makeMonster(rnd(3,8)), makeMagic('M1')); putDeck(2, makeMagic('M5')); putDeck(5, makeMagic('M1')); break; }
+    case 'three':   { const t=pick([[3,4,36],[2,9,36],[5,6,30],[4,6,48],[3,8,48],[6,7,42],[5,8,40],[4,5,40],[4,9,36],[6,8,48]]);
+                      H.splice(0,3, makeMonster(t[0]), makeMonster(t[2]), makeMonster(t[1])); putDeck(2, makeMonster(pick([30,36,40,42,48]))); break; }
+    case 'prime':   { H.splice(0,3, makeMonster(1), makeMonster(pick([11,13,17,19,23])), makeMonster(rnd(2,9))); putDeck(1, makeMagic('M3')); [3,6,9].forEach(p=>putDeck(p, makeMonster(pick([29,31,37,41,43,47])))); putDeck(5, makeMonster(1)); break; }
+  }
+}
+function newBase(silent){
+  const cfg = stageCfg(S.key);
+  S.base = Math.floor(Math.random() * (cfg.range / 2)) + 2;
+  if(!silent) flipBase();
+}
+
+/* ===================== 규칙 판정 ===================== */
+const power = c => c.num + (gcd(c.num, S.base) > 1 ? 3 : 0);
+const hasBonus = c => c && c.type==='monster' && gcd(c.num, S.base) > 1;
+
+/* 소환 판정: {ok, cost, tributes:[idx], lines:[판정 칠판], why, kind} */
+function checkSummon(card, field, idx, hasSummoned, ap){
+  const tgt = field[idx];
+  if(card.isPrime){
+    if(!tgt) return { ok:false, kind:'rule', why:`${J(card.num,'은')} 외줄 수일세. 약수가 1과 ${card.num}뿐이라 1을 제물로 바쳐야 하네.` };
+    if(tgt.num!==1) return { ok:false, kind:'math', why:`${card.num}의 약수는 1과 ${card.num}뿐이라 ${J(tgt.num,'은')} 제물이 될 수 없네.`, lines:[divLine(card.num,tgt.num), NO('나누어떨어지지 않아요')] };
+    return { ok:true, cost:0, tributes:[idx], lines:[`${card.num} ÷ 1 = ${card.num}`, OK('1은 모든 수의 약수')], note:`1을 제물로 외줄 수 ${card.num} 강림!` };
+  }
+  if(card.stars===1){
+    if(tgt) return { ok:false, kind:'rule', why:'별 하나 몬스터는 빈자리에만 부를 수 있네.' };
+    if(hasSummoned) return { ok:false, kind:'rule', why:'별 하나 소환은 한 턴에 한 번뿐일세. 이번 턴엔 이미 했네.' };
+    if(ap<=0) return { ok:false, kind:'rule', why:'AP가 남지 않았네. 턴을 끝내게.' };
+    return { ok:true, cost:1, tributes:[], note:`${card.num} 소환 (AP 1)` };
+  }
+  if(!tgt) return { ok:false, kind:'rule', why:`별 ${card.stars}개 몬스터는 ${card.num}의 약수 위에 내려놓아야 하네.` };
+  if(card.num % tgt.num !== 0) return { ok:false, kind:'math', why:`${J(tgt.num,'은')} ${card.num}의 약수가 아닐세.`, lines:[divLine(card.num,tgt.num), NO('나머지가 있어 나누어떨어지지 않아요')] };
+  if(card.stars===2) return { ok:true, cost:0, tributes:[idx], lines:[divLine(card.num,tgt.num), OK(`${J(tgt.num,'은')} ${card.num}의 약수`)], note:`${J(tgt.num,'을')} 제물로 ${card.num} 강림! (AP 0)` };
+  const second = field.findIndex((c,i)=>i!==idx && c && card.num % c.num===0);
+  if(second===-1){
+    const others = field.map((c,i)=>i!==idx&&c?c:null).filter(Boolean);
+    return { ok:false, kind: others.length? 'math':'rule', why:`3성 소환은 ${card.num}의 약수 두 개가 필요하네. 다른 자리에 약수가 하나 더 있어야 해.`,
+      lines: others.length ? [divLine(card.num,tgt.num)+' '+OK('✓'), ...others.map(o=>divLine(card.num,o.num)+' '+NO('✗'))] : null };
+  }
+  return { ok:true, cost:0, tributes:[idx,second], lines:[divLine(card.num,tgt.num)+'  ·  '+divLine(card.num,field[second].num), OK('약수 두 개 확인')], note:`${J(tgt.num,'과')} ${J(field[second].num,'을')} 제물로 ${card.num} 강림! (AP 0)` };
+}
+
+/* 마법 판정 (한 대상) */
+function checkMagic1(card, side, idx){
+  const id = card.id;
+  if(S.ap<=0) return { ok:false, kind:'rule', why:'마법은 AP 1이 필요하네.' };
+  if(id==='M1'){
+    if(side!=='me' || !S.pField[idx]) return { ok:false, kind:'rule', why:'최소공배수 소환은 내 몬스터에게 쓰는 마법일세.' };
+    const m=S.pField[idx].num, l=lcm(m,S.base);
+    return { ok:true, lines:[`${J(m,'와')} ${S.base}의 최소공배수 = ${l}`], note:`${m} → ${J(l,'로')} 변신!`, run:()=>{ S.pField[idx].num=l; } };
+  }
+  if(id==='M2'){
+    if(side!=='foe' || !S.aField[idx]) return { ok:false, kind:'rule', why:'최대공약수 함정은 적 몬스터에게 쓰는 마법일세.' };
+    const m=S.aField[idx].num;
+    if(isPrime(m)) return { ok:false, kind:'math', why:`${m}의 약수는 1과 ${m}뿐이라 함정이 통하지 않네.`, lines:[`${m}의 약수: 1, ${m}`, NO('외줄 수에는 안 통해요')] };
+    const g=gcd(m,S.base);
+    return { ok:true, lines:[`${J(m,'과')} ${S.base}의 공약수: ${commonDivisors(m,S.base).join(', ')}`, `최대공약수 = ${g}`], note:`적 ${m} → ${J(g,'로')} 약해짐!`, run:()=>{ S.aField[idx].num=g; } };
+  }
+  if(id==='M3'){
+    if(side!=='me' || S.pField[idx]) return { ok:false, kind:'rule', why:'소수 소환은 내 빈자리를 골라야 하네.' };
+    if(S.hasSummoned) return { ok:false, kind:'rule', why:'이번 턴엔 이미 1성 소환 기회를 썼네.' };
+    const pi = S.pDeck.findIndex(c=>c.type==='monster' && c.isPrime);
+    if(pi===-1) return { ok:false, kind:'rule', why:'덱에 10 이상의 외줄 수가 남아 있지 않네.' };
+    const p = S.pDeck[pi].num;
+    return { ok:true, lines:[`${p}의 약수: 1, ${p}`, OK('외줄 수 발견')], note:`덱에서 ${p} 강림!`, run:()=>{ const c=S.pDeck.splice(pi,1)[0]; S.pField[idx]={...c, ready:false}; S.hasSummoned=true; S.stats.prime++; markFresh(c.uid); } };
+  }
+  if(id==='M5'){
+    if(side!=='me' || !S.pField[idx]) return { ok:false, kind:'rule', why:'배수 마법은 내 몬스터에게 쓰는 마법일세.' };
+    const k=rnd(2,4), m=S.pField[idx].num;
+    return { ok:true, lines:[`${m} × ${k} = ${m*k}`, OK(`${J(m*k,'은')} ${m}의 배수`)], note:`${k}배로 커졌네!`, run:()=>{ S.pField[idx].num=m*k; } };
+  }
+  return { ok:false, kind:'rule', why:'이 마법은 내 몬스터를 먼저 고르고 적을 고르게.' };
+}
+/* 마법 판정 (두 대상) */
+function checkMagic2(card, si, ti){
+  if(S.ap<=0) return { ok:false, kind:'rule', why:'마법은 AP 1이 필요하네.' };
+  const my=S.pField[si], en=S.aField[ti];
+  if(!my || !en) return { ok:false, kind:'rule', why:'내 몬스터와 적 몬스터를 하나씩 골라야 하네.' };
+  const a=my.num, b=en.num;
+  if(card.id==='M4'){
+    if(b%a===0) { const q=b/a; return { ok:true, lines:[divLine(b,a), OK(`${J(b,'은')} ${a}의 배수`)], note:`적 ${b} → ${q}`, run:()=>{ S.aField[ti].num=q; } }; }
+    if(a%b===0) return { ok:true, lines:[divLine(a,b), OK(`${J(b,'은')} ${a}의 약수`), `${b} ÷ ${a}의 몫은 0 → 1로`], note:`적 ${b} → 1`, run:()=>{ S.aField[ti].num=1; } };
+    return { ok:false, kind:'math', why:`${J(a,'와')} ${J(b,'는')} 약수·배수 관계가 아닐세.`, lines:[divLine(Math.max(a,b),Math.min(a,b)), NO('어느 쪽으로도 나누어떨어지지 않아요')] };
+  }
+  if(card.id==='M6'){
+    if(b%a===0) return { ok:true, lines:[`${b} = ${a} × ${b/a}`, OK(`${J(b,'은')} ${a}의 배수`)], note:'배수 공격! 적 몬스터를 꿰뚫었네.', run:()=>{ S.aField[ti]=null; fxAt(slotEl('foe',ti),'#ffdf8f'); } };
+    return { ok:false, kind:'math', why:`${J(b,'은')} ${a}의 배수가 아닐세.`, lines:[divLine(b,a), NO(`${J(b,'은')} ${a}의 배수가 아니에요`)] };
+  }
+  if(card.id==='M7'){
+    if(a%b===0) return { ok:true, lines:[divLine(a,b), OK(`${J(b,'은')} ${a}의 약수`)], note:'약수 침투! 둘이 함께 사라졌네.', run:()=>{ S.aField[ti]=null; S.pField[si]=null; fxAt(slotEl('foe',ti),'#c8b8ff'); fxAt(slotEl('me',si),'#c8b8ff'); } };
+    return { ok:false, kind:'math', why:`${J(b,'은')} ${a}의 약수가 아닐세.`, lines:[divLine(a,b), NO(`${J(b,'은')} ${a}의 약수가 아니에요`)] };
+  }
+}
+
+/* 지금 고른 손패 카드로 갈 수 있는 자리 */
+function validTargets(hIdx){
+  const out={ me:[false,false,false], foe:[false,false,false] };
+  const c=S.pHand[hIdx]; if(!c) return out;
+  for(let i=0;i<3;i++){
+    if(c.type==='monster'){ out.me[i]=checkSummon(c,S.pField,i,S.hasSummoned,S.ap).ok; }
+    else if(TWO_TARGET.includes(c.id)){
+      if(S.src===null) out.me[i]=!!S.pField[i];
+      else { out.foe[i]= !!S.aField[i] && checkMagic2(c,S.src,i).ok; }
+    } else {
+      out.me[i]=checkMagic1(c,'me',i).ok; out.foe[i]=checkMagic1(c,'foe',i).ok;
+    }
+  }
+  return out;
+}
+
+/* ===================== 플레이어 행동 ===================== */
+const fresh = new Set();
+function markFresh(uid){ fresh.add(uid); }
+function logIt(side, text, f){ S.log.unshift({ side, text, f:f||'', turn:S.turn }); if(S.log.length>80) S.log.pop(); }
+function say(t, warn){ const p=document.getElementById('say'); p.innerHTML=t; p.classList.toggle('warn', !!warn); }
+function miss(res){
+  say(res.why, true);
+  if(res.kind==='math'){ S.stats.mathMiss++; S.stats.miss.push({ why:res.why, f:(res.lines||[]).map(stripTags).join(' / ') }); logIt('miss', res.why, (res.lines||[]).map(stripTags).join(' / ')); }
+  if(res.lines) judge('다시 생각해 보게', res.lines, res.why, true);
+  renderBattle();
+}
+function stripTags(s){ return String(s).replace(/<[^>]+>/g,''); }
+
+function handPlay(hIdx, side, idx){
+  if(!S.isPlayer || S.busy || S.over) return;
+  const c=S.pHand[hIdx]; if(!c) return;
+  if(c.type==='monster'){
+    if(side!=='me') return miss({ kind:'rule', why:'몬스터는 내 자리(아래 줄)에만 놓을 수 있네.' });
+    const r=checkSummon(c,S.pField,idx,S.hasSummoned,S.ap);
+    if(!r.ok) return miss(r);
+    S.ap-=r.cost;
+    if(r.tributes.length){ r.tributes.forEach(t=>{ fxAt(slotEl('me',t),'#ffdf8f'); S.pField[t]=null; }); }
+    S.pField[idx]={...c, ready:false}; markFresh(c.uid);
+    S.pHand.splice(hIdx,1); S.sel=null; S.src=null;
+    if(c.isPrime) S.stats.prime++; else if(c.stars===1) S.stats.summon1++; else if(c.stars===2) S.stats.summon2++; else S.stats.summon3++;
+    if(c.stars===1 && !c.isPrime) S.hasSummoned=true;
+    if(r.lines){ S.stats.ok++; judge('판정 칠판', r.lines, r.note); }
+    logIt('me', r.note, (r.lines||[]).map(stripTags).join(' / '));
+    say(c.stars===1 && !c.isPrime ? `${J(c.num,'을')} 불렀네. 막 나온 몬스터는 다음 턴부터 공격할 수 있네.` : r.note);
+    S.lens={where:'me', idx}; afterAction(); return;
+  }
+  // 마법
+  if(TWO_TARGET.includes(c.id)){
+    if(S.src===null || side==='me'){
+      if(side==='me' && S.pField[idx]){ S.src=idx; S.lens={where:'me',idx}; say(`${MAGIC[c.id].name}: 이제 적 몬스터를 고르게. (내 ${S.pField[idx].num} 기준)`); renderBattle(); return; }
+      return miss({ kind:'rule', why:'먼저 마법을 실을 내 몬스터를 고르게.' });
+    }
+    if(side!=='foe' || !S.aField[idx]) return miss({ kind:'rule', why:'적 몬스터를 고르게.' });
+    const r=checkMagic2(c,S.src,idx);
+    if(!r.ok) return miss(r);
+    S.ap--; r.run(); S.stats.magic[c.id]=(S.stats.magic[c.id]||0)+1; S.stats.ok++;
+    S.pHand.splice(hIdx,1); S.sel=null; S.src=null;
+    judge(MAGIC[c.id].name, r.lines, r.note); logIt('me', `${MAGIC[c.id].name}: ${r.note}`, r.lines.map(stripTags).join(' / '));
+    say(r.note); afterAction(); return;
+  }
+  const r=checkMagic1(c,side,idx);
+  if(!r.ok) return miss(r);
+  S.ap--; r.run(); S.stats.magic[c.id]=(S.stats.magic[c.id]||0)+1; S.stats.ok++;
+  S.pHand.splice(hIdx,1); S.sel=null; S.src=null;
+  judge(MAGIC[c.id].name, r.lines, r.note); logIt('me', `${MAGIC[c.id].name}: ${r.note}`, r.lines.map(stripTags).join(' / '));
+  say(r.note); S.lens={where:side,idx}; afterAction();
+}
+
+function selectHand(i){
+  if(S.busy || S.over) return;
+  S.fsel=null; S.src=null;
+  S.sel = S.sel===i ? null : i;
+  S.lens = S.sel===null ? null : {where:'hand', idx:i};
+  if(S.sel!==null){
+    const c=S.pHand[i];
+    if(!S.isPlayer) say('지금은 상대 차례일세. 카드를 살펴보기만 하게.');
+    else if(c.type==='magic') say(TWO_TARGET.includes(c.id) ? `${MAGIC[c.id].name}: 먼저 내 몬스터를 고르게.` : `${MAGIC[c.id].name}: ${MAGIC[c.id].how}`);
+    else if(c.isPrime) say(`${J(c.num,'은')} 외줄 수일세. 내 자리의 1 위에 내려놓게.`);
+    else if(c.stars===1) say('빛나는 빈자리를 누르게. (AP 1)');
+    else say(`${c.num}의 약수가 있는 자리를 누르게. 빛나는 곳이 제물로 쓸 수 있는 자리일세.`);
+  } else say('선택을 풀었네.');
+  renderBattle();
+}
+function tapSlot(side, idx){
+  if(S.busy || S.over) return;
+  if(!S.isPlayer){ const c=(side==='me'?S.pField:S.aField)[idx]; if(c){ S.lens={where:side,idx}; renderSide(); } return; }
+  if(S.sel!==null) return handPlay(S.sel, side, idx);
+  if(side==='me'){
+    const c=S.pField[idx];
+    if(!c){ S.fsel=null; renderBattle(); return; }
+    S.lens={where:'me',idx};
+    if(!c.ready){ say(`${J(c.num,'은')} 막 나와서 쉬는 중일세. 다음 턴에 공격할 수 있네.`); renderBattle(); return; }
+    S.fsel = S.fsel===idx ? null : idx;
+    if(S.fsel!==null){
+      const any=S.aField.some(Boolean);
+      say(any ? `${c.num}(공격력 ${power(c)})이 공격할 적 몬스터를 고르게. (AP 1)` : '적 자리가 비었네! 위쪽 적 얼굴을 눌러 바로 공격하게.');
+    } else say('공격 준비를 풀었네.');
+    renderBattle(); return;
+  }
+  const e=S.aField[idx];
+  if(e) S.lens={where:'foe',idx};
+  if(S.fsel!==null && e) return attack(S.fsel, idx);
+  if(e) say(`적 ${e.num}: 공격력 ${power(e)}. 내 몬스터를 먼저 고르면 공격할 수 있네.`);
+  renderBattle();
+}
+
+async function attack(mi, ei){
+  if(S.ap<=0) return miss({ kind:'rule', why:'공격하려면 AP 1이 필요하네.' });
+  S.busy=true; S.ap--; S.stats.attacks++;
+  const p=S.pField[mi], e=S.aField[ei];
+  const pp=power(p), ep=power(e), pb=hasBonus(p), eb=hasBonus(e);
+  const lines=[`나 ${p.num}${pb?' + 3':''} = ${pp}  vs  적 ${e.num}${eb?' + 3':''} = ${ep}`];
+  if(pb) lines.push(`${J(p.num,'과')} 중심수 ${S.base}의 공약수 ${commonDivisors(p.num,S.base).join(', ')} → +3`);
+  let note;
+  slotEl('foe',ei)?.querySelector('.card')?.classList.add('hit');
+  if(pp>ep){ S.aField[ei]=null; p.ready=false; note=`${pp} > ${ep}, 적 몬스터를 쓰러뜨렸네!`; S.stats.wins++; if(pb) S.stats.bonusWins++; fxAt(slotEl('foe',ei),'#ffdf8f'); }
+  else if(ep>pp){ S.pField[mi]=null; note=`${pp} < ${ep}, 반격을 받아 내 몬스터가 쓰러졌네.`; fxAt(slotEl('me',mi),'#ef5f66'); }
+  else { S.pField[mi]=null; S.aField[ei]=null; note=`${pp} = ${ep}, 서로 함께 쓰러졌네.`; fxAt(slotEl('me',mi),'#ffdf8f'); fxAt(slotEl('foe',ei),'#ffdf8f'); }
+  lines.push(pp>ep?OK('이겼어요'):pp<ep?NO('졌어요'):'비겼어요');
+  judge('공격', lines, note); logIt('me', note, stripTags(lines[0]));
+  S.fsel=null; say(note);
+  await sleep(700); S.busy=false; afterAction();
+}
+async function directAttack(mi){
+  if(S.aField.some(Boolean)) return miss({ kind:'rule', why:'적 몬스터가 남아 있으면 본체를 칠 수 없네.' });
+  if(S.ap<=0) return miss({ kind:'rule', why:'공격하려면 AP 1이 필요하네.' });
+  S.busy=true; S.ap--;
+  const p=S.pField[mi], pp=power(p); p.ready=false;
+  S.aiHP-=pp; S.stats.direct++; S.stats.maxDirect=Math.max(S.stats.maxDirect,pp);
+  const av=document.getElementById('foe-av'); fxAt(av,'#ef5f66'); floatNum(av, '-'+pp);
+  const note=`적 본체에 ${pp} 피해!`;
+  logIt('me', note, `${p.num}${hasBonus(p)?' + 3':''} = ${pp}`);
+  S.fsel=null; say(note);
+  await sleep(600); S.busy=false; afterAction();
+}
+function drawAction(){
+  if(!S.isPlayer || S.busy || S.over) return;
+  if(S.ap<=0) return miss({kind:'rule', why:'AP가 남지 않았네.'});
+  if(S.pHand.length>=6) return miss({kind:'rule', why:'손패는 6장까지일세. 하나를 쓰거나 버리게.'});
+  if(!S.pDeck.length) return miss({kind:'rule', why:'덱에 카드가 더 없네.'});
+  S.ap--; const c=S.pDeck.shift(); S.pHand.push(c); markFresh(c.uid); S.src=null;
+  logIt('me','카드 한 장을 뽑았네.'); say(c.type==='magic'?`마법 '${MAGIC[c.id].name}'을 뽑았네.`:`${J(c.num,'을')} 뽑았네.`); afterAction();
+}
+function discardAction(){
+  if(!S.isPlayer || S.busy || S.over) return;
+  if(S.sel===null) return miss({kind:'rule', why:'버릴 카드를 먼저 누르게.'});
+  if(S.ap<=0) return miss({kind:'rule', why:'AP가 남지 않았네.'});
+  const c=S.pHand.splice(S.sel,1)[0]; S.ap--; S.sel=null; S.src=null; S.lens=null;
+  logIt('me', `${c.type==='magic'?MAGIC[c.id].name:c.num} 카드를 버렸네.`); say('카드를 버렸네.'); afterAction();
+}
+function afterAction(){
+  checkMission();
+  if(checkEnd()) return;
+  renderBattle(); saveBattle();
+}
+async function endTurn(){
+  if(!S.isPlayer || S.busy || S.over) return;
+  S.isPlayer=false; S.sel=null; S.fsel=null; S.src=null;
+  renderBattle(); saveBattle();
+  await aiTurn();
+}
+
+/* ===================== 상대(컴퓨터) ===================== */
+async function aiTurn(){
+  say('상대가 수를 고르고 있네…');
+  await sleep(800);
+  let ap=3, summoned=false;
+  S.aField.forEach(c=>{ if(c) c.ready=true; });
+  renderBattle();
+  while(ap>0 && !S.over){
+    await sleep(650);
+    let acted=false;
+    const ready = S.aField.map((c,i)=>c&&c.ready?i:-1).filter(i=>i>=0);
+    if(ready.length){
+      if(!S.pField.some(Boolean)){
+        const ai=ready[0], c=S.aField[ai], pw=power(c);
+        S.playerHP-=pw; c.ready=false; ap--; acted=true;
+        const hp=document.querySelector('.hp.me'); fxAt(hp,'#ef5f66'); floatNum(hp,'-'+pw);
+        logIt('foe', `적 ${J(c.num,'이')} 내 영혼을 쳤네. ${pw} 피해.`); say(`적 ${c.num}의 공격! 영혼 ${pw} 피해.`, true);
+      } else {
+        let best=null;
+        for(const ai of ready){ const apw=power(S.aField[ai]);
+          for(let pi=0;pi<3;pi++){ const pc=S.pField[pi]; if(!pc) continue; const ppw=power(pc);
+            if(apw>ppw && (!best||best.score<50+ppw)) best={ai,pi,score:50+ppw,type:'win'};
+            else if(apw===ppw && (!best||best.score<30)) best={ai,pi,score:30,type:'trade'}; } }
+        if(best){
+          const a=S.aField[best.ai], p=S.pField[best.pi];
+          const line=`적 ${a.num}${hasBonus(a)?'+3':''}=${power(a)} vs 나 ${p.num}${hasBonus(p)?'+3':''}=${power(p)}`;
+          slotEl('me',best.pi)?.querySelector('.card')?.classList.add('hit');
+          fxAt(slotEl('me',best.pi),'#ef5f66');
+          if(best.type==='win'){ S.pField[best.pi]=null; a.ready=false; logIt('foe', `적 ${J(a.num,'이')} 내 ${J(p.num,'을')} 쓰러뜨렸네.`, line); say(`적 ${J(a.num,'이')} 내 ${J(p.num,'을')} 공격했네.`, true); }
+          else { S.pField[best.pi]=null; S.aField[best.ai]=null; logIt('foe', `적 ${J(a.num,'과')} 내 ${J(p.num,'이')} 함께 쓰러졌네.`, line); say('힘이 같아 함께 쓰러졌네.', true); }
+          ap--; acted=true;
+        }
+      }
+    }
+    if(!acted){
+      const sorted = S.aHand.map((c,i)=>({c,i})).filter(o=>o.c.type==='monster').sort((a,b)=> b.c.stars-a.c.stars || b.c.num-a.c.num);
+      for(const it of sorted){
+        const c=it.c;
+        if(c.isPrime || c.stars>=2){
+          let done=false;
+          for(let s=0;s<3 && !done;s++){
+            const r=checkSummon(c,S.aField,s,summoned,ap);
+            if(r.ok){ r.tributes.forEach(t=>{ fxAt(slotEl('foe',t),'#ff9aa6'); S.aField[t]=null; }); S.aField[s]={...c,ready:false}; markFresh(c.uid); S.aHand.splice(it.i,1);
+              logIt('foe', `적이 ${J(r.tributes.length===2?'약수 두 개':'약수 하나','를')} 제물로 ${J(c.num,'을')} 불렀네.`, (r.lines||[]).map(stripTags).join(' / ')); say(`적이 ${J(c.num,'을')} 불러냈네.`); done=true; }
+          }
+          if(done){ acted=true; break; }
+        } else if(c.stars===1 && !summoned){
+          const e=S.aField.indexOf(null);
+          if(e!==-1){ S.aField[e]={...c,ready:false}; markFresh(c.uid); S.aHand.splice(it.i,1); ap--; summoned=true; acted=true; logIt('foe', `적이 ${J(c.num,'을')} 불렀네.`); say(`적이 ${J(c.num,'을')} 불렀네.`); break; }
+        }
+      }
+    }
+    if(!acted && S.aHand.length>=6){
+      const di=S.aHand.findIndex(c=>c.type==='magic'||c.isPrime); S.aHand.splice(di!==-1?di:0,1); ap--; acted=true; logIt('foe','적이 손패를 버렸네.');
+    }
+    if(!acted && S.aDeck.length && S.aHand.length<6){ S.aHand.push(S.aDeck.shift()); ap--; acted=true; logIt('foe','적이 카드를 뽑았네.'); }
+    if(!acted) break;
+    renderBattle();
+    if(checkEnd()) return;
+  }
+  if(checkEnd()) return;
+  await sleep(700);
+  S.turn++; S.isPlayer=true; S.ap=3; S.hasSummoned=false;
+  S.pField.forEach(c=>{ if(c) c.ready=true; });
+  newBase(false);
+  say(`내 차례일세. 새 중심수는 ${S.base}! 이 수와 공약수가 있는 몬스터는 공격력 +3.`);
+  checkMission(); renderBattle(); saveBattle();
+}
+
+/* ===================== 미션·끝 ===================== */
+function missionValue(m){ if(!m) return 0; if(m.key.startsWith('M')) return S.stats.magic[m.key]||0; return S.stats[m.key]||0; }
+function checkMission(){
+  const cfg=stageCfg(S.key);
+  if(cfg.mission && !S.missionShown && missionValue(cfg.mission)>=cfg.mission.need){
+    S.missionShown=true; toast(`${cfg.mission.text} · 이 판을 이기면 별을 받아요`);
+  }
+}
+function checkEnd(){
+  if(S.over) return true;
+  if(S.playerHP>0 && S.aiHP>0) return false;
+  S.over=true; S.busy=false;
+  const win = S.aiHP<=0;
+  const cfg=stageCfg(S.key);
+  const flags=[win, win && cfg.mission ? missionValue(cfg.mission)>=cfg.mission.need : false, win && cfg.challenge ? !!cfg.challenge.test(S) : false];
+  if(typeof S.key==='number'){
+    const old=SAVE.progress[S.key]||{flags:[false,false,false],plays:0};
+    old.flags=old.flags.map((f,i)=>f||flags[i]); old.plays=(old.plays||0)+1; if(win) old.bestTurn=Math.min(old.bestTurn||999,S.turn);
+    SAVE.progress[S.key]=old;
+  } else {
+    const o=SAVE.free[S.key]||{wins:0,plays:0}; o.plays++; if(win) o.wins++; SAVE.free[S.key]=o;
+  }
+  SAVE.battle=null; writeSave();
+  renderBattle();
+  setTimeout(()=>showResult(win, flags), 900);
+  return true;
+}
+function saveBattle(){ if(!S || S.over) return; SAVE.battle={ S:JSON.parse(JSON.stringify(S)), uid:UID }; writeSave(); }
+</script>
+<script>
+/* ===================== 화면 맞추기 ===================== */
+function fit(){
+  const vh = window.innerHeight*0.01, w=window.innerWidth, h=window.innerHeight;
+  document.documentElement.style.setProperty('--vh', vh+'px');
+  const portrait = h > w;
+  let cw;
+  if(portrait) cw = Math.min(w*0.17, h*0.105, 132);
+  else { const side=Math.max(240, Math.min(w*0.24, 320)); document.documentElement.style.setProperty('--side', side+'px'); cw = Math.min((w-side)*0.12, h*0.142, 124); }
+  document.documentElement.style.setProperty('--cw', Math.max(58, cw)+'px');
+}
+window.addEventListener('resize', fit); fit();
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id));
+  closeModal();
+  if(id==='scr-title') renderTitle();
+}
+
+/* ===================== 카드 그리기 ===================== */
+function cardHTML(c, opt={}){
+  if(!c) return '';
+  const cls=[opt.cls||''];
+  if(fresh.has(c.uid)){ cls.push('pop'); }
+  if(c.type==='magic'){
+    const m=MAGIC[c.id];
+    return `<div class="card magic ${cls.join(' ')}" ${opt.attr||''}><div class="top"><span>마법</span><span class="tag">AP 1</span></div><div class="mname">${m.name}</div><div class="art">${magicIcon(c.id)}</div>${opt.foot?`<div class="foot">${opt.foot}</div>`:''}</div>`;
+  }
+  const n=c.num, foe=opt.side==='foe';
+  cls.push(foe?'foe': n===1?'one': c.isPrime?'prime':'s'+c.stars);
+  const tone = foe?'foe': n===1?'one': c.isPrime?'prime': c.stars;
+  const bonus = opt.bonus;
+  const tag = bonus ? `<span class="tag bonus">+3</span>` : c.isPrime ? `<span class="tag">외줄</span>` : n===1 ? `<span class="tag">만능</span>` : '';
+  return `<div class="card ${cls.join(' ')}" ${opt.attr||''}><div class="top"><span class="stars">${'★'.repeat(c.stars)}</span>${tag}</div><div class="num num-font ${String(n).length>=3?'long':''}">${n}</div><div class="art">${dotArt(n,tone)}</div>${opt.foot?`<div class="foot">${opt.foot}</div>`:''}</div>`;
+}
+function slotEl(side, idx){ return document.querySelector(`#${side==='me'?'me':'foe'}-row .slot[data-i="${idx}"]`); }
+
+/* ===================== 전투 화면 그리기 ===================== */
+let hintMark=null;
+function renderBattle(){
+  if(!S) return;
+  const cfg=stageCfg(S.key);
+  document.getElementById('stage-chip').textContent = typeof S.key==='number' ? `${S.key}층 · ${cfg.concept.key}` : `자유 대결 · ${cfg.name}`;
+  document.getElementById('turn-no').textContent = S.turn;
+  const wh=document.getElementById('whose'); wh.textContent = S.over ? '대결 끝' : S.isPlayer ? '내 차례' : '상대 차례'; wh.classList.toggle('foe', !S.isPlayer && !S.over);
+  const fav=document.getElementById('foe-av');
+  if(fav.dataset.k!==cfg.foe){ fav.innerHTML=avatarSVG(cfg.foe); fav.dataset.k=cfg.foe; }
+  document.getElementById('foe-name').textContent=cfg.name;
+  document.getElementById('foe-hp-t').textContent=`${Math.max(0,S.aiHP)} / ${S.aiMax}`;
+  document.getElementById('foe-hp').style.width=Math.max(0,S.aiHP/S.aiMax*100)+'%';
+  document.getElementById('me-hp-t').textContent=`${Math.max(0,S.playerHP)} / ${S.playerMax}`;
+  document.getElementById('me-hp').style.width=Math.max(0,S.playerHP/S.playerMax*100)+'%';
+  document.getElementById('base-v').textContent=S.base;
+  document.getElementById('base-dv').innerHTML=`약수 ${divisors(S.base).join(', ')}<br><span style="color:var(--gold2)">공약수가 있으면 공격 +3</span>`;
+  document.getElementById('ap-orbs').innerHTML=[0,1,2].map(i=>`<i class="${i<S.ap?'':'off'}"></i>`).join('');
+  const sp=document.getElementById('summon-pill'); sp.textContent = S.hasSummoned ? '1성 소환 씀' : '1성 소환 가능'; sp.className='pill '+(S.hasSummoned?'used':'ok');
+  document.getElementById('deck-pill').textContent=`덱 ${S.pDeck.length} · 손 ${S.pHand.length}/6`;
+  const myTurn=S.isPlayer && !S.busy && !S.over;
+  document.getElementById('btn-draw').disabled = !myTurn || S.ap<=0 || S.pHand.length>=6 || !S.pDeck.length;
+  document.getElementById('btn-discard').disabled = !myTurn || S.ap<=0 || S.sel===null;
+  document.getElementById('btn-end').disabled = !myTurn;
+
+  const vt = (S.sel!==null && myTurn) ? validTargets(S.sel) : null;
+  const hm = hintMark && hintMark.until>Date.now() ? hintMark : null;
+  const row=(side)=>{
+    const field = side==='me'?S.pField:S.aField;
+    return field.map((c,i)=>{
+      const k=[];
+      if(vt && vt[side][i]) k.push('ok');
+      if(side==='foe' && S.fsel!==null && c && myTurn) k.push('ok');
+      if(hm && hm[side] && hm[side].includes(i)) k.push('hint');
+      let inner='<div class="ghost-lbl">'+(side==='me'?'내 자리':'')+'</div>';
+      if(c){
+        const ccls=[];
+        if(side==='me'){ if(!c.ready) ccls.push('rest'); else if(myTurn) ccls.push('ready-glow'); if(S.fsel===i) ccls.push('sel'); if(S.src===i) ccls.push('src'); }
+        inner=cardHTML(c,{ side, bonus:hasBonus(c), cls:ccls.join(' '), foot: side==='me' ? (c.ready?`공격력 ${power(c)}`:'쉬는 중') : `공격력 ${power(c)}` });
+      }
+      return `<div class="slot ${k.join(' ')}" data-side="${side}" data-i="${i}" data-where="${side}">${inner}</div>`;
+    }).join('');
+  };
+  document.getElementById('me-row').innerHTML=row('me');
+  document.getElementById('foe-row').innerHTML=row('foe');
+  fav.classList.toggle('target', myTurn && S.fsel!==null && !S.aField.some(Boolean));
+  if(hm && hm.avatar) fav.classList.add('target');
+
+  document.getElementById('hand').innerHTML = S.pHand.map((c,i)=>{
+    const k=[]; if(S.sel===i) k.push('sel');
+    if(hm && hm.hand===i) k.push('sel');
+    let playable = true;
+    if(myTurn && c.type==='monster'){ const vtc=validTargets(i); playable = vtc.me.some(Boolean); }
+    if(myTurn && c.type==='magic'){ playable = S.ap>0; }
+    if(!myTurn || !playable) k.push('dim');
+    return cardHTML(c,{ side:'hand', bonus:hasBonus(c), cls:k.join(' '), attr:`data-i="${i}" data-where="hand"` });
+  }).join('');
+  fresh.clear();
+  renderSide();
+}
+function flipBase(){ const b=document.getElementById('base-box'); b.classList.remove('flip'); void b.offsetWidth; b.classList.add('flip'); }
+
+/* ===================== 옆 패널 ===================== */
+document.getElementById('side-tabs').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b||!S) return; S.sideTab=b.dataset.t; renderSide(); });
+let hover=null;
+function renderSide(){
+  if(!S) return;
+  document.querySelectorAll('#side-tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t===S.sideTab));
+  const body=document.getElementById('side-body');
+  const t=S.sideTab;
+  if(t==='lens') body.innerHTML=lensHTML(hover||S.lens);
+  else if(t==='hint') body.innerHTML=hintHTML();
+  else if(t==='mission') body.innerHTML=missionHTML();
+  else body.innerHTML = S.log.length ? S.log.map(l=>`<div class="log-item ${l.side}"><span class="muted">${l.turn}턴</span> ${l.text}${l.f?`<span class="f">${l.f}</span>`:''}</div>`).join('') : '<p class="muted">아직 기록이 없네.</p>';
+}
+function cardAt(ref){
+  if(!ref) return null;
+  if(ref.where==='hand') return S.pHand[ref.idx];
+  if(ref.where==='me') return S.pField[ref.idx];
+  if(ref.where==='foe') return S.aField[ref.idx];
+  return null;
+}
+function chips(arr, hitSet, cls='hit'){ return `<div class="chips">${arr.map(v=>`<span class="chip ${hitSet&&hitSet.has(v)?cls:''}">${v}</span>`).join('')}</div>`; }
+function lensHTML(ref){
+  const c=cardAt(ref);
+  if(!c){
+    const b=S.base;
+    return `<h5>지금 중심수 ${b}</h5><div class="kv"><div><div class="k">${b}의 약수</div>${chips(divisors(b))}</div>
+      <div><div class="k">내 몬스터와 공약수</div>${S.pField.filter(Boolean).length? S.pField.filter(Boolean).map(m=>`<div class="formula">${J(m.num,'과')} ${b} → 공약수 ${commonDivisors(m.num,b).join(', ')} ${gcd(m.num,b)>1?OK('+3'):'<span class="muted">(1뿐)</span>'}</div>`).join(''):'<span class="muted">내 자리에 몬스터가 없네.</span>'}</div>
+      <p class="muted" style="margin:4px 0 0">카드를 누르거나(마우스는 올리기만 해도) 그 수의 약수, 배수, 중심수와의 관계를 여기서 보여 주네.</p></div>`;
+  }
+  if(c.type==='magic'){
+    const m=MAGIC[c.id];
+    return `<div class="lens-card">${cardHTML(c)}<div class="lens-info"><b>${m.name}</b><br>${m.desc}</div></div>
+      <div class="kv"><div><div class="k">쓰는 법</div>${m.how} (AP 1)</div><div><div class="k">예시</div><div class="formula">${m.ex}</div></div>${magicTargetsHTML(c)}</div>`;
+  }
+  const n=c.num, foe=ref.where==='foe', dv=divisors(n);
+  const myNums=new Set(S.pField.filter(Boolean).map(x=>x.num));
+  const cond = c.isPrime ? '1을 제물로 바치거나 소수 소환 마법' : c.stars===1 ? (n===1?'빈자리 · AP 1 · 모든 수의 제물이 될 수 있음':'빈자리 · AP 1 · 한 턴에 한 번') : c.stars===2 ? '약수 1개를 제물로 · AP 0' : '약수 2개를 제물로 · AP 0';
+  const mult=[]; for(let k=1;k<=8 && n*k<=200;k++) mult.push(n*k);
+  const cd=commonDivisors(n,S.base);
+  let rel='';
+  if(!foe && ref.where!=='hand'){
+    const lines=S.aField.map(e=>{ if(!e) return null; const r=[]; if(e.num%n===0) r.push(`${J(e.num,'은')} ${n}의 배수`); if(n%e.num===0) r.push(`${J(e.num,'은')} ${n}의 약수`); return `<div class="formula">적 ${e.num}: ${r.length?OK(r.join(', ')):'약수·배수 관계 없음'} · 공격력 ${power(e)}</div>`; }).filter(Boolean);
+    if(lines.length) rel=`<div><div class="k">적 몬스터와의 관계</div>${lines.join('')}</div>`;
+  }
+  if(ref.where==='hand' && (c.stars>=2 || c.isPrime)){
+    const can=S.pField.map((f,i)=>f && (c.isPrime ? f.num===1 : n%f.num===0) ? f.num : null).filter(v=>v!==null);
+    rel=`<div><div class="k">내 자리의 제물 후보</div>${can.length? `<div class="formula">${can.map(v=>divLine(n,v)).join('<br>')} ${OK('✓')}</div>`:'<span class="muted">아직 내 자리에 '+n+'의 약수가 없네. 별 하나 몬스터로 약수를 먼저 깔아 두게.</span>'}</div>`;
+  }
+  return `<div class="lens-card">${cardHTML(c,{side:foe?'foe':'me', bonus:hasBonus(c)})}<div class="lens-info"><b>${foe?'적 ':''}${n}</b> · ${'★'.repeat(c.stars)}${c.isPrime?' · 외줄 수':''}<br><span class="muted">${cond}</span><br>공격력 <b>${power(c)}</b>${hasBonus(c)?' (+3)':''}<br><span class="muted">${n<=100?`점 배열: ${bestRect(n).join(' × ')}`:''}</span></div></div>
+   <div class="kv">
+    <div><div class="k">${n}의 약수 (${dv.length}개)</div>${chips(dv, foe?null:myNums)}</div>
+    <div><div class="k">${n}의 배수</div>${chips(mult)}</div>
+    <div><div class="k">중심수 ${J(S.base,'와')}</div><div class="formula">공약수 ${cd.join(', ')} → ${cd.length>1?OK('보너스 +3'):'보너스 없음'}<br>최대공약수 ${gcd(n,S.base)} · 최소공배수 ${lcm(n,S.base)}</div></div>
+    ${rel}
+   </div>`;
+}
+function magicTargetsHTML(c){
+  if(!S.isPlayer) return '';
+  const res=[];
+  if(TWO_TARGET.includes(c.id)){
+    S.pField.forEach((m,si)=>{ if(!m) return; S.aField.forEach((e,ti)=>{ if(!e) return; const r=checkMagic2(c,si,ti); if(r&&r.ok) res.push(`내 ${m.num} → 적 ${e.num}: ${stripTags(r.lines[0])}`); }); });
+  } else {
+    [0,1,2].forEach(i=>{ ['me','foe'].forEach(sd=>{ const r=checkMagic1(c,sd,i); if(r.ok) res.push(`${sd==='me'?'내':'적'} ${i+1}번 자리: ${stripTags(r.lines[0])}`); }); });
+  }
+  return `<div><div class="k">지금 쓸 수 있는 곳</div>${res.length?`<div class="formula">${res.join('<br>')}</div>`:'<span class="muted">지금은 맞는 대상이 없네.</span>'}</div>`;
+}
+
+/* ===================== 힌트 ===================== */
+function computeHints(){
+  const out=[];
+  if(S.over) return out;
+  if(!S.isPlayer) return [{ text:'상대 차례일세. 상대가 무엇을 하는지 기록 탭에서 볼 수 있네.' }];
+  const ready=S.pField.map((c,i)=>c&&c.ready?i:-1).filter(i=>i>=0);
+  const foeAny=S.aField.some(Boolean);
+  if(S.ap>0 && ready.length){
+    if(!foeAny){ const i=ready.sort((a,b)=>power(S.pField[b])-power(S.pField[a]))[0]; const c=S.pField[i]; out.push({ title:'바로 공격', text:`적 자리가 비었네. 내 ${c.num}(공격력 ${power(c)})을 누르고 적 얼굴을 누르면 영혼 ${J(power(c),'을')} 깎을 수 있네.`, mark:{me:[i],avatar:true} }); }
+    else {
+      let best=null;
+      ready.forEach(i=>S.aField.forEach((e,j)=>{ if(!e) return; const a=power(S.pField[i]), b=power(e); if(a>b && (!best||b>best.b)) best={i,j,a,b}; }));
+      if(best){ const p=S.pField[best.i], e=S.aField[best.j]; out.push({ title:'이기는 공격', text:`내 ${p.num}${hasBonus(p)?' + 3':''} = ${best.a} 가 적 ${e.num}${hasBonus(e)?' + 3':''} = ${best.b} 보다 크네. 내 ${J(p.num,'을')} 누르고 적 ${J(e.num,'을')} 누르게.`, mark:{me:[best.i],foe:[best.j]} }); }
+    }
+  }
+  S.pHand.forEach((c,h)=>{
+    if(c.type!=='monster' || (c.stars===1 && !c.isPrime)) return;
+    for(let i=0;i<3;i++){ const r=checkSummon(c,S.pField,i,S.hasSummoned,S.ap); if(r.ok){ out.push({ title:`${c.num} 강림`, text:`${stripTags(r.lines[0])} → ${r.note}`, mark:{hand:h, me:r.tributes} }); break; } }
+  });
+  S.pHand.forEach((c,h)=>{
+    if(c.type!=='magic' || S.ap<=0) return;
+    if(TWO_TARGET.includes(c.id)){
+      for(let si=0;si<3;si++) for(let ti=0;ti<3;ti++){ if(!S.pField[si]||!S.aField[ti]) continue; const r=checkMagic2(c,si,ti); if(r&&r.ok){ out.push({ title:MAGIC[c.id].name, text:`내 ${J(S.pField[si].num,'을')} 먼저 누르고 적 ${J(S.aField[ti].num,'을')} 누르게. ${stripTags(r.lines[0])}`, mark:{hand:h,me:[si],foe:[ti]} }); return; } }
+    } else {
+      for(const sd of ['foe','me']) for(let i=0;i<3;i++){ const r=checkMagic1(c,sd,i); if(r.ok){ out.push({ title:MAGIC[c.id].name, text:`${sd==='me'?'내':'적'} ${i+1}번 자리에 쓰면 ${stripTags(r.lines[r.lines.length-1])}.`, mark:{hand:h,[sd]:[i]} }); return; } }
+    }
+  });
+  if(!S.hasSummoned && S.ap>0 && S.pField.includes(null)){
+    const ones=S.pHand.map((c,h)=>({c,h})).filter(o=>o.c.type==='monster' && o.c.stars===1 && !o.c.isPrime);
+    if(ones.length){
+      const bigs=S.pHand.filter(c=>c.type==='monster' && (c.stars>=2||c.isPrime));
+      let pickOne=ones[0], why='다음 소환의 제물로 쓸 수 있네.';
+      for(const o of ones){ const t=bigs.find(b=> b.isPrime ? o.c.num===1 : b.num%o.c.num===0); if(t){ pickOne=o; why=`손에 있는 ${t.num}의 약수라서 다음에 ${J(t.num,'을')} 부를 제물이 되네.`; break; } }
+      const e=S.pField.indexOf(null);
+      out.push({ title:`${pickOne.c.num} 깔아 두기`, text:`빈자리에 ${J(pickOne.c.num,'을')} 부르게 (AP 1). ${why}`, mark:{hand:pickOne.h, me:[e]} });
+    }
+  }
+  if(S.ap>0 && S.pHand.length<6 && S.pDeck.length) out.push({ title:'한 장 뽑기', text:'AP가 남았으면 카드를 한 장 뽑아 고를 거리를 늘리게.' });
+  if(!out.length) out.push({ title:'턴 끝내기', text: S.ap>0 ? '지금은 할 수 있는 좋은 수가 없네. 턴을 끝내면 새 중심수가 나오네.' : 'AP를 다 썼네. 턴 끝내기를 누르게.' });
+  return out.slice(0,4);
+}
+function hintHTML(){
+  const hs=computeHints();
+  return `<h5>셈부엉의 힌트</h5>`+hs.map((h,i)=>`<div class="hint-item">${h.title?`<b>${h.title}</b><br>`:''}${h.text}${h.mark?`<br><button class="btn small" onclick="showHint(${i})">자리 보여 주기</button>`:''}</div>`).join('');
+}
+function showHint(i){
+  const h=computeHints()[i]; if(!h||!h.mark) return;
+  S.stats.hints++;
+  hintMark={...h.mark, until:Date.now()+3200};
+  if(h.mark.hand!==undefined){ S.sel=h.mark.hand; S.lens={where:'hand',idx:h.mark.hand}; S.fsel=null; S.src=null; }
+  else if(h.mark.me && h.mark.me.length && (h.mark.foe||h.mark.avatar)){ S.sel=null; S.fsel=h.mark.me[0]; }
+  say(h.text);
+  renderBattle();
+  setTimeout(()=>{ if(hintMark && hintMark.until<=Date.now()+50){ hintMark=null; if(S && !S.over) renderBattle(); } }, 3300);
+}
+
+/* ===================== 미션 탭 ===================== */
+function missionHTML(){
+  const cfg=stageCfg(S.key);
+  if(cfg.original){
+    return `<h5>자유 대결 · ${cfg.name}</h5><p class="muted" style="margin:0 0 8px;font-size:13px">원래 버전의 상대와 덱이에요. 미션은 없고, 이 판에서 쓴 수학을 세어 두네.</p>${statsMini()}`;
+  }
+  const mv=missionValue(cfg.mission), md=mv>=cfg.mission.need;
+  const old=(SAVE.progress[S.key]||{}).flags||[];
+  const g=(on,t,sub)=>`<div class="mission ${on?'done':''}"><span class="st">★</span><div>${t}${sub?`<br><span class="muted">${sub}</span>`:''}</div></div>`;
+  return `<h5>${S.key}층 · ${cfg.name}</h5>
+    ${g(false,'적 영혼을 0으로 만들기', `남은 적 영혼 ${Math.max(0,S.aiHP)}`)}
+    ${g(md,'개념 미션: '+cfg.mission.text, `${Math.min(mv,cfg.mission.need)} / ${cfg.mission.need}`)}
+    ${g(false,'도전: '+cfg.challenge.text, old[2]?'예전에 얻은 별이 있네':'')}
+    <div class="concept-mini"><b style="color:var(--gold2)">${cfg.concept.title}</b><br>${cfg.concept.text}<div class="formula" style="margin-top:6px">${cfg.concept.formula}</div></div>
+    <div style="margin-top:10px">${statsMini()}</div>`;
+}
+function statsMini(){
+  const st=S.stats, mg=Object.values(st.magic).reduce((a,b)=>a+b,0);
+  return `<div class="stat-grid"><div class="stat"><div class="k">약수 제물 소환</div><div class="v">${st.summon2+st.summon3+st.prime}</div></div><div class="stat"><div class="k">공약수 보너스 승리</div><div class="v">${st.bonusWins}</div></div><div class="stat"><div class="k">마법</div><div class="v">${mg}</div></div><div class="stat"><div class="k">다시 생각할 시도</div><div class="v">${st.mathMiss}</div></div></div>`;
+}
+
+/* ===================== 입력 (마우스·터치 같이) ===================== */
+let drag=null, dropGuard=0;
+/* 끄는 동안에는 손패를 다시 그리지 않는다 (아이패드에서 끌기가 끊기지 않게) */
+function applyDragTargets(i){
+  const vt=validTargets(i);
+  ['me','foe'].forEach(sd=>[0,1,2].forEach(k=>{ const el=slotEl(sd,k); if(el) el.classList.toggle('ok', vt[sd][k]); }));
+  document.querySelectorAll('#hand .card').forEach(c=>c.classList.toggle('sel', +c.dataset.i===i));
+}
+const handEl=document.getElementById('hand');
+handEl.addEventListener('pointerdown', e=>{
+  const el=e.target.closest('.card'); if(!el || !S) return;
+  drag={ i:+el.dataset.i, x:e.clientX, y:e.clientY, id:e.pointerId, on:false };
+});
+window.addEventListener('pointermove', e=>{
+  if(!drag || e.pointerId!==drag.id) return;
+  if(!drag.on){
+    if(Math.hypot(e.clientX-drag.x, e.clientY-drag.y) < 10) return;
+    if(!S.isPlayer || S.busy || S.over){ drag=null; return; }
+    drag.on=true;
+    if(S.sel!==drag.i){ S.sel=drag.i; S.src=null; S.fsel=null; }
+    S.lens={where:'hand', idx:drag.i};
+    applyDragTargets(drag.i); renderSide();
+    const g=document.getElementById('ghost'); g.innerHTML=cardHTML(S.pHand[drag.i],{side:'hand'}); g.style.display='block';
+  }
+  const g=document.getElementById('ghost'); g.style.left=e.clientX+'px'; g.style.top=e.clientY+'px';
+  document.querySelectorAll('.slot.no').forEach(s=>s.classList.remove('no'));
+  const t=document.elementFromPoint(e.clientX,e.clientY); const s=t && t.closest('.slot');
+  if(s && !s.classList.contains('ok')) s.classList.add('no');
+});
+window.addEventListener('pointerup', e=>{
+  if(!drag || e.pointerId!==drag.id) return;
+  const d=drag; drag=null;
+  if(!d.on){ selectHand(d.i); return; }
+  document.getElementById('ghost').style.display='none';
+  dropGuard=Date.now();
+  const t=document.elementFromPoint(e.clientX,e.clientY); const s=t && t.closest('.slot');
+  if(s) handPlay(d.i, s.dataset.side, +s.dataset.i);
+  else { renderBattle(); }
+});
+window.addEventListener('pointercancel', ()=>{ if(drag){ drag=null; document.getElementById('ghost').style.display='none'; renderBattle(); } });
+document.querySelector('.field').addEventListener('click', e=>{
+  if(Date.now()-dropGuard<350) return;
+  const s=e.target.closest('.slot'); if(s) return tapSlot(s.dataset.side, +s.dataset.i);
+  if(e.target.closest('#foe-av')){ if(S.fsel!==null && S.isPlayer && !S.busy) return directAttack(S.fsel); say('적 얼굴은 적 자리가 모두 비었을 때 공격할 수 있네.'); return; }
+  if(e.target.closest('#base-box')){ S.lens=null; S.sideTab='lens'; renderSide(); }
+});
+document.getElementById('scr-battle').addEventListener('pointerover', e=>{
+  if(e.pointerType!=='mouse' || drag) return;
+  const w=e.target.closest('[data-where]'); if(!w) return;
+  const ref={ where:w.dataset.where, idx:+w.dataset.i };
+  if(!cardAt(ref)) return;
+  if(hover && hover.where===ref.where && hover.idx===ref.idx) return;
+  hover=ref; if(S && S.sideTab==='lens') renderSide();
+});
+document.getElementById('scr-battle').addEventListener('pointerout', e=>{
+  if(e.pointerType!=='mouse' || !hover) return;
+  const w=e.target.closest('[data-where]'); const to=e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-where]');
+  if(w && w!==to){ hover=null; if(S && S.sideTab==='lens') renderSide(); }
+});
+window.addEventListener('keydown', e=>{ if(e.key==='Escape' && S && document.getElementById('scr-battle').classList.contains('active')){ S.sel=null; S.fsel=null; S.src=null; say('선택을 풀었네.'); renderBattle(); } });
+
+/* ===================== 효과 ===================== */
+let judgeTimer=null;
+function judge(title, lines, note, bad){
+  const fx=document.getElementById('fx');
+  let j=fx.querySelector('.judge'); if(!j){ j=document.createElement('div'); j.className='judge'; fx.appendChild(j); }
+  j.className='judge'+(bad?' bad':'');
+  j.innerHTML=`<div class="jt">${title}</div>${lines.filter(Boolean).map(l=>`<div class="jl">${l}</div>`).join('')}${note?`<div class="jn">${note}</div>`:''}`;
+  requestAnimationFrame(()=>j.classList.add('show'));
+  clearTimeout(judgeTimer); judgeTimer=setTimeout(()=>j.classList.remove('show'), (bad?2000:1500)*SPEED());
+}
+function centerOf(el){ if(!el) return null; const r=el.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }
+function fxAt(el,color){ const c=centerOf(el); if(!c) return; const d=document.createElement('div'); d.className='burst'; d.style.left=c[0]+'px'; d.style.top=c[1]+'px'; d.innerHTML=burstSVG(color); document.getElementById('fx').appendChild(d); setTimeout(()=>d.remove(),650); }
+function floatNum(el,t){ const c=centerOf(el); if(!c) return; const d=document.createElement('div'); d.className='floatnum'; d.style.left=c[0]+'px'; d.style.top=(c[1]-20)+'px'; d.textContent=t; document.getElementById('fx').appendChild(d); setTimeout(()=>d.remove(),1000); }
+function toast(t){ const d=document.createElement('div'); d.className='judge show'; d.style.top='11%'; d.style.background='linear-gradient(180deg,#5a4110,#3a2a08)'; d.style.minWidth='0'; d.innerHTML=`<div class="jt" style="color:#ffe7a8">★ 개념 미션 완료</div><div class="jn" style="margin:0">${t}</div>`; document.getElementById('fx').appendChild(d); setTimeout(()=>{ d.classList.remove('show'); setTimeout(()=>d.remove(),300); }, 2200); }
+</script>
+<script>
+/* ===================== 모달 ===================== */
+function openModal(html, w){ const sh=document.getElementById('sheet'); sh.style.width=w||''; sh.innerHTML=html; document.getElementById('modal').classList.add('open'); hydrateArt(document.getElementById('sheet')); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+function starsHTML(flags){ return `<span class="stars3">${[0,1,2].map(i=>`<span class="${flags&&flags[i]?'on':'off'}">★</span>`).join('')}</span>`; }
+function totalStars(){ return STAGES.reduce((a,s)=>a+((SAVE.progress[s.id]||{}).flags||[]).filter(Boolean).length,0); }
+function unlocked(id){ return SAVE.settings.unlockAll || id===1 || !!(((SAVE.progress[id-1]||{}).flags||[])[0]); }
+
+/* ===================== 타이틀 ===================== */
+function renderTitle(){
+  document.getElementById('title-art').innerHTML=titleArtSVG();
+  const b=SAVE.battle, btn=document.getElementById('btn-continue');
+  if(b && b.S){ btn.style.display='flex'; const c=stageCfg(b.S.key); document.getElementById('continue-info').textContent=(typeof b.S.key==='number'?`${b.S.key}층 ${c.name}`:`자유 대결 ${c.name}`)+` · ${b.S.turn}턴`; }
+  else btn.style.display='none';
+  const cleared=STAGES.filter(s=>((SAVE.progress[s.id]||{}).flags||[])[0]).length;
+  document.getElementById('title-meta').innerHTML=`<span class="chip hit">★ ${totalStars()} / 24</span><span>탑 ${cleared} / 8층</span><span>자동 저장돼요</span>`;
+}
+
+/* ===================== 탑 지도 ===================== */
+function openMap(){
+  const ordL=[8,7,6,5,1,2,3,4], ordP=[8,7,5,6,4,3,1,2]; // 위에서부터 놓이는 순서 (아래층에서 위로 굽이쳐 오름)
+  let nextId=STAGES.find(s=>unlocked(s.id)&&!((SAVE.progress[s.id]||{}).flags||[])[0]); nextId=nextId?nextId.id:0;
+  document.getElementById('tower').innerHTML=STAGES.map(s=>{
+    const p=SAVE.progress[s.id]||{}, lock=!unlocked(s.id);
+    return `<button class="stage-node ${lock?'locked':''} ${s.id===nextId?'next':''}" style="order:var(--o${s.id})" ${lock?'disabled':''} onclick="openBrief(${s.id})">
+      <span class="no">${s.id}층</span><span class="av" data-av="${s.foe}"></span><span class="nm">${s.name}</span><span class="cp">${s.concept.key}</span>${starsHTML(p.flags)}</button>`;
+  }).join('') + `<style>.tower{${STAGES.map((s,i)=>`--o${s.id}:${ordL.indexOf(s.id)+1}`).join(';')}}@media (max-aspect-ratio:1/1){.tower{${STAGES.map(s=>`--o${s.id}:${ordP.indexOf(s.id)+1}`).join(';')}}}</style>`;
+  document.getElementById('map-total').innerHTML=`★ ${totalStars()} / 24 <button class="btn small ghost" style="margin-left:8px;padding:2px 8px" onclick="toggleUnlock()">${SAVE.settings.unlockAll?'층 잠금 켜기':'선생님: 모든 층 열기'}</button>`;
+  hydrateArt(document.getElementById('scr-map'));
+  showScreen('scr-map');
+}
+function toggleUnlock(){ SAVE.settings.unlockAll=!SAVE.settings.unlockAll; writeSave(); openMap(); }
+
+/* ===================== 층 소개 ===================== */
+function demoHTML(items){
+  return items.map(it=>{
+    if(typeof it==='string') return `<span class="op">${it}</span>`;
+    if(it.base!==undefined) return `<div class="base" style="cursor:default;padding:6px 12px"><div class="k">중심수</div><div class="v num-font" style="font-size:30px">${it.base}</div></div>`;
+    return cardHTML(makeMonster(it.n),{side:it.foe?'foe':'me'});
+  }).join('');
+}
+function openBrief(key){
+  const cfg=stageCfg(key);
+  if(cfg.original){
+    const o=SAVE.free[key]||{wins:0,plays:0};
+    openModal(`<h3 class="serif">자유 대결 · ${cfg.name}</h3>
+      <div class="cols"><div class="brief-foe"><span class="av" data-av="${cfg.foe}"></span><div><b style="font-size:18px">${cfg.name}</b><p>${cfg.line}</p></div></div>
+      <div><p style="margin:0 0 8px;line-height:1.6">${cfg.desc}</p><div class="goal"><span class="s">◆</span>적 영혼 ${cfg.hp} · 내 영혼 30 · 수 1~${cfg.range}</div><div class="goal"><span class="s">◆</span>지금까지 ${o.plays}판 · ${o.wins}번 이김</div></div></div>
+      <div class="foot"><button class="btn ghost" onclick="closeModal()">닫기</button><button class="btn gold" onclick="startBattle('${key}')">대결 시작</button></div>`);
+    return;
+  }
+  const p=SAVE.progress[key]||{}, f=p.flags||[];
+  const c=cfg.concept;
+  openModal(`<h3 class="serif">${key}층 · ${cfg.name}</h3>
+    <div class="cols">
+      <div class="brief-concept"><span class="lab">오늘의 개념 · ${c.key}</span><h4>${c.title}</h4><p>${c.text}</p><div class="demo">${demoHTML(c.demo)}</div><div class="formula">${c.formula}</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="brief-foe"><span class="av" data-av="${cfg.foe}"></span><div><b style="font-size:18px">${cfg.name}</b><p>“${cfg.line}”</p><p>적 영혼 ${cfg.hp} · 수 1~${cfg.range}${cfg.magic.length?` · 마법 ${cfg.magic.map(m=>MAGIC[m].name).join(', ')}`:' · 마법 없음'}</p></div></div>
+        <div class="goal"><span class="s">${f[0]?'★':'☆'}</span>이기기</div>
+        <div class="goal"><span class="s">${f[1]?'★':'☆'}</span>개념 미션: ${cfg.mission.text}</div>
+        <div class="goal"><span class="s">${f[2]?'★':'☆'}</span>도전: ${cfg.challenge.text}</div>
+        <p class="muted" style="margin:2px 0 0;font-size:12.5px">별은 이긴 판에서만 얻어요. 막히면 힌트 탭을 눌러 보세요.</p>
+      </div>
     </div>
+    <div class="foot"><button class="btn ghost" onclick="closeModal()">닫기</button><button class="btn" onclick="openRules(0)">규칙 다시 보기</button><button class="btn gold" onclick="startBattle(${key})">도전하기</button></div>`);
+}
 
-    <div id="dice-screen" class="screen flex-col items-center justify-center z-[60] bg-black/95">
-        <h2 class="text-3xl font-bold mb-12 tracking-widest uppercase">운명의 주사위</h2>
-        <div class="flex gap-12 mb-12">
-            <div class="flex flex-col items-center gap-4">
-                <span class="text-xs opacity-50 uppercase">당신</span>
-                <div id="player-dice" class="w-24 h-24 border-2 border-[var(--parchment)] flex items-center justify-center text-4xl bg-black dice-anim">?</div>
-            </div>
-            <div class="flex flex-col items-center gap-4">
-                <span class="text-xs opacity-50 uppercase">상대</span>
-                <div id="ai-dice" class="w-24 h-24 border-2 border-[var(--parchment)] flex items-center justify-center text-4xl bg-black dice-anim">?</div>
-            </div>
-        </div>
-        <p id="dice-result" class="text-xl italic opacity-0 transition-opacity duration-500">운명이 결정되었네...</p>
+/* ===================== 대결 시작·이어하기 ===================== */
+async function startBattle(key){
+  UID=1; fresh.clear(); hintMark=null; hover=null;
+  newBattle(key);
+  const pd=rnd(1,6), ad=rnd(1,6);
+  S.isPlayer = pd>=ad;
+  openModal(`<h3 class="serif" style="text-align:center">누가 먼저 할까?</h3>
+    <div class="dice-box"><div style="text-align:center"><div class="dice roll">${diceSVG(pd)}</div><p>나</p></div><div style="text-align:center"><div class="dice roll" style="animation-delay:.1s">${diceSVG(ad)}</div><p>${stageCfg(key).name}</p></div></div>
+    <p style="text-align:center;margin:0;font-size:18px;font-weight:800;color:var(--gold2)">${S.isPlayer?'내가 먼저 시작해요!':'상대가 먼저 시작해요.'}</p>`, 'min(480px,94vw)');
+  await sleep(1500);
+  closeModal();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id==='scr-battle'));
+  S.sideTab = 'mission';
+  renderBattle(); saveBattle();
+  if(S.isPlayer) say(typeof key==='number' ? `${stageCfg(key).concept.title}! 미션 탭에 오늘 할 일이 있네. 카드를 끌거나 눌러서 시작하게.` : '원래 버전의 상대일세. 카드를 끌거나 눌러서 시작하게.');
+  else await aiTurn();
+}
+async function resumeBattle(){
+  const b=SAVE.battle; if(!b||!b.S) return;
+  S=b.S; UID=b.uid||1000; S.busy=false; S.sel=null; S.fsel=null; S.src=null; fresh.clear(); hintMark=null;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id==='scr-battle'));
+  renderBattle();
+  if(S.isPlayer) say(`${S.turn}턴부터 이어서 하네. 중심수는 ${S.base}.`);
+  else await aiTurn();
+}
+
+/* ===================== 메뉴 ===================== */
+function openMenu(){
+  openModal(`<h3 class="serif">잠깐 멈춤</h3><div class="menu-list">
+    <button class="btn gold" onclick="closeModal()">계속하기</button>
+    <button class="btn" onclick="openRules(0)">규칙 보기</button>
+    <button class="btn" onclick="SAVE.settings.speed=SAVE.settings.speed===2?1:2;writeSave();openMenu()">진행 속도: ${SAVE.settings.speed===2?'빠르게':'보통'} (눌러서 바꾸기)</button>
+    <button class="btn" onclick="if(confirm('이 판을 처음부터 다시 할까요?')) startBattle(S.key)">이 판 다시 시작</button>
+    <button class="btn" onclick="saveBattle();typeof S.key==='number'?openMap():openMap()">탑 지도로 (이 판은 저장돼요)</button>
+    <a class="btn ghost" style="text-decoration:none" href="./" onclick="saveBattle()">← 게임방으로</a></div>`, 'min(440px,94vw)');
+}
+
+/* ===================== 결과 ===================== */
+function showResult(win, flags){
+  const cfg=stageCfg(S.key), st=S.stats, isStage=typeof S.key==='number';
+  const mg=Object.entries(st.magic).map(([k,v])=>`${MAGIC[k].name} ${v}`).join(', ')||'없음';
+  const goals = isStage ? `<div class="goal"><span class="s">${flags[0]?'★':'☆'}</span>이기기</div><div class="goal"><span class="s">${flags[1]?'★':'☆'}</span>${cfg.mission.text}</div><div class="goal"><span class="s">${flags[2]?'★':'☆'}</span>${cfg.challenge.text}</div>` : '';
+  const rev = st.miss.slice(-3).map(m=>`<div class="review">${m.why}${m.f?`<br><span class="muted">${m.f}</span>`:''}</div>`).join('');
+  const next = isStage && win && S.key<8 ? `<button class="btn gold" onclick="openBrief(${S.key+1})">다음 층으로</button>` : '';
+  openModal(`<div class="cols">
+    <div class="result-big"><span class="av" data-av="${cfg.foe}"></span><h3 class="serif">${win?'승리!':'아쉽게 졌어요'}</h3>
+      ${isStage?`<div class="stars-big">${[0,1,2].map(i=>`<span class="${flags[i]?'on':'off'}">★</span>`).join('')}</div>`:''}
+      <p class="muted" style="margin:0">${win?`${S.turn}턴 만에 ${J(cfg.name,'을')} 이겼어요.`:'수의 관계를 다시 떠올리고 한 번 더 해 봐요.'}</p>
+      ${isStage?`<div class="concept-mini" style="text-align:left"><b style="color:var(--gold2)">기억할 것 · ${cfg.concept.key}</b><br>${cfg.concept.formula}</div>`:''}
     </div>
+    <div style="display:flex;flex-direction:column;gap:8px">${goals}
+      <div class="stat-grid"><div class="stat"><div class="k">약수 제물 소환</div><div class="v">${st.summon2+st.summon3+st.prime}</div></div><div class="stat"><div class="k">공약수 보너스 승리</div><div class="v">${st.bonusWins}</div></div><div class="stat"><div class="k">직접 공격</div><div class="v">${st.direct}</div></div><div class="stat"><div class="k">다시 생각할 시도</div><div class="v">${st.mathMiss}</div></div></div>
+      <div class="muted" style="font-size:13px">쓴 마법: ${mg} · 힌트 ${st.hints}번</div>
+      ${rev?`<div><b style="font-size:14px;color:#ffd7b0">다시 보기</b>${rev}</div>`:'<div class="muted" style="font-size:13px">수의 관계를 틀린 시도가 없었어요.</div>'}
+    </div></div>
+    <div class="foot"><button class="btn ghost" onclick="openMap()">탑 지도</button><button class="btn" onclick="startBattle(${isStage?S.key:`'${S.key}'`})">다시 하기</button>${next}</div>`);
+}
+
+/* ===================== 규칙 배우기 ===================== */
+const RULES = [
+  { t:'카드 읽기', p:['카드 위쪽 별은 등급, 가운데 큰 글자는 그 몬스터의 수예요.','아래 점 그림은 그 수만큼 점을 직사각형으로 늘어놓은 모양이에요. 12는 3줄 4칸으로 설 수 있어서 3과 4가 12의 약수라는 걸 그림으로도 볼 수 있어요.'], d:()=>cardHTML(makeMonster(12))+`<span class="op">=</span><span class="op" style="font-size:20px">3 × 4</span>` },
+  { t:'별 하나: 빈자리에 소환', p:['2부터 9까지는 별 하나 몬스터예요. 빈자리에 AP 1을 쓰고 부를 수 있어요.','별 하나 소환은 한 턴에 한 번뿐이에요. 막 나온 몬스터는 한 턴 쉬고 나서 공격해요.'], d:()=>cardHTML(makeMonster(4))+`<span class="op">→</span><div class="slot" style="--cw:74px"><div class="ghost-lbl">빈자리</div></div>` },
+  { t:'별 둘: 약수 하나를 제물로', p:['10부터 29까지는 별 두 개예요. 자기 수의 약수가 놓인 자리 위에 내려놓으면, 그 약수를 제물로 바치고 나와요.','12 ÷ 4 = 3처럼 나누어떨어지면 약수예요. 이 소환에는 AP가 들지 않아요.'], d:()=>cardHTML(makeMonster(4))+`<span class="op">→</span>`+cardHTML(makeMonster(12))+`<div class="formula" style="width:100%;text-align:center">12 ÷ 4 = 3 (나누어떨어짐)</div>` },
+  { t:'별 셋: 약수 두 개를 제물로', p:['30 이상은 별 세 개예요. 내 자리에 그 수의 약수가 두 개 있어야 해요.','30은 5로도 6으로도 나누어떨어지니 5와 6을 함께 바치면 30이 나와요. 역시 AP는 들지 않아요.'], d:()=>cardHTML(makeMonster(5))+`<span class="op">+</span>`+cardHTML(makeMonster(6))+`<span class="op">→</span>`+cardHTML(makeMonster(30)) },
+  { t:'1과 외줄 수', p:['1은 모든 수의 약수라서 어떤 몬스터의 제물로도 쓸 수 있는 귀한 카드예요.','13처럼 한 줄로만 설 수 있는 10 이상의 수는 외줄 수예요. 약수가 1과 자기 자신뿐이라 1을 제물로 바치거나 소수 소환 마법으로만 불러요. 중학교에서는 이런 수를 소수(素數)라고 불러요. 소수점의 소수(小數)와는 다른 말이에요.'], d:()=>cardHTML(makeMonster(1))+`<span class="op">→</span>`+cardHTML(makeMonster(13)) },
+  { t:'중심수와 공격', p:['가운데 중심수는 턴마다 바뀌어요. 내 수와 중심수가 1 말고도 공약수가 있으면 공격력이 3 올라요.','AP 1로 공격해요. 공격력이 큰 쪽이 이기고, 같으면 둘 다 쓰러져요. 적 자리가 모두 비면 적 얼굴을 직접 칠 수 있어요.'], d:()=>cardHTML(makeMonster(12),{bonus:true})+`<span class="op">와</span><div class="base" style="cursor:default"><div class="k">중심수</div><div class="v num-font" style="font-size:32px">8</div></div><div class="formula" style="width:100%;text-align:center">공약수 1, 2, 4 → 12 + 3 = 15</div>` },
+  { t:'AP와 마법', p:['한 턴에 AP는 3이에요. 뽑기, 버리기, 공격, 별 하나 소환, 마법이 AP를 1씩 써요. 별 둘·셋 소환은 AP를 쓰지 않아요.','마법은 일곱 가지예요. 최소공배수, 최대공약수, 배수, 약수를 써서 몬스터를 바꾸거나 쓰러뜨려요. 수 도감에서 자세히 볼 수 있어요.'], d:()=>['M1','M2','M6','M7'].map(id=>cardHTML(makeMagic(id))).join('') }
+];
+let ruleIdx=0;
+function openRules(i){
+  ruleIdx=i; const r=RULES[i];
+  openModal(`<h3 class="serif">규칙 배우기 <span class="muted" style="font-size:15px">${i+1} / ${RULES.length}</span></h3>
+    <div class="rules-stage"><div class="rules-demo">${r.d()}</div><div class="rules-text"><h4>${r.t}</h4>${r.p.map(x=>`<p>${x}</p>`).join('')}</div></div>
+    <div class="dots">${RULES.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+    <div class="foot"><button class="btn ghost" onclick="closeModal()">닫기</button>${i>0?`<button class="btn" onclick="openRules(${i-1})">이전</button>`:''}${i<RULES.length-1?`<button class="btn gold" onclick="openRules(${i+1})">다음</button>`:`<button class="btn gold" onclick="closeModal();openMap()">탑에 오르기</button>`}</div>`);
+}
+
+/* ===================== 수 도감 ===================== */
+let DICT_TAB='concept', DICT_FROM='scr-title', EX={a:12,b:18};
+function openDict(t){ DICT_FROM=document.querySelector('.screen.active')?.id||'scr-title'; DICT_TAB=t; renderDictionary(); showScreen('scr-dict'); }
+function dictBack(){ showScreen(DICT_FROM==='scr-dict'?'scr-title':DICT_FROM); }
+document.getElementById('dict-tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; DICT_TAB=b.dataset.t; renderDictionary(); });
+function renderDictionary(){
+  document.querySelectorAll('#dict-tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t===DICT_TAB));
+  const pane=document.getElementById('dict-pane');
+  const mini = n=>`<span style="display:inline-block;--cw:54px">${cardHTML(makeMonster(n),{cls:'',side:'me'}).replace('class="card','style="--w:54px" class="card')}</span>`;
+  if(DICT_TAB==='concept'){
+    pane.innerHTML=`<div class="concept-grid">
+      <div class="concept"><h4>약수</h4><p>어떤 수를 나누어떨어지게 하는 수예요.</p><div class="ex">12 ÷ 1, 2, 3, 4, 6, 12 → 모두 나누어떨어짐<br>12의 약수: 1, 2, 3, 4, 6, 12</div></div>
+      <div class="concept"><h4>배수</h4><p>어떤 수를 1배, 2배, 3배… 한 수예요.</p><div class="ex">4의 배수: 4, 8, 12, 16, 20, …</div></div>
+      <div class="concept"><h4>약수와 배수의 관계</h4><p>12 = 3 × 4이면 3과 4는 12의 약수이고, 12는 3과 4의 배수예요. 점 12개를 3줄 4칸으로 세울 수 있는 것과 같아요.</p><div class="ex ex-art">${dotArt(12,2)}</div></div>
+      <div class="concept"><h4>공약수 · 최대공약수</h4><p>두 수에 똑같이 들어 있는 약수가 공약수, 그중 가장 큰 수가 최대공약수예요.</p><div class="ex">18의 약수 1, 2, 3, 6, 9, 18<br>12의 약수 1, 2, 3, 4, 6, 12<br>→ 공약수 1, 2, 3, 6 · 최대공약수 6</div></div>
+      <div class="concept"><h4>공배수 · 최소공배수</h4><p>두 수의 공통인 배수가 공배수, 그중 가장 작은 수가 최소공배수예요.</p><div class="ex">4의 배수 4, 8, 12, 16, 20, 24<br>6의 배수 6, 12, 18, 24<br>→ 공배수 12, 24, … · 최소공배수 12</div></div>
+      <div class="concept"><h4>외줄 수 이야기</h4><p>13처럼 약수가 1과 자기 자신뿐인 수는 점을 한 줄로만 세울 수 있어요. 중학교에서 ‘소수’라는 이름으로 배워요.</p><div class="ex ex-art">${dotArt(13,'prime')}</div></div></div>`;
+  } else if(DICT_TAB==='rank'){
+    const row=(n,t,d)=>`<div class="magic-row" style="border-color:var(--line);background:rgba(10,12,28,.5)">${mini(n)}<div><b style="color:var(--gold2)">${t}</b><p>${d}</p></div></div>`;
+    pane.innerHTML=`<div class="magic-grid">
+      ${row(6,'★ 별 하나 (2~9)','빈자리에 AP 1로 소환해요. 한 턴에 한 번. 큰 몬스터의 제물이 돼요.')}
+      ${row(18,'★★ 별 둘 (10~29)','자기 수의 약수 하나를 제물로 바치고 나와요. AP를 쓰지 않아요.')}
+      ${row(36,'★★★ 별 셋 (30 이상)','약수 두 개를 제물로 바쳐요. AP를 쓰지 않고, 수가 커서 힘이 세요.')}
+      ${row(1,'만능 1','모든 수의 약수라서 어떤 소환에도 제물로 쓸 수 있어요.')}
+      ${row(17,'외줄 수 (10 이상의 소수)','1을 제물로 바치거나 소수 소환 마법으로만 나와요.')}
+      <div class="magic-row" style="border-color:var(--line);background:rgba(10,12,28,.5)"><div class="base" style="cursor:default;flex:none"><div class="k">중심수</div><div class="v num-font" style="font-size:28px">8</div></div><div><b style="color:var(--gold2)">공약수 보너스</b><p>내 수와 중심수가 1 말고도 공약수가 있으면 공격력 +3. 중심수는 턴마다 바뀌어요.</p></div></div></div>`;
+  } else if(DICT_TAB==='magic'){
+    pane.innerHTML=`<div class="magic-grid">${MAGIC_TYPES.map(m=>`<div class="magic-row"><span class="mi">${magicIcon(m.id)}</span><div><b>${m.name}</b><p>${m.desc}</p><p class="muted" style="margin-top:4px">예: ${m.ex}</p></div></div>`).join('')}</div>`;
+  } else {
+    const a=EX.a, b=EX.b, da=divisors(a), db=divisors(b), cd=new Set(commonDivisors(a,b));
+    const ma=[], mb=[]; for(let k=1;k<=10;k++){ ma.push(a*k); mb.push(b*k); } const cm=new Set(ma.filter(v=>mb.includes(v)));
+    const box=(k,n,d,m,cset,mset)=>`<div class="ex-box"><h4>${k} 수</h4><div class="stepper"><button onclick="exStep('${k==='첫째'?'a':'b'}',-1)">−</button><span class="val num-font">${n}</span><button onclick="exStep('${k==='첫째'?'a':'b'}',1)">+</button><button class="btn small ghost" onclick="exStep('${k==='첫째'?'a':'b'}',0)">아무 수</button></div>
+      <div class="ex-art">${dotArt(n, isPrime(n)&&n>=10?'prime':n===1?'one':(n>=30?3:n>=10?2:1))}</div>
+      <div><div class="k muted" style="font-size:12px;font-weight:800">약수 ${d.length}개 ${d.length===2?'· 외줄 수(소수)':''}</div>${chips(d,cset)}</div>
+      <div><div class="k muted" style="font-size:12px;font-weight:800">배수</div>${chips(m,mset,'teal')}</div></div>`;
+    pane.innerHTML=`<div class="formula" style="margin-bottom:12px;font-size:16px">공약수 ${[...cd].join(', ')} → 최대공약수 <b>${gcd(a,b)}</b> &nbsp;·&nbsp; 최소공배수 <b>${lcm(a,b)}</b> ${a%b===0?`&nbsp;·&nbsp; ${J(a,'은')} ${b}의 배수`:b%a===0?`&nbsp;·&nbsp; ${J(b,'은')} ${a}의 배수`:''}</div>
+      <div class="explorer">${box('첫째',a,da,ma,cd,cm)}${box('둘째',b,db,mb,cd,cm)}</div>`;
+  }
+}
+function exStep(k,d){ EX[k] = d===0 ? rnd(2,60) : Math.min(100, Math.max(1, EX[k]+d)); renderDictionary(); }
+
+/* ===================== 처음 열 때 ===================== */
+hydrateArt();
+renderTitle();
 
-    <div id="game-screen" class="screen flex-col relative z-10 overflow-hidden h-screen">
-        <div class="w-full flex justify-between items-center px-4 py-2 shrink-0 z-30 relative">
-            <div id="current-turn-label" class="text-lg md:text-xl font-black tracking-widest text-[var(--parchment)]">자네의 턴</div>
-            <div id="turn-count" class="text-xs opacity-50 uppercase font-bold tracking-widest">턴 01</div>
-        </div>
-
-        <div class="hidden md:flex flex-col w-48 border-2 border-[var(--parchment)] bg-black/90 p-3 shadow-2xl absolute left-4 top-14 z-40 rounded-sm">
-            <h3 class="text-xs font-bold uppercase tracking-widest border-b border-[var(--parchment)] pb-1 mb-2 text-center">관측된 수</h3>
-            <div id="card-info-panel" class="flex flex-col items-center text-center w-full info-fade-in">
-                <div class="opacity-30 text-3xl mb-2 mt-4">👁️</div>
-                <p class="text-[10px] opacity-50 italic">전장의 카드나 손패에<br>마우스를 올리게나.</p>
-            </div>
-        </div>
-
-        <div id="battle-log" class="hidden lg:flex absolute right-4 top-14 w-40 text-[9px] flex-col-reverse gap-1.5 opacity-60 pointer-events-none z-40"></div>
-
-        <div class="flex-grow flex flex-col items-center justify-center w-full min-h-0 z-10 relative px-2">
-            <div class="flex flex-col items-center mb-2 shrink-0">
-                <div id="ai-avatar-container" class="w-16 h-16 border-2 border-red-900 bg-black flex items-center justify-center text-3xl transition-all shadow-[0_0_15px_rgba(200,0,0,0.2)] relative z-20">
-                    <span id="ai-avatar">🐺</span>
-                </div>
-                <div class="mt-1.5 flex flex-col items-center w-full">
-                    <h3 id="ai-name" class="font-bold text-[10px] uppercase tracking-widest text-red-500 mb-0.5">적 본체</h3>
-                    <div class="w-36 h-1.5 bg-black border border-red-900/50">
-                        <div id="ai-hp-bar" class="hp-segment bg-red-700" style="width: 100%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="ai-field" class="flex gap-3 md:gap-5 h-24 md:h-32 shrink-0">
-                <div class="slot w-[72px] md:w-24 h-full rounded-sm transition-all" data-index="0"></div>
-                <div class="slot w-[72px] md:w-24 h-full rounded-sm transition-all" data-index="1"></div>
-                <div class="slot w-[72px] md:w-24 h-full rounded-sm transition-all" data-index="2"></div>
-            </div>
-
-            <div class="w-full max-w-lg flex items-center gap-4 px-2 my-3 shrink-0">
-                <div class="flex-grow h-[1px] bg-[var(--parchment)] opacity-20"></div>
-                <div id="base-number-container" class="base-number-display px-6 py-1 flex flex-col items-center justify-center rounded-sm">
-                    <span class="text-[8px] uppercase tracking-widest opacity-60">중심수 (Base)</span>
-                    <span id="base-number" class="text-3xl md:text-4xl font-black text-yellow-500 leading-none">7</span>
-                </div>
-                <div class="flex-grow h-[1px] bg-[var(--parchment)] opacity-20"></div>
-            </div>
-
-            <div id="player-field" class="flex gap-3 md:gap-5 h-24 md:h-32 shrink-0">
-                <div class="slot w-[72px] md:w-24 h-full rounded-sm transition-all" data-index="0"></div>
-                <div class="slot w-[72px] md:w-24 h-full rounded-sm transition-all" data-index="1"></div>
-                <div class="slot w-[72px] md:w-24 h-full rounded-sm transition-all" data-index="2"></div>
-            </div>
-        </div>
-
-        <div class="w-full shrink-0 border-t border-[var(--parchment)]/30 bg-[#0a0a0a]/90 pt-2 pb-1 z-30 relative backdrop-blur-sm">
-            <div class="flex justify-between items-end mb-1 max-w-5xl mx-auto px-4">
-                <div class="flex flex-col gap-1.5">
-                    <div class="flex gap-4 items-center">
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[10px] uppercase font-bold opacity-60">AP</span>
-                            <div id="ap-container" class="flex gap-1">
-                                <div class="action-point"></div><div class="action-point"></div><div class="action-point"></div>
-                            </div>
-                        </div>
-                        <div class="h-3 w-px bg-[var(--parchment)] opacity-30"></div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[10px] uppercase font-bold opacity-60">일반소환</span>
-                            <div id="summon-status" class="text-[10px] text-green-500 font-bold uppercase">가능</div>
-                        </div>
-                    </div>
-                    <div class="flex flex-col">
-                        <div class="flex justify-between w-48 mb-0.5">
-                            <span class="text-[10px] uppercase font-bold opacity-60">나의 영혼</span>
-                            <span id="hand-count-label" class="text-[9px] uppercase font-bold opacity-60">패 3/6</span>
-                        </div>
-                        <div class="w-48 h-1.5 bg-black border border-[var(--parchment)]/30">
-                            <div id="player-hp-bar" class="hp-segment bg-white" style="width: 100%"></div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="flex flex-wrap gap-1.5 justify-end">
-                    <button onclick="drawAction()" id="btn-draw" class="px-2.5 py-1 border border-[var(--parchment)] hover:bg-[var(--parchment)] hover:text-black text-[9px] md:text-[10px] font-bold uppercase transition-all">
-                        뽑기 (-1)
-                    </button>
-                    <button onclick="discardAction()" id="btn-discard" class="px-2.5 py-1 border border-[var(--parchment)] hover:bg-red-900 hover:text-white hover:border-red-900 text-[9px] md:text-[10px] font-bold uppercase transition-all">
-                        버리기 (-1)
-                    </button>
-                    <button onclick="endTurn()" id="btn-end-turn" class="px-5 py-1 bg-[var(--parchment)] text-black text-[10px] font-bold uppercase transition-all hover:bg-white ml-1">
-                        턴 종료
-                    </button>
-                </div>
-            </div>
-
-            <div id="card-hand" class="flex justify-start md:justify-center gap-2 h-20 md:h-24 overflow-x-auto hide-scrollbar py-1 px-4 max-w-5xl mx-auto snap-x items-center"></div>
-            <div id="game-status" class="text-center w-full mt-1 pb-1 text-[10px] opacity-70 italic text-yellow-500">
-                카드를 드래그하거나 선택 후 빈 곳을 눌러 배치하게.
-            </div>
-        </div>
-
-        <div id="effect-layer" class="fixed inset-0 pointer-events-none z-50 flex items-center justify-center"></div>
-    </div>
-
-    <div id="result-modal" class="fixed inset-0 hidden items-center justify-center z-[100] p-6 bg-black/90 backdrop-blur-sm">
-        <div class="border-2 border-[var(--parchment)] bg-[#0a0a0a] p-10 max-w-sm w-full text-center shadow-[0_0_30px_rgba(212,180,131,0.2)]">
-            <div id="result-icon" class="text-6xl mb-6">💀</div>
-            <h2 id="result-title" class="text-3xl font-black mb-3 uppercase tracking-widest">결과</h2>
-            <p id="result-desc" class="text-xs opacity-60 mb-8 leading-relaxed">...</p>
-            <div class="flex flex-col gap-3">
-                <button onclick="showScreen('stage-screen')" class="py-3 border border-[var(--parchment)] hover:bg-[var(--parchment)] hover:text-black text-sm font-bold uppercase transition-all">다시 시도</button>
-                <button onclick="showScreen('home-screen')" class="py-1 text-[10px] opacity-30 hover:opacity-100 transition-all">심연으로 퇴장</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="tutorial-overlay" class="fixed inset-0 bg-black/90 hidden z-[200] p-8 items-center justify-center">
-        <div class="max-w-md border-2 border-[var(--parchment)] p-8 bg-black relative shadow-2xl">
-            <div class="flex items-start gap-4 mb-6">
-                <div class="text-4xl">🧿</div>
-                <div class="flex-grow">
-                    <h4 class="font-bold text-lg mb-2">[ 심연의 속삭임 ]</h4>
-                    <p id="tutorial-text" class="text-xs opacity-80 leading-relaxed text-slate-300">...</p>
-                </div>
-            </div>
-            <div class="flex justify-end">
-                <button id="tutorial-next" class="px-6 py-2 border border-[var(--parchment)] text-xs font-bold hover:bg-[var(--parchment)] hover:text-black transition-all uppercase tracking-widest">다음</button>
-            </div>
-        </div>
-    </div>
-    
-    <script>
-        const MAGIC_TYPES = [
-            { id: 'M1', name: '최소공배수 소환', desc: '내 몬스터를 중심수와의 최소공배수로 변신. (소환제한 무시)' },
-            { id: 'M2', name: '최대공약수 함정', desc: '적 몬스터를 중심수와의 최대공약수로 약화. (소수 불가)' },
-            { id: 'M3', name: '소수 소환', desc: '내 덱에 있는 10 이상의 소수를 1장 제물 없이 소환.' },
-            { id: 'M4', name: '약수 마법', desc: '내 몬스터를 약수/배수로 가지는 적 몬스터 약화.' },
-            { id: 'M5', name: '배수 마법', desc: '내 몬스터 숫자를 2~4배 강화.' },
-            { id: 'M6', name: '배수 공격', desc: '내 몬스터의 배수인 적 몬스터 즉시 파괴.' },
-            { id: 'M7', name: '약수 침투', desc: '내 몬스터의 약수인 적 몬스터와 동반 파괴.' }
-        ];
-
-        let state = {
-            screen: 'home', difficulty: 1, turnCount: 1,
-            playerHP: 30, playerMaxHP: 30, aiHP: 30, aiMaxHP: 30,
-            playerHand: [], aiHand: [], playerDeck: [], aiDeck: [],
-            playerField: [null, null, null], aiField: [null, null, null],
-            playerAP: 3, hasSummoned: false, baseNumber: 7,
-            isPlayerTurn: true, isProcessing: false,
-            selectedHandIdx: null, selectedFieldIdx: null, draggedHandIdx: null,
-            activeMagicSourceIdx: null, // 두 개 대상 마법을 위한 매개체 인덱스
-            difficultyConfigs: {
-                1: { name: '눈먼 들개', range: 20, hp: 40, avatar: '🐺' },
-                2: { name: '숫자의 폭군', range: 100, hp: 100, avatar: '👁️' }
-            }
-        };
-
-        function showScreen(screenId) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(screenId).classList.add('active');
-            const modal = document.getElementById('result-modal');
-            if(modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
-        }
-
-        async function initGameFlow(diff) {
-            state.difficulty = diff; showScreen('dice-screen');
-            await sleep(1000);
-            const pDice = Math.floor(Math.random()*6)+1, aDice = Math.floor(Math.random()*6)+1;
-            document.getElementById('player-dice').innerText = pDice;
-            document.getElementById('ai-dice').innerText = aDice;
-            document.getElementById('dice-result').style.opacity = '1';
-            document.getElementById('dice-result').innerText = pDice >= aDice ? "자네가 먼저 시작하게." : "운명이 적을 선택했군.";
-            state.isPlayerTurn = pDice >= aDice;
-            await sleep(2000); startGame();
-        }
-
-        function startGame() {
-            const config = state.difficultyConfigs[state.difficulty];
-            state.playerHP = 30; state.aiHP = config.hp; state.aiMaxHP = config.hp;
-            state.playerHand = []; state.aiHand = []; state.playerDeck = []; state.aiDeck = [];
-            state.playerField = [null,null,null]; state.aiField = [null,null,null];
-            state.playerAP = 3; state.hasSummoned = false;
-            state.selectedHandIdx = null; state.selectedFieldIdx = null; state.draggedHandIdx = null;
-            state.activeMagicSourceIdx = null;
-            
-            for(let i=0; i<40; i++) {
-                state.playerDeck.push(generateCard(config.range));
-                state.aiDeck.push(generateCard(config.range));
-            }
-            
-            for(let i=0; i<3; i++) {
-                state.playerHand.push(state.playerDeck.shift());
-                state.aiHand.push(state.aiDeck.shift());
-            }
-            
-            document.getElementById('ai-name').innerText = config.name;
-            document.getElementById('ai-avatar').innerText = config.avatar;
-            updateInfoPanel(null); 
-            
-            updateBaseNumber(); updateUI(); showScreen('game-screen');
-            if (!state.isPlayerTurn) startAITurn();
-        }
-
-        function generateCard(range) {
-            const rand = Math.random();
-            if (rand < 0.10) {
-                // 1. 기믹(마법) 카드: 10% (0.00 ~ 0.10)
-                return { type: 'magic', ...MAGIC_TYPES[Math.floor(Math.random() * MAGIC_TYPES.length)] };
-            } else {
-                let num;
-                if (rand < 0.13) {
-                    // 2. 희귀 카드 '1': 3% (0.10 ~ 0.13)
-                    num = 1;
-                }
-                else if (range <= 20) {
-                    // 눈먼 들개 난이도 (1~20)
-                    if (rand < 0.63) num = Math.floor(Math.random() * 8) + 2; // 2~9 (50%)
-                    else num = Math.floor(Math.random() * 11) + 10; // 10~20 (나머지 37%)
-                } else {
-                    // 숫자의 폭군 난이도 (1~100)
-                    if (rand < 0.63) {
-                        // 3. 1성 카드 (2~9): 50% (0.13 ~ 0.63)
-                        num = Math.floor(Math.random() * 8) + 2;
-                    } else if (rand < 0.86) {
-                        // 4. 2성 카드 (10~29): 23% (0.63 ~ 0.86)
-                        num = Math.floor(Math.random() * 20) + 10;
-                    } else {
-                        // 5. 3성 카드 (30~100): 14% (0.86 ~ 1.00)
-                        num = Math.floor(Math.random() * (range - 29)) + 30;
-                    }
-                }
-                
-                let stars = 1;
-                if (num >= 30) stars = 3;
-                else if (num >= 10) stars = 2;
-
-                const isCardPrime = isPrime(num) && num >= 10;
-                if (isCardPrime) stars = 1;
-
-                return { type: 'monster', num, stars, ready: false, isPrime: isCardPrime };
-            }
-        }
-
-        function updateBaseNumber() {
-            state.baseNumber = Math.floor(Math.random() * (state.difficultyConfigs[state.difficulty].range / 2)) + 2;
-            document.getElementById('base-number').innerText = state.baseNumber;
-        }
-
-        function updateInfoPanel(card, isAI = false) {
-            const panel = document.getElementById('card-info-panel');
-            if(!card) {
-                panel.innerHTML = `<div class="opacity-30 text-3xl mb-2 mt-4">👁️</div><p class="text-[10px] opacity-50 italic">전장의 카드나 손패에<br>마우스를 올리게나.</p>`;
-                return;
-            }
-            let content = '';
-            if (card.type === 'monster') {
-                const hasBonus = gcd(card.num, state.baseNumber) > 1;
-                const power = card.num + (hasBonus ? 3 : 0);
-                const isRare = card.num === 1;
-                const starDesc = card.isPrime ? "특수: [소수 소환] 마법으로만 강림" : (card.stars === 1 ? "빈 공간 소환 (AP 1)" : (card.stars === 2 ? "약수 1개 제물 소환 (AP 0)" : "약수 2개 제물 소환 (AP 0)"));
-
-                content = `
-                    <div class="w-16 h-24 mx-auto border-2 ${isAI ? 'border-red-900 bg-red-950/30 text-[var(--parchment)]' : (isRare ? 'border-cyan-400 bg-cyan-950 text-cyan-200 shadow-[0_0_10px_rgba(34,211,238,0.4)]' : 'border-[var(--parchment)] bg-[var(--parchment)] text-var(--ink)')} flex flex-col items-center justify-center relative mb-3 shadow-md info-fade-in">
-                        <div class="absolute top-1 text-[9px] ${isAI ? 'text-red-500' : 'text-[var(--star-brown)]'} font-black tracking-tighter">${'★'.repeat(card.stars)}</div>
-                        <div class="text-3xl font-black ${hasBonus ? 'underline decoration-double' : ''}">${card.num}</div>
-                    </div>
-                    <div class="w-full text-left flex flex-col gap-1.5 text-[10px] info-fade-in">
-                        <div class="bg-black/50 p-1.5 border border-slate-800">
-                            <p class="text-yellow-500 font-bold text-xs mb-0.5">공격력: ${power}</p>
-                            ${hasBonus ? '<p class="text-[8px] text-yellow-300">공약수 보너스(+3)</p>' : ''}
-                            ${card.isPrime ? '<p class="text-[8px] text-blue-400 font-bold mt-1">※ 위대한 소수 (일반소환 불가)</p>' : ''}
-                            ${isRare ? '<p class="text-[8px] text-cyan-400 font-bold mt-1">※ 희귀 (만능 제물)</p>' : ''}
-                        </div>
-                        <p><span class="font-bold text-[var(--parchment)] opacity-70">조건:</span><br>${starDesc}</p>
-                    </div>
-                `;
-            } else {
-                content = `
-                    <div class="w-16 h-24 mx-auto border-2 border-purple-500 bg-[#2a1b38] text-[var(--parchment)] flex flex-col items-center justify-center relative mb-3 shadow-md info-fade-in">
-                        <div class="absolute top-1 text-[7px] text-purple-400 font-bold">MAGIC</div>
-                        <div class="text-[9px] font-black text-center px-1 break-keep leading-tight">${card.name}</div>
-                    </div>
-                    <div class="w-full text-left flex flex-col gap-1.5 text-[10px] info-fade-in">
-                        <p class="text-purple-400 font-bold text-xs border-b border-purple-900 pb-0.5">심연의 마법</p>
-                        <p class="text-[9px] leading-relaxed opacity-90">${card.desc}</p>
-                    </div>
-                `;
-            }
-            panel.innerHTML = content;
-        }
-
-        function updateUI() {
-            document.getElementById('player-hp-bar').style.width = `${Math.max(0, (state.playerHP/30)*100)}%`;
-            document.getElementById('ai-hp-bar').style.width = `${Math.max(0, (state.aiHP/state.aiMaxHP)*100)}%`;
-            
-            const apCont = document.getElementById('ap-container');
-            apCont.innerHTML = '';
-            for(let i=0; i<3; i++) apCont.innerHTML += `<div class="action-point ${i < state.playerAP ? '' : 'spent'}"></div>`;
-
-            document.getElementById('summon-status').innerText = state.hasSummoned ? "소모됨" : "가능";
-            document.getElementById('summon-status').className = state.hasSummoned ? "text-[10px] text-red-500 font-bold uppercase" : "text-[10px] text-green-500 font-bold uppercase";
-            document.getElementById('hand-count-label').innerText = `패 ${state.playerHand.length}/6 (덱 ${state.playerDeck.length})`;
-            
-            document.getElementById('current-turn-label').innerText = state.isPlayerTurn ? "자네의 턴" : "상대의 턴";
-            document.getElementById('current-turn-label').className = state.isPlayerTurn ? "text-lg md:text-xl font-black tracking-widest text-[var(--parchment)]" : "text-lg md:text-xl font-black tracking-widest text-red-600";
-            document.getElementById('turn-count').innerText = `턴 ${state.turnCount.toString().padStart(2, '0')}`;
-
-            document.getElementById('btn-draw').disabled = !state.isPlayerTurn || state.playerAP <= 0 || state.playerHand.length >= 6;
-            document.getElementById('btn-discard').disabled = !state.isPlayerTurn || state.playerAP <= 0 || state.selectedHandIdx === null;
-            document.getElementById('btn-end-turn').disabled = !state.isPlayerTurn || state.isProcessing;
-
-            renderHand();
-            renderFields();
-        }
-
-        function renderHand() {
-            const container = document.getElementById('card-hand');
-            container.innerHTML = '';
-            state.playerHand.forEach((card, idx) => {
-                const el = document.createElement('div');
-                const isSelected = state.selectedHandIdx === idx;
-                const isFreeSummon = card.type === 'monster' && card.stars >= 2;
-                
-                const isPlayable = card.type === 'magic' || (!card.isPrime && (isFreeSummon || state.playerAP > 0));
-                
-                el.draggable = state.isPlayerTurn && isPlayable && !state.isProcessing;
-                if(el.draggable) {
-                    el.ondragstart = (e) => handleDragStart(e, idx);
-                    el.ondragend = handleDragEnd;
-                }
-                el.onclick = () => selectHandCard(idx);
-                el.onmouseenter = () => updateInfoPanel(card, false);
-                el.onmouseleave = () => updateInfoPanel(null);
-
-                if(card.type === 'monster') {
-                    const isRare = card.num === 1;
-                    el.className = `card w-[56px] md:w-[64px] h-full rounded flex flex-col items-center justify-center ${el.draggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'} flex-shrink-0 snap-center ${isSelected ? 'card-selected' : ''} ${isRare ? 'border-cyan-400 bg-cyan-100 text-cyan-900 shadow-[0_0_10px_rgba(34,211,238,0.3)]' : ''}`;
-                    const hasBonus = gcd(card.num, state.baseNumber) > 1;
-                    el.innerHTML = `
-                        <div class="absolute top-0.5 text-[8px] text-[var(--star-brown)] font-black tracking-tighter">${'★'.repeat(card.stars)}</div>
-                        <div class="text-2xl md:text-3xl font-black ${hasBonus ? 'underline decoration-double' : ''}">${card.num}</div>
-                    `;
-                } else {
-                    el.className = `card magic-card w-[56px] md:w-[64px] h-full rounded flex flex-col items-center justify-center ${el.draggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'} flex-shrink-0 snap-center ${isSelected ? 'card-selected' : ''}`;
-                    el.innerHTML = `
-                        <div class="absolute top-1 text-[7px] text-purple-400 font-bold">MAGIC</div>
-                        <div class="text-[8px] font-black text-center px-1 break-keep leading-tight">${card.name}</div>
-                    `;
-                }
-                if (!state.isPlayerTurn || !isPlayable) el.classList.add('opacity-40');
-                container.appendChild(el);
-            });
-        }
-
-        // 필드 렌더링 시 타겟팅 유효성 검사 및 스타일링
-        function renderFields() {
-            const pSlots = document.querySelectorAll('#player-field .slot');
-            pSlots.forEach((slot, idx) => {
-                slot.className = 'slot w-[72px] md:w-24 h-full rounded-sm transition-all';
-                slot.onclick = () => handleSlotClick('player', idx);
-                
-                slot.ondragover = (e) => {
-                    e.preventDefault();
-                    if(state.draggedHandIdx === null) return;
-                    const card = state.playerHand[state.draggedHandIdx];
-                    let valid = false;
-                    if(card.type === 'monster' && !card.isPrime) {
-                        const tgt = state.playerField[idx];
-                        if (card.stars === 1 && !tgt && !state.hasSummoned) valid = true;
-                        if (card.stars === 2 && tgt && card.num % tgt.num === 0) valid = true;
-                        if (card.stars === 3 && tgt && card.num % tgt.num === 0) {
-                            if(state.playerField.filter((c, i) => c && i !== idx && card.num % c.num === 0).length >= 1) valid = true;
-                        }
-                    } else if (card.type === 'magic') {
-                        if (['M4', 'M6', 'M7'].includes(card.id)) {
-                            if (state.activeMagicSourceIdx === null && state.playerField[idx]) valid = true;
-                        } else {
-                            if (card.id === 'M1' && state.playerField[idx]) valid = true;
-                            if (card.id === 'M3' && !state.playerField[idx] && !state.hasSummoned) valid = true;
-                            if (card.id === 'M5' && state.playerField[idx]) valid = true;
-                        }
-                    }
-                    if(valid) slot.classList.add('slot-valid-target');
-                    else slot.classList.add('slot-invalid-target');
-                };
-                slot.ondragleave = () => slot.classList.remove('slot-valid-target', 'slot-invalid-target');
-                slot.ondrop = (e) => { e.preventDefault(); slot.classList.remove('slot-valid-target', 'slot-invalid-target'); handleSlotClick('player', idx); };
-
-                // 클릭 선택 상태에서의 유효성 표시
-                if (state.selectedHandIdx !== null) {
-                    const card = state.playerHand[state.selectedHandIdx];
-                    let valid = false;
-                    if (card.type === 'monster' && !card.isPrime) {
-                        const tgt = state.playerField[idx];
-                        if (card.stars === 1 && !tgt && !state.hasSummoned) valid = true;
-                        if (card.stars === 2 && tgt && card.num % tgt.num === 0) valid = true;
-                        if (card.stars === 3 && tgt && card.num % tgt.num === 0) {
-                            if(state.playerField.filter((c, i) => c && i !== idx && card.num % c.num === 0).length >= 1) valid = true;
-                        }
-                    } else if (card.type === 'magic') {
-                        if (['M4', 'M6', 'M7'].includes(card.id)) {
-                            if (state.activeMagicSourceIdx === null && state.playerField[idx]) valid = true;
-                            else if (state.activeMagicSourceIdx !== null && state.playerField[idx]) valid = true; // 소스 변경 가능
-                        } else {
-                            if (card.id === 'M1' && state.playerField[idx]) valid = true;
-                            if (card.id === 'M3' && !state.playerField[idx] && !state.hasSummoned) valid = true;
-                            if (card.id === 'M5' && state.playerField[idx]) valid = true;
-                        }
-                    }
-                    if (valid) slot.classList.add('slot-valid-target');
-                }
-
-                slot.innerHTML = '';
-                const card = state.playerField[idx];
-                if (card) {
-                    const isRare = card.num === 1;
-                    const el = document.createElement('div');
-                    el.className = `card w-full h-full rounded-sm flex flex-col items-center justify-center cursor-pointer ${!card.ready ? 'summoning-sickness' : ''} ${state.selectedFieldIdx === idx ? 'card-selected' : ''} ${isRare ? 'border-cyan-400 bg-cyan-100 text-cyan-900' : ''}`;
-                    
-                    // 매개체 선택 시 보라색 강조
-                    if (state.activeMagicSourceIdx === idx) {
-                        el.classList.remove('border-[var(--parchment)]', 'border-cyan-400');
-                        el.classList.add('magic-source-active');
-                    }
-
-                    el.onmouseenter = () => updateInfoPanel(card, false);
-                    el.onmouseleave = () => updateInfoPanel(null);
-                    el.innerHTML = `
-                        <div class="absolute top-1 text-[10px] text-[var(--star-brown)] font-black tracking-tighter">${'★'.repeat(card.stars)}</div>
-                        <div class="text-3xl md:text-4xl font-black">${card.num}</div>
-                        <div class="text-[7px] uppercase mt-1 opacity-60 font-bold">${!card.ready ? '휴식중' : '공격가능'}</div>
-                    `;
-                    slot.appendChild(el);
-                }
-            });
-
-            const aSlots = document.querySelectorAll('#ai-field .slot');
-            aSlots.forEach((slot, idx) => {
-                slot.className = 'slot w-[72px] md:w-24 h-full rounded-sm transition-all';
-                slot.onclick = () => handleSlotClick('ai', idx);
-                
-                slot.ondragover = (e) => {
-                    e.preventDefault();
-                    if(state.draggedHandIdx === null) return;
-                    const card = state.playerHand[state.draggedHandIdx];
-                    let valid = false;
-                    if (card.type === 'magic' && state.aiField[idx]) {
-                        if (['M2'].includes(card.id)) valid = true;
-                        else if (['M4', 'M6', 'M7'].includes(card.id) && state.activeMagicSourceIdx !== null) {
-                            const myCard = state.playerField[state.activeMagicSourceIdx];
-                            const enemyCard = state.aiField[idx];
-                            if (card.id === 'M4' && (enemyCard.num % myCard.num === 0 || myCard.num % enemyCard.num === 0)) valid = true;
-                            if (card.id === 'M6' && enemyCard.num % myCard.num === 0) valid = true;
-                            if (card.id === 'M7' && myCard.num % enemyCard.num === 0) valid = true;
-                        }
-                    }
-                    if(valid) slot.classList.add('slot-valid-target');
-                    else slot.classList.add('slot-invalid-target');
-                };
-                slot.ondragleave = () => slot.classList.remove('slot-valid-target', 'slot-invalid-target');
-                slot.ondrop = (e) => { e.preventDefault(); slot.classList.remove('slot-valid-target', 'slot-invalid-target'); handleSlotClick('ai', idx); };
-                
-                if (state.selectedHandIdx !== null) {
-                    const card = state.playerHand[state.selectedHandIdx];
-                    let valid = false;
-                    if (card.type === 'magic' && state.aiField[idx]) {
-                        if (['M2'].includes(card.id)) valid = true;
-                        else if (['M4', 'M6', 'M7'].includes(card.id) && state.activeMagicSourceIdx !== null) {
-                            const myCard = state.playerField[state.activeMagicSourceIdx];
-                            const enemyCard = state.aiField[idx];
-                            if (card.id === 'M4' && (enemyCard.num % myCard.num === 0 || myCard.num % enemyCard.num === 0)) valid = true;
-                            if (card.id === 'M6' && enemyCard.num % myCard.num === 0) valid = true;
-                            if (card.id === 'M7' && myCard.num % enemyCard.num === 0) valid = true;
-                        }
-                    }
-                    if (valid) slot.classList.add('slot-valid-target');
-                } else if (state.selectedFieldIdx !== null && state.aiField[idx]) {
-                    slot.classList.add('slot-valid-target', 'cursor-crosshair');
-                }
-
-                slot.innerHTML = '';
-                const card = state.aiField[idx];
-                if (card) {
-                    const el = document.createElement('div');
-                    el.className = `card w-full h-full rounded-sm flex flex-col items-center justify-center border-red-900 bg-red-950/20 text-[var(--parchment)] transition-colors`;
-                    el.onmouseenter = () => updateInfoPanel(card, true);
-                    el.onmouseleave = () => updateInfoPanel(null);
-                    el.innerHTML = `
-                        <div class="absolute top-1 text-[10px] tracking-tighter opacity-50">${'★'.repeat(card.stars)}</div>
-                        <div class="text-3xl md:text-4xl font-black">${card.num}</div>
-                    `;
-                    slot.appendChild(el);
-                }
-            });
-
-            const aiAvatar = document.getElementById('ai-avatar-container');
-            const hasAnyAiCard = state.aiField.some(c => c !== null);
-            aiAvatar.onclick = null;
-            aiAvatar.classList.remove('avatar-targetable');
-            
-            if (state.selectedFieldIdx !== null && !hasAnyAiCard) {
-                aiAvatar.onclick = () => attackDirectAction(state.selectedFieldIdx);
-                aiAvatar.classList.add('avatar-targetable');
-            }
-        }
-
-        function handleSlotClick(side, idx) {
-            if (!state.isPlayerTurn || state.isProcessing) return;
-
-            // 1. 손패의 카드가 선택된 경우 (소환 또는 마법 시전)
-            if (state.selectedHandIdx !== null) {
-                const card = state.playerHand[state.selectedHandIdx];
-                
-                // 두 대상을 요구하는 마법 카드(M4, M6, M7)의 3단계 타겟팅 처리
-                if (card.type === 'magic' && ['M4', 'M6', 'M7'].includes(card.id)) {
-                    if (state.activeMagicSourceIdx === null) {
-                        if (side === 'player' && state.playerField[idx]) {
-                            state.activeMagicSourceIdx = idx;
-                            setStatus("이제 마법을 시전할 적 몬스터를 선택하게.");
-                            updateUI();
-                        } else {
-                            setStatus("먼저 마법의 매개체가 될 아군 몬스터를 선택해야 하네.");
-                        }
-                    } else {
-                        if (side === 'ai' && state.aiField[idx]) {
-                            handleTwoTargetMagicDrop(card, state.activeMagicSourceIdx, idx);
-                        } else if (side === 'player' && state.playerField[idx]) {
-                            state.activeMagicSourceIdx = idx; // 매개체 변경
-                            setStatus("마법을 시전할 적 몬스터를 선택하게.");
-                            updateUI();
-                        } else {
-                            setStatus("적 몬스터를 선택하게.");
-                        }
-                    }
-                    return;
-                }
-
-                // 일반 소환 및 단일 대상 마법
-                state.draggedHandIdx = state.selectedHandIdx;
-                if (card.type === 'monster') handleMonsterDrop(card, side, idx);
-                else handleMagicDrop(card, side, idx);
-                return;
-            }
-
-            // 2. 필드 몬스터 공격 선택
-            if (side === 'player') {
-                const card = state.playerField[idx];
-                if (!card || !card.ready) {
-                    if (card) setStatus("휴식 중인 몬스터는 움직일 수 없네.");
-                    return;
-                }
-                state.selectedFieldIdx = state.selectedFieldIdx === idx ? null : idx;
-                if(state.selectedFieldIdx !== null) setStatus("공격 대상을 클릭하게.");
-                updateUI();
-            } else if (side === 'ai') {
-                if (state.selectedFieldIdx !== null && state.aiField[idx]) {
-                    attackAction(state.selectedFieldIdx, idx);
-                }
-            }
-        }
-
-        function handleDragStart(e, idx) {
-            const card = state.playerHand[idx];
-            const isFreeSummon = card.type === 'monster' && card.stars >= 2;
-            if (!state.isPlayerTurn || state.isProcessing || card.isPrime || (!isFreeSummon && state.playerAP <= 0)) {
-                e.preventDefault();
-                if(card.isPrime) setStatus("10 이상의 소수는 '소수 소환' 마법으로만 강림하네.");
-                else if(!isFreeSummon && state.playerAP <= 0) setStatus("AP가 부족하네.");
-                return;
-            }
-            state.draggedHandIdx = idx;
-            state.selectedHandIdx = idx;
-            state.activeMagicSourceIdx = null; // 드래그 시작 시 소스 초기화
-            e.dataTransfer.effectAllowed = 'copyMove';
-            e.dataTransfer.setData('text/plain', idx);
-            setTimeout(() => {
-                e.target.classList.add('dragging');
-                updateUI();
-                if (card.type === 'magic' && ['M4', 'M6', 'M7'].includes(card.id)) {
-                    setStatus("[마법] 매개체가 될 아군 몬스터를 향해 던지게.");
-                } else {
-                    setStatus(card.type === 'monster' ? "소환할 자리를 선택하게." : "마법을 사용할 타겟을 선택하게.");
-                }
-            }, 0);
-        }
-
-        function handleDragEnd(e) {
-            e.target.classList.remove('dragging');
-            state.draggedHandIdx = null;
-            updateUI();
-        }
-
-        function handleMonsterDrop(card, side, idx) {
-            if (side !== 'player') return setStatus("아군 진영에만 배치할 수 있네.");
-            if (card.isPrime) return setStatus("이 위대한 소수는 마법으로만 소환할 수 있네.");
-            
-            const targetCard = state.playerField[idx];
-
-            if (card.stars === 1) {
-                if (state.hasSummoned) return setStatus("이번 턴엔 이미 일반 소환권을 소모했네.");
-                if (targetCard) return setStatus("빈 공간에만 소환할 수 있네.");
-                if (state.playerAP <= 0) return setStatus("AP가 부족하네.");
-                
-                state.playerAP--;
-                state.playerField[idx] = { ...card, ready: false };
-                state.playerHand.splice(state.draggedHandIdx, 1);
-                state.draggedHandIdx = null; state.selectedHandIdx = null;
-                state.hasSummoned = true;
-                updateUI();
-                addLog(`[★1] ${card.num} 소환.`);
-            } else if (card.stars === 2) {
-                if (!targetCard) return setStatus(`${card.num}의 약수를 제물로 바쳐야 하네.`);
-                if (card.num % targetCard.num !== 0) return setStatus(`${card.num}의 약수가 아닐세.`);
-                
-                showEffect('💀', 'player-field', idx);
-                state.playerField[idx] = { ...card, ready: false };
-                state.playerHand.splice(state.draggedHandIdx, 1);
-                state.draggedHandIdx = null; state.selectedHandIdx = null;
-                updateUI();
-                addLog(`[★2] ${targetCard.num}을 제물로 ${card.num} 강림. (AP 유지)`);
-            } else if (card.stars === 3) {
-                if (!targetCard) return setStatus(`${card.num}의 약수 위에 내려놓게나.`);
-                if (card.num % targetCard.num !== 0) return setStatus(`${card.num}의 약수가 아닐세.`);
-                
-                const secondTargetIdx = state.playerField.findIndex((c, i) => i !== idx && c && card.num % c.num === 0);
-                if (secondTargetIdx === -1) return setStatus(`3성 소환은 필드에 2개의 약수 제물이 필요하네.`);
-                
-                showEffect('💀', 'player-field', idx);
-                showEffect('💀', 'player-field', secondTargetIdx);
-                state.playerField[secondTargetIdx] = null; 
-                state.playerField[idx] = { ...card, ready: false }; 
-                state.playerHand.splice(state.draggedHandIdx, 1);
-                state.draggedHandIdx = null; state.selectedHandIdx = null;
-                updateUI();
-                addLog(`[★3] 두 개의 제물을 바쳐 ${card.num} 강림! (AP 유지)`);
-            }
-        }
-
-        // 단일 타겟 마법 처리
-        function handleMagicDrop(card, side, idx) {
-            if (state.playerAP <= 0) return setStatus("AP가 부족하네.");
-            let success = false;
-            
-            if (card.id === 'M1' && side === 'player' && state.playerField[idx]) {
-                const m = state.playerField[idx];
-                const lcm = (m.num * state.baseNumber) / gcd(m.num, state.baseNumber);
-                state.playerField[idx].num = lcm; addLog(`최소공배수 소환! ${m.num} ➡️ ${lcm}`); success = true;
-            } else if (card.id === 'M2' && side === 'ai' && state.aiField[idx]) {
-                const m = state.aiField[idx];
-                if (!isPrime(m.num)) {
-                    state.aiField[idx].num = gcd(m.num, state.baseNumber);
-                    addLog(`최대공약수 함정! 적 약화됨.`); success = true;
-                } else setStatus("소수에게는 함정이 통하지 않네.");
-            } else if (card.id === 'M3' && side === 'player' && !state.playerField[idx]) {
-                if (state.hasSummoned) return setStatus("이번 턴엔 일반 소환권을 이미 소모했네.");
-                const primeIdx = state.playerDeck.findIndex(c => c.type === 'monster' && c.isPrime);
-                if (primeIdx !== -1) {
-                    const pCard = state.playerDeck.splice(primeIdx, 1)[0];
-                    state.playerField[idx] = { ...pCard, ready: false };
-                    state.hasSummoned = true; 
-                    addLog(`소수 소환! 덱에서 ${pCard.num} 강림.`); 
-                    success = true;
-                } else {
-                    return setStatus("덱에 10 이상의 소수 카드가 남아있지 않네.");
-                }
-            } else if (card.id === 'M5' && side === 'player' && state.playerField[idx]) {
-                state.playerField[idx].num *= (Math.floor(Math.random() * 3) + 2);
-                addLog(`배수 마법! 힘 증가.`); success = true;
-            } else {
-                setStatus("유효하지 않은 대상일세.");
-            }
-
-            if (success) {
-                state.playerAP--; state.playerHand.splice(state.draggedHandIdx !== null ? state.draggedHandIdx : state.selectedHandIdx, 1);
-                state.draggedHandIdx = null; state.selectedHandIdx = null; updateUI();
-            }
-        }
-
-        // 두 타겟 마법 처리 (M4, M6, M7)
-        function handleTwoTargetMagicDrop(card, sourceIdx, targetIdx) {
-            if (state.playerAP <= 0) return setStatus("AP가 부족하네.");
-            let success = false;
-            
-            const myCard = state.playerField[sourceIdx];
-            const enemy = state.aiField[targetIdx];
-
-            if (card.id === 'M4') {
-                if (enemy.num % myCard.num === 0 || myCard.num % enemy.num === 0) {
-                    state.aiField[targetIdx].num = Math.floor(enemy.num / myCard.num) || 1;
-                    addLog(`약수 마법! 적 약화.`); success = true;
-                } else setStatus("약수/배수 관계가 아닐세.");
-            } else if (card.id === 'M6') {
-                if (enemy.num % myCard.num === 0) {
-                    state.aiField[targetIdx] = null;
-                    showEffect('💥', 'ai-field', targetIdx);
-                    addLog("배수 공격! 적 파괴."); success = true;
-                } else setStatus(`적 카드가 ${myCard.num}의 배수가 아닐세.`);
-            } else if (card.id === 'M7') {
-                if (myCard.num % enemy.num === 0) {
-                    state.aiField[targetIdx] = null; state.playerField[sourceIdx] = null;
-                    showEffect('🗡️', 'ai-field', targetIdx);
-                    addLog("약수 침투! 동반 파괴."); success = true;
-                } else setStatus(`적 카드가 ${myCard.num}의 약수가 아닐세.`);
-            }
-
-            if (success) {
-                state.playerAP--; 
-                state.playerHand.splice(state.selectedHandIdx, 1);
-                state.selectedHandIdx = null; 
-                state.activeMagicSourceIdx = null;
-                state.draggedHandIdx = null;
-                updateUI();
-            }
-        }
-
-        function selectHandCard(idx) {
-            state.selectedHandIdx = state.selectedHandIdx === idx ? null : idx;
-            state.activeMagicSourceIdx = null; // 패 선택 시 항상 초기화
-            if(state.selectedHandIdx !== null) {
-                const c = state.playerHand[idx];
-                if(c.isPrime) setStatus("10 이상의 소수는 '소수 소환' 마법으로만 강림할 수 있네.");
-                else if (c.type === 'magic' && ['M4', 'M6', 'M7'].includes(c.id)) {
-                    setStatus("[마법] 먼저 매개체가 될 아군 몬스터를 클릭하게.");
-                } else {
-                    setStatus(c.type === 'monster' ? "배치할 빈 곳이나 제물 위를 클릭하게." : "타겟을 지정하게.");
-                }
-            }
-            else setStatus("선택 해제됨.");
-            updateUI();
-        }
-
-        function discardAction() {
-            if(!state.isPlayerTurn || state.playerAP <= 0 || state.selectedHandIdx === null) return;
-            state.playerAP--; setStatus("카드를 버렸네.");
-            state.playerHand.splice(state.selectedHandIdx, 1);
-            state.selectedHandIdx = null; state.activeMagicSourceIdx = null; updateUI();
-        }
-
-        function drawAction() {
-            if(!state.isPlayerTurn || state.playerAP <= 0 || state.playerHand.length >= 6) return;
-            if(state.playerDeck.length === 0) return setStatus("덱에 더 이상 카드가 없네.");
-            state.playerAP--; 
-            state.playerHand.push(state.playerDeck.shift());
-            state.activeMagicSourceIdx = null;
-            addLog("새 카드를 뽑았네."); updateUI();
-        }
-
-        async function attackAction(myIdx, enemyIdx) {
-            if (state.playerAP <= 0 || state.isProcessing) return;
-            state.isProcessing = true; state.playerAP--;
-            
-            const pCard = state.playerField[myIdx];
-            const eCard = state.aiField[enemyIdx];
-            let pPower = pCard.num + (gcd(pCard.num, state.baseNumber) > 1 ? 3 : 0);
-            let ePower = eCard.num + (gcd(eCard.num, state.baseNumber) > 1 ? 3 : 0);
-            let pDie = false, eDie = false, msg = "";
-
-            if (pPower > ePower) { eDie = true; msg = "힘으로 적을 짓밟았네."; }
-            else if (ePower > pPower) { pDie = true; msg = "반격에 당해 파괴되었네."; }
-            else { pDie = true; eDie = true; msg = "서로 공멸했네."; }
-
-            if(pDie) state.playerField[myIdx] = null; else state.playerField[myIdx].ready = false;
-            if(eDie) state.aiField[enemyIdx] = null;
-
-            showEffect('⚔️', 'ai-field', enemyIdx); addLog(msg); updateUI();
-            
-            await sleep(1000);
-            state.selectedFieldIdx = null; state.isProcessing = false;
-            checkGameEnd(); updateUI();
-        }
-
-        async function attackDirectAction(myIdx) {
-            if (state.playerAP <= 0 || state.isProcessing) return;
-            state.isProcessing = true; state.playerAP--;
-            
-            const pCard = state.playerField[myIdx];
-            let pPower = pCard.num + (gcd(pCard.num, state.baseNumber) > 1 ? 3 : 0);
-            state.aiHP -= pPower;
-            state.playerField[myIdx].ready = false;
-            
-            showEffect('🩸', 'ai-avatar-container', -1);
-            addLog(`직접 타격! ${pPower} 피해.`); updateUI();
-            
-            await sleep(1000);
-            state.selectedFieldIdx = null; state.isProcessing = false;
-            checkGameEnd(); updateUI();
-        }
-
-        async function endTurn() {
-            if (!state.isPlayerTurn || state.isProcessing) return;
-            state.isPlayerTurn = false; state.selectedHandIdx = null; state.selectedFieldIdx = null;
-            state.activeMagicSourceIdx = null;
-            updateUI(); await startAITurn();
-        }
-
-        async function startAITurn() {
-            setStatus("상대의 차례일세...");
-            await sleep(1000);
-            let aiAP = 3;
-            let aiHasSummoned = false;
-            state.aiField.forEach(c => { if(c) c.ready = true; });
-
-            while (aiAP > 0 && !checkGameEnd()) {
-                await sleep(800);
-                let actionTaken = false;
-                
-                const readyIndices = state.aiField.map((c, i) => c && c.ready ? i : -1).filter(i => i !== -1);
-                if (readyIndices.length > 0) {
-                    const hasPlayerCards = state.playerField.some(c => c !== null);
-                    if (!hasPlayerCards) {
-                        const aIdx = readyIndices[0];
-                        let aiPower = state.aiField[aIdx].num + (gcd(state.aiField[aIdx].num, state.baseNumber) > 1 ? 3 : 0);
-                        state.playerHP -= aiPower;
-                        state.aiField[aIdx].ready = false;
-                        showEffect('🩸', 'player-hp-bar', -1);
-                        addLog(`적이 타격! ${aiPower} 피해.`);
-                        aiAP--; actionTaken = true;
-                    } else {
-                        let bestAttack = null;
-                        for (let aIdx of readyIndices) {
-                            const aiCard = state.aiField[aIdx];
-                            let aiPower = aiCard.num + (gcd(aiCard.num, state.baseNumber) > 1 ? 3 : 0);
-
-                            for (let pIdx = 0; pIdx < 3; pIdx++) {
-                                const pCard = state.playerField[pIdx];
-                                if (!pCard) continue;
-                                let pPower = pCard.num + (gcd(pCard.num, state.baseNumber) > 1 ? 3 : 0);
-
-                                if (aiPower > pPower) {
-                                    if (!bestAttack || bestAttack.score < 50) bestAttack = { aIdx, pIdx, score: 50, type: 'win' };
-                                } else if (aiPower === pPower) {
-                                    if (!bestAttack || bestAttack.score < 30) bestAttack = { aIdx, pIdx, score: 30, type: 'trade' };
-                                }
-                            }
-                        }
-
-                        if (bestAttack) {
-                            const { aIdx, pIdx, type } = bestAttack;
-                            if (type === 'win') {
-                                state.playerField[pIdx] = null; state.aiField[aIdx].ready = false;
-                                addLog("적이 공격으로 아군을 파괴했네.");
-                            } else if (type === 'trade') {
-                                state.playerField[pIdx] = null; state.aiField[aIdx] = null;
-                                addLog("적과 동반 파괴되었네.");
-                            }
-                            showEffect('💥', 'player-field', pIdx);
-                            aiAP--; actionTaken = true;
-                        }
-                    }
-                }
-
-                if (!actionTaken && state.aiHand.length > 0) {
-                    let sortedHand = state.aiHand.map((c, i) => ({c, i})).filter(o => o.c.type === 'monster').sort((a,b) => {
-                        if(b.c.stars !== a.c.stars) return b.c.stars - a.c.stars;
-                        return b.c.num - a.c.num;
-                    });
-
-                    for (let item of sortedHand) {
-                        if (item.c.isPrime) {
-                            state.aiHand.splice(item.i, 1);
-                            addLog("적이 손패의 소수를 버렸네.");
-                            actionTaken = true; break;
-                        }
-
-                        if (item.c.stars === 1 && !aiHasSummoned) {
-                            const empty = state.aiField.indexOf(null);
-                            if (empty !== -1) {
-                                state.aiField[empty] = { ...item.c, ready: false };
-                                state.aiHand.splice(item.i, 1);
-                                aiAP--; aiHasSummoned = true; actionTaken = true;
-                                addLog("적이 수하를 소환했군."); break;
-                            }
-                        } else if (item.c.stars === 2) {
-                            const sacIdx = state.aiField.findIndex(f => f && item.c.num % f.num === 0);
-                            if (sacIdx !== -1) {
-                                state.aiField[sacIdx] = { ...item.c, ready: false };
-                                state.aiHand.splice(item.i, 1);
-                                showEffect('💀', 'ai-field', sacIdx);
-                                actionTaken = true;
-                                addLog("적이 제물을 바쳐 강림시켰네."); break;
-                            }
-                        } else if (item.c.stars === 3) {
-                            const divisors = state.aiField.map((f, i) => f && item.c.num % f.num === 0 ? i : -1).filter(i => i !== -1);
-                            if (divisors.length >= 2) {
-                                state.aiField[divisors[0]] = { ...item.c, ready: false };
-                                state.aiField[divisors[1]] = null;
-                                state.aiHand.splice(item.i, 1);
-                                showEffect('💀', 'ai-field', divisors[0]); showEffect('💀', 'ai-field', divisors[1]);
-                                actionTaken = true;
-                                addLog("적이 두 개의 제물로 강림시켰네."); break;
-                            }
-                        }
-                    }
-                }
-
-                if (!actionTaken && state.aiHand.length >= 6) {
-                    const discardIdx = state.aiHand.findIndex(c => c.type === 'magic' || c.isPrime);
-                    state.aiHand.splice(discardIdx !== -1 ? discardIdx : 0, 1);
-                    aiAP--; actionTaken = true;
-                    addLog("적이 손패를 버렸네.");
-                }
-
-                if (!actionTaken && state.aiDeck.length > 0 && state.aiHand.length < 6) {
-                    state.aiHand.push(state.aiDeck.shift());
-                    aiAP--; actionTaken = true;
-                    addLog("적이 카드를 뽑았네.");
-                }
-
-                if (!actionTaken) break;
-                updateUI();
-            }
-            
-            await sleep(1000);
-            state.turnCount++; state.isPlayerTurn = true; state.playerAP = 3; state.hasSummoned = false;
-            state.playerField.forEach(c => { if(c) c.ready = true; });
-            updateBaseNumber(); updateUI(); setStatus("자네의 차례일세.");
-        }
-
-        function gcd(a, b) { while (b) { a %= b; [a, b] = [b, a]; } return a; }
-        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-        function isPrime(num) {
-            if(num<=1) return false; if(num<=3) return true;
-            if(num%2===0 || num%3===0) return false;
-            for(let i=5; i*i<=num; i+=6) if(num%i===0 || num%(i+2)===0) return false;
-            return true;
-        }
-        function setStatus(msg) {
-            const statusEl = document.getElementById('game-status');
-            if (statusEl) statusEl.innerText = msg;
-        }
-        function addLog(msg) {
-            const log = document.getElementById('battle-log');
-            if(!log) return;
-            const item = document.createElement('div');
-            item.className = 'border-r-2 border-[var(--parchment)] pr-2 py-0.5 text-right whitespace-nowrap overflow-hidden text-ellipsis';
-            item.innerText = `> ${msg}`;
-            log.appendChild(item);
-            if (log.childNodes.length > 10) log.removeChild(log.firstChild);
-        }
-        function showEffect(emoji, containerId, slotIdx) {
-            const layer = document.getElementById('effect-layer');
-            if(!layer) return;
-            const el = document.createElement('div');
-            el.className = 'absolute text-6xl blood-splatter z-50 pointer-events-none';
-            if (slotIdx === -1) {
-                const target = document.getElementById(containerId);
-                if(target) {
-                    const rect = target.getBoundingClientRect();
-                    el.style.left = `${rect.left + rect.width/2 - 30}px`; el.style.top = `${rect.top + rect.height/2 - 30}px`;
-                }
-            } else {
-                const container = document.getElementById(containerId);
-                if(container) {
-                    const slot = container.querySelectorAll('.slot')[slotIdx];
-                    if(slot) {
-                        const rect = slot.getBoundingClientRect();
-                        el.style.left = `${rect.left + rect.width/2 - 30}px`; el.style.top = `${rect.top + rect.height/2 - 30}px`;
-                    }
-                }
-            }
-            el.innerText = emoji; layer.appendChild(el);
-            setTimeout(() => el.remove(), 600);
-        }
-        function checkGameEnd() {
-            if (state.playerHP <= 0 || state.aiHP <= 0) {
-                const win = state.aiHP <= 0;
-                const modal = document.getElementById('result-modal');
-                if(modal) {
-                    modal.classList.remove('hidden'); modal.classList.add('flex');
-                    document.getElementById('result-icon').innerText = win ? '🏆' : '☠️';
-                    document.getElementById('result-title').innerText = win ? '승리' : '패배';
-                    document.getElementById('result-desc').innerText = win ? "심연의 수수께끼를 풀어냈군." : "자네의 영혼은 숫자의 무덤에 묻혔네.";
-                }
-                return true;
-            }
-            return false;
-        }
-
-        const tutMsgs = [
-            "자네, 이 탁상에 앉은 것을 환영하네.",
-            "카드는 드래그하거나, 카드를 클릭한 뒤 전장을 클릭해도 배치할 수 있게 만들었지.",
-            "두 대상을 요구하는 마법(예: 배수 공격)은 먼저 내 몬스터를 누르고 적 몬스터를 눌러 발동하네.",
-            "희귀 카드인 '1'은 어떤 숫자의 2성 소환 제물로든 쓸 수 있는 훌륭한 재료가 되지.",
-            "별 2개 이상의 카드를 소환할 때는 약수 제물이 필요하지만, 소환 시 AP가 소모되지 않는다네!",
-            "손패에 쓸모없는 카드가 있다면 카드를 클릭해 선택한 뒤, 하단의 [버리기] 버튼을 누르게."
-        ];
-        let tutIdx = 0;
-        function startTutorial() { tutIdx = 0; document.getElementById('tutorial-overlay').classList.remove('hidden'); document.getElementById('tutorial-overlay').classList.add('flex'); updateTut(); }
-        function updateTut() { document.getElementById('tutorial-text').innerText = tutMsgs[tutIdx]; }
-        document.getElementById('tutorial-next').onclick = () => { tutIdx++; if(tutIdx >= tutMsgs.length) document.getElementById('tutorial-overlay').classList.add('hidden'); else updateTut(); };
-
-        // 도감(Dictionary) 초기화 함수
-        function renderDictionary() {
-            const container = document.getElementById('dict-magic-list');
-            container.innerHTML = '';
-            MAGIC_TYPES.forEach(magic => {
-                const el = document.createElement('div');
-                el.className = 'border border-purple-900 bg-[#2a1b38]/80 p-4 rounded flex flex-col gap-2';
-                el.innerHTML = `
-                    <div class="flex items-center justify-between border-b border-purple-800 pb-2 mb-1">
-                        <span class="text-purple-400 font-bold text-[10px] uppercase">MAGIC</span>
-                        <span class="text-[var(--parchment)] font-black text-sm">${magic.name}</span>
-                    </div>
-                    <p class="text-[11px] opacity-80 leading-relaxed text-[var(--parchment)]">${magic.desc}</p>
-                `;
-                container.appendChild(el);
-            });
-        }
-        
         // 스크립트 로드 시 도감 렌더링 실행
         renderDictionary();
     </script>
