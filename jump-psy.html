@@ -732,11 +732,11 @@
                     let lhsSlots = currentQuizSlots.slice(0, eqIdx);
                     let rhsSlots = currentQuizSlots.slice(eqIdx + 1);
 
-                    let parseExprFinal = (slotsArray) => {
+                    let parseExprFinal = (slotsArray, k) => {
                         let exprStr = slotsArray.map(slot => {
-                            if (slot === '🐙') return 1;
-                            if (slot === '👁️') return 2;
-                            if (slot === '🦵') return 8;
+                            if (slot === '🐙') return 1 * k;
+                            if (slot === '👁️') return 2 * k;
+                            if (slot === '🦵') return 8 * k;
                             if (slot === '×') return '*';
                             if (slot === '÷') return '/';
                             return slot;
@@ -748,9 +748,11 @@
                         } catch(e) { return null; }
                     };
 
-                    let lhsVal = parseExprFinal(lhsSlots);
-                    let rhsVal = parseExprFinal(rhsSlots);
-                    if (lhsVal !== null && rhsVal !== null && Math.abs(lhsVal - rhsVal) < 0.0001) isCorrect = true;
+                    isCorrect = [1, 2, 3, 5].every(k => {
+                        let lhsVal = parseExprFinal(lhsSlots, k);
+                        let rhsVal = parseExprFinal(rhsSlots, k);
+                        return lhsVal !== null && rhsVal !== null && Math.abs(lhsVal - rhsVal) < 0.0001;
+                    });
                 }
 
                 if (isCorrect) {
@@ -789,10 +791,10 @@
                 let lhsSlots = currentQuizSlots.slice(0, eqIdx);
                 let rhsSlots = currentQuizSlots.slice(eqIdx + 1);
 
-                let parseExpr = (slotsArray) => {
+                let parseExpr = (slotsArray, k) => {
                     let exprStr = slotsArray.map(slot => {
-                        if (slot === qd.targetBlock || slot === qd.targetBg) return qd.n;
-                        if (slot === qd.sourceBlock || slot === qd.sourceBg) return 1;
+                        if (slot === qd.targetBlock || slot === qd.targetBg) return qd.n * k;
+                        if (slot === qd.sourceBlock || slot === qd.sourceBg) return 1 * k;
                         if (slot === '×') return '*';
                         if (slot === '÷') return '/';
                         return slot;
@@ -804,9 +806,11 @@
                     } catch(e) { return null; }
                 };
 
-                let lhsVal = parseExpr(lhsSlots);
-                let rhsVal = parseExpr(rhsSlots);
-                if (lhsVal !== null && rhsVal !== null && Math.abs(lhsVal - rhsVal) < 0.0001) isCorrect = true;
+                isCorrect = [1, 2, 3, 5].every(k => {
+                    let lhsVal = parseExpr(lhsSlots, k);
+                    let rhsVal = parseExpr(rhsSlots, k);
+                    return lhsVal !== null && rhsVal !== null && Math.abs(lhsVal - rhsVal) < 0.0001;
+                });
             }
 
             if (isCorrect) {
@@ -1225,7 +1229,7 @@
             if (isBossFail && score >= 50) {
                 document.getElementById('retryBossBtn').classList.remove('hidden');
                 document.getElementById('retryCheckpointBtn').classList.add('hidden');
-            } else if (!isBossFail && score >= 30) {
+            } else if (!isBossFail && score >= 30 && currentQuizStage < 4) {
                 // 일반 모드에서 죽었고 점수가 30점 이상이면 체크포인트 부활 버튼 표시
                 document.getElementById('retryBossBtn').classList.add('hidden');
                 document.getElementById('retryCheckpointBtn').classList.remove('hidden');

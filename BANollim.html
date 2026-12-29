@@ -861,6 +861,7 @@
   }
 
   function resetGame(){
+    if(spinning || rollingDebt) return;
     try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
     state = {debt:null, debtTotal:0, surplus:0, coins:0, tickets:0, synthCount:0, correctCount:0, totalCount:0};
     round = null;

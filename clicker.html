@@ -337,14 +337,14 @@
                     if (state.homeworkTimer <= 0) document.getElementById('homework-tag').classList.add('hidden');
                 }
 
-                updateScoreOnly(); refreshAffordability(); updateSkillsUI();
+                updateScoreOnly(); refreshAffordability(); if (!skillPressed) updateSkillsUI();
             }, 100);
         }
 
         function calculateCps() {
             let total = 0;
             for (let f in state.hiredFactors) {
-                const val = parseInt(f);
+                const val = Number(f);
                 if (state.currentNumber % val === 0) total += state.hiredFactors[f] * (val * 0.5);
             }
             total *= (state.globalMultiplier * state.allPassMultiplier);
@@ -393,12 +393,12 @@
             let ans;
 
             if (isGCD) {
-                document.getElementById('virus-question').innerText = `${n1}와 ${n2}의 최대공약수?`;
+                document.getElementById('virus-question').innerText = `${n1}${wa(n1)} ${n2}의 최대공약수?`;
                 ans = getGCD(n1, n2);
             } else {
                 const s1 = [3, 4, 5, 6][Math.floor(Math.random()*4)];
                 const s2 = [2, 7, 8][Math.floor(Math.random()*3)];
-                document.getElementById('virus-question').innerText = `${s1}와 ${s2}의 최소공배수?`;
+                document.getElementById('virus-question').innerText = `${s1}${wa(s1)} ${s2}의 최소공배수?`;
                 ans = getLCM(s1, s2);
             }
 
@@ -458,6 +458,7 @@
             setTimeout(() => { msgBox.style.opacity = '0'; }, 2500);
         }
 
+        function wa(n) { return '013678'.includes(String(n).slice(-1)) ? '과' : '와'; }
         function updateScoreOnly() {
             scoreDisplay.innerText = formatNumber(state.points);
             cpsDisplay.innerText = formatNumber(state.lastCps * (state.feverTime > 0 ? 5 : 1));
@@ -538,6 +539,10 @@
             if (lootBox.innerHTML === '') lootBox.innerHTML = '<p class="text-gray-400 italic text-center py-4 font-sans text-[9px]">획득한 전리품이 없습니다.</p>';
         }
 
+        let skillPressed = false;
+        ownedSkillsArea.addEventListener('pointerdown', () => { skillPressed = true; });
+        ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, () => setTimeout(() => { skillPressed = false; }, 50)));
+
         function updateSkillsUI() {
             ownedSkillsArea.innerHTML = '';
             let hasAny = false;
@@ -577,7 +582,7 @@
                     if (i !== n / i) divisors.push(n / i);
                 }
                 // 약수가 이미 충분히 많다면 연산 중지 (성능 보호)
-                if (divisors.length > 500) break;
+                if (divisors.length >= 40 || i >= 2000000) break;
             }
             return divisors.sort((a, b) => b - a).slice(0, 20);
         }
@@ -593,7 +598,7 @@
 
             if (qType === 0) {
                 const c = [6, 8, 12, 16][Math.floor(Math.random()*4)];
-                question = `${c*2}, ${c*3}, ${c*4}의 최대공약수를 $G$라 할 때, $G$의 약수는 몇 개인가?`;
+                question = `${c*2}, ${c*3}, ${c*4}의 최대공약수의 약수는 모두 몇 개인가?`;
                 answer = getDivisorCount(c);
             } else if (qType === 1) {
                 const a = [10, 12, 15, 20][Math.floor(Math.random()*4)];
@@ -615,7 +620,9 @@
 
             document.getElementById('math-question').innerHTML = question;
             const container = document.getElementById('math-options'); container.innerHTML = '';
-            const opts = [answer, answer + 2, Math.floor(answer*1.2), Math.max(1, answer - 5)].sort(() => Math.random() - 0.5);
+            const optSet = new Set([answer, answer + 2, Math.floor(answer*1.2), Math.max(1, answer - 5)]);
+            for (let k = 3; optSet.size < 4; k++) optSet.add(answer + k);
+            const opts = [...optSet].sort(() => Math.random() - 0.5);
             opts.forEach(opt => {
                 const b = document.createElement('button'); b.className = "w-full py-4 bg-red-50 hover:bg-red-100 rounded-xl font-bold border-2 border-red-100 transition-all font-sans";
                 b.innerText = Math.floor(opt).toLocaleString();

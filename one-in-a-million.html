@@ -435,7 +435,7 @@ const JOBS = {
   yurang:{n:'떠돌이 유랑민',r:null,inc:.6}
 };
 const COST = {yangban:6,jungin:4,sangmin:1.5,cheonmin:0.4};
-const KINGS = [[1392,'태조'],[1398,'정종'],[1400,'태종'],[1418,'세종'],[1450,'문종'],[1452,'단종'],[1455,'세조'],[1468,'예종'],[1469,'성종'],[1494,'연산군'],[1506,'중종'],[1544,'인종'],[1545,'명종'],[1567,'선조'],[1608,'광해군'],[1623,'인조'],[1649,'효종'],[1659,'현종'],[1674,'숙종'],[1720,'경종'],[1724,'영조'],[1776,'정조'],[1800,'순조'],[1834,'헌종'],[1849,'철종'],[1863,'고종']];
+const KINGS = [[1392,'태조'],[1398,'정종'],[1400,'태종'],[1418,'세종'],[1450,'문종'],[1452,'단종'],[1455,'세조'],[1468,'예종'],[1469,'성종'],[1494,'연산군'],[1506,'중종'],[1544,'인종'],[1545,'명종'],[1567,'선조'],[1608,'광해군'],[1623,'인조'],[1649,'효종'],[1659,'현종'],[1674,'숙종'],[1720,'경종'],[1724,'영조'],[1776,'정조'],[1800,'순조'],[1834,'헌종'],[1849,'철종'],[1863,'고종'],[1907,'순종']];
 const REGIONS = [['한양',6],['경기도',12],['충청도',13],['전라도',18],['경상도',22],['강원도',6],['황해도',8],['평안도',9],['함경도',6]];
 const SURN = ['김','이','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송','류','홍'];
 const NAMES = {
@@ -459,7 +459,7 @@ function wpickObj(o){const l=Object.entries(o).map(([k,w])=>({k,w}));return wpic
 function josa(w,a,b){const c=w.charCodeAt(w.length-1);if(c<0xAC00||c>0xD7A3)return w+b;return w+(((c-0xAC00)%28)?a:b)}
 const I = w=>josa(w,'이','가'), N = w=>josa(w,'은','는'), L = w=>josa(w,'을','를'), WA = w=>josa(w,'과','와');
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function reign(y){let k=KINGS[0];for(const x of KINGS){if(y>=x[0])k=x}return `${k[1]} ${y-k[0]+1}년`}
+function reign(y){let k=KINGS[0];for(const x of KINGS){if(y>=x[0])k=x}const n=y-k[0]+([1392,1455,1506,1623].includes(k[0])?1:0);return n?`${k[1]} ${n}년`:`${k[1]} 즉위년`}
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* =========================================================
@@ -873,7 +873,7 @@ function sahwa(nm){
     {t:'바른말을 담은 상소를 올린다',h:'평판 ▲▲ · 귀양 위험 ▲',needLearn:30,w:1,f:()=>{ch('rep',15);if(chance(.6)){setJob('exile');S.flags.exileYears=0;ch('happy',-15);return '먼 섬으로 귀양을 가게 되었다. 선비들 사이에선 이름이 높아졌다.'}return '다행히 화를 피했다.'}},
     {t:'몸을 낮추고 조용히 지낸다',h:'비교적 안전',w:3,f:()=>{if(chance(.2)){setJob('exile');S.flags.exileYears=0;return '조심했지만 끝내 엮여 귀양을 갔다.'}ch('rep',-3);return '폭풍이 지나가기를 기다렸다.'}},
     {t:'벼슬을 내려놓고 낙향한다',h:'',w:1,f:()=>{setJob('landlord');return '고향으로 내려가 서당을 열고 제자를 길렀다.'}}],fact);
-  else if(S.status==='yangban'&&S.sex==='m'&&S.age>=18) log('스승과 선배들이 귀양을 갔다는 소식에 서원이 조용해졌다.','study');
+  else if(S.status==='yangban'&&S.sex==='m'&&S.age>=18) log('스승과 선배들이 귀양을 갔다는 소식에 글방이 조용해졌다.','study');
 }
 function famine(nm,loss,hp){
   log(`${nm}이 들었다. 가뭄과 냉해, 홍수와 돌림병이 겹쳐 온 나라가 굶주렸다.`,'war',true);
@@ -1056,7 +1056,7 @@ function lifeEvents(){
   if(a===22&&st==='yangban'&&sid==='molak'&&S.year>1650&&once('molak')) choice('work','가난한 양반','양반이지만 쌀독이 비었다. 이웃 상민은 장사로 우리보다 훨씬 잘산다. (박지원의 『허생전』·『양반전』도 이런 이야기예요)',[
     {t:'체면을 지키며 글만 읽는다',h:'평판 유지 · 건강 ▼',w:2,f:()=>{ch('hp',-6);return '"선비는 굶어도 체면을 버리지 않는다."'}},
     {t:'몰래 짚신을 삼아 판다',h:'재산 ▲ · 평판 ▼',w:2,f:()=>{addW(8);ch('rep',-8);return '밤마다 짚신을 삼았다. 들키지 않기를 바랐다.'}}]);
-  if(S.job==='yeokgwan'&&a>=25&&a<=50&&chance(.2)&&once('trade')) choice('work','사신단을 따라 청나라로','사신단을 따라 북경에 가게 되었다. 역관은 사신단에서 몰래 무역을 하기도 했다.',[
+  if(S.job==='yeokgwan'&&a>=25&&a<=50&&chance(.2)&&once('trade')) choice('work',`사신단을 따라 ${S.year<1637?'명나라':'청나라'}로`,'사신단을 따라 북경에 가게 되었다. 역관은 사신단에서 몰래 무역을 하기도 했다.',[
     {t:'인삼을 가져가 비단과 책을 사 온다',h:'재산 ▲▲',cost:10,debtOk:true,w:3,f:()=>{const g=Math.round(rnd(30,90));addW(g);return `큰 이익을 남겼다. 양반보다 부자가 되었지만 여전히 "중인"이라 불렸다.`}},
     {t:'통역 일만 충실히 한다',h:'평판 ▲',w:1,f:()=>{ch('rep',6);return '사신의 말을 한 마디도 틀리지 않게 옮겼다.'}}]);
   if(sid==='seoeol'&&st==='jungin'&&S.year>=1770&&a>=25&&a<=55&&once('petition')) choice('status','서얼 허통 상소','서얼 수천 명이 차별을 없애 달라는 상소를 올리기로 했다.',[
@@ -1117,7 +1117,7 @@ function marriage(){
     {t:'부모님이 정한 집안으로 시집간다',h:'',w:1,f:()=>{const r=doIt(`${sp.name} 집안으로 시집갔다. 이제부터 사람들은 이름 대신 '${S.sur}씨'라고 불렀다. 시댁의 엄한 시집살이가 시작되었다.`);ch('happy',-8);return r}},
     {t:'내가 고른 사람과 혼인한다',dis:'양반 집안의 혼인은 집안끼리 정했어요'}]);
   else if(st==='yangban') choice('family','혼인','집안 어른들이 이웃 고을 양반가와 혼사를 맺었다.',[
-    {t:'집안이 정한 혼처를 따른다',h:'',w:1,f:()=>doIt(`${sp.name}${WA(sp.name).slice(-1)} 혼례를 올렸다. 신부는 우리 집으로 와서 살게 되었다.`)},
+    {t:'집안이 정한 혼처를 따른다',h:'',w:1,f:()=>doIt(`${sp.name}${WA(sp.name).slice(-1)} 혼례를 올렸다.`)},
     {t:'상민 집안의 마음에 드는 사람과 혼인한다',dis:'신분이 다른 사람과의 혼인은 거의 허락되지 않았어요'}]);
   else if(st==='cheonmin') choice('family','혼인',`주인이 짝을 정해 주었다. ${S.year<1731?'노비의 자식은 노비가 된다.':'어머니가 노비면 자식도 노비가 된다.'}`,[
     {t:'주인이 정한 사람과 혼인한다',h:'',w:1,f:()=>doIt(`${sp.name}${WA(sp.name).slice(-1)} 부부가 되었다.${sp.status==='sangmin'?' 짝은 양인이었다.':''}`)},
@@ -1305,7 +1305,7 @@ function advance(){
 }
 function next(){
   if(!S.alive) return;
-  if(queue.length){const q=queue.shift(); if(q.type==='choice'&&auto&&!skipping){autoPick(q);return next()} return openModal(q)}
+  if(queue.length){const q=queue.shift(); if(q.type==='choice'&&auto&&!skipping){autoPick(q);return next()} if(q.type==='choice'&&!q.opts.some(o=>!(o.w===0&&!o.dis)&&!optState(o).dis)){if(q.title==='속량')delete S.done.ransom;return next()} return openModal(q)}
   endOfYear(); render();
 }
 function autoPick(q){
@@ -1410,7 +1410,7 @@ function render(){
   $('facts').innerHTML=`<dt>집안</dt><dd>${esc(S.sub.n)}${S.flags.nominal?' → 공명첩 양반':''}</dd>
     <dt>하는 일</dt><dd>${esc(jobTxt)}</dd>
     <dt>재산</dt><dd>쌀 ${Math.round(S.wealth)}섬${S.debt>0?` · <span class="debtb">빚 ${Math.round(S.debt)}섬</span>`:''}</dd>
-    <dt>가족</dt><dd>${S.married?`배우자 ${esc(S.spouse.name)}${S.spouse.alive?'':' (세상을 떠남)'}`:'혼인 전'}${S.kids.length?` · 자녀 ${alive.length}명${alive.length?' ('+alive.map(k=>k.name+(k.status==='cheonmin'?'·노비':'')).join(', ')+')':''}`:''}</dd>`;
+    <dt>가족</dt><dd>${S.married?`배우자 ${esc(S.spouse.name)}${S.spouse.alive?'':' (세상을 떠남)'}`:'혼인 전'}${S.kids.length?` · 자녀 ${alive.length}명${alive.length?' ('+alive.map(k=>k.name+(k.status==='cheonmin'&&!S.flags.abolished?'·노비':'')).join(', ')+')':''}`:''}</dd>`;
   const sb=[['hp','건강',S.hp],['learn','학식',S.learn],['rep','평판',S.rep],['happy','행복',S.happy]];
   $('stats').innerHTML=sb.map(([k,l,v])=>`<div class="stat ${k}"><span>${l}</span><div class="track"><i style="width:${v}%"></i></div><span class="v">${v}</span></div>`).join('')
     +`<div class="stat money"><span>재산</span><div class="track"><i style="width:${clamp(Math.round(Math.sqrt(S.wealth)*7),0,100)}%"></i></div><span class="v">${Math.round(S.wealth)}섬</span></div>`
@@ -1646,7 +1646,7 @@ function renderScene(){
     if(p.me) people+=`<path d="M${x-7} ${212-(stg==='baby'?70:stg==='child'?122:160)} l7 10 l7 -10z" fill="#b0362a"/>`;
     const lab = p.me?`나 · ${p.age}세`:`${p.role}${p.name?' '+p.name:''}`;
     labels+=`<text x="${x}" y="236" class="sc-lab${p.me?' me':''}">${esc(lab)}</text>`;
-    if(p.st==='cheonmin'&&!p.me&&!p.dead&&p.role!=='아버지'&&p.role!=='어머니') labels+=`<text x="${x}" y="249" class="sc-sub">노비</text>`;
+    if(p.st==='cheonmin'&&!S.flags.abolished&&!p.me&&!p.dead&&p.role!=='아버지'&&p.role!=='어머니') labels+=`<text x="${x}" y="249" class="sc-sub">노비</text>`;
     if(p.dead&&!p.me) labels+=`<text x="${x}" y="249" class="sc-sub">세상을 떠남</text>`;
   });
   const smoke = ev&&['imjin_land','imjin_sea','raid'].includes(ev.k)?`<g opacity=".5">${[[760,70,26],[800,52,34],[850,66,24],[150,80,22],[180,60,28]].map(([cx,cy,r])=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#8f8a86"/>`).join('')}</g>`:'';

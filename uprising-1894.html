@@ -686,7 +686,7 @@ function callRetreat(why){const B=S.battle;if(B.stage==='retreat'||B.stage==='ov
   modal('03 / 후퇴 작전','후퇴 명령',`<p>${why==='time'?'몇 번이고 고개를 올랐지만 마루의 진지를 넘을 수 없었습니다.':why==='loss'?'쓰러진 사람이 너무 많습니다.':'지휘관이 후퇴를 결정했습니다.'} 일본군과 관군이 참호를 나와 뒤쫓기 시작합니다.</p><p><b>남서쪽 퇴로 ⚑</b>로 한 사람이라도 더 데려가세요. 장태대가 함께 움직이면 총알을 막아 줍니다. 목표: 출전 인원의 절반(${Math.ceil(B.initial/2)}명) 구출.</p>`,[['후퇴를 지휘한다 ▸',null,'primary']]);}
 function endBattle(){const B=S.battle;if(B.stage==='over')return;B.stage='over';
   const ok=B.escaped>=Math.ceil(B.initial/2);
-  S.result={initial:B.initial,escaped:B.escaped,fallen:B.fallen,captured:B.captured.filter(Boolean).length,ok};
+  S.result={initial:B.initial,escaped:B.escaped,fallen:B.initial-B.escaped,captured:B.captured.filter(Boolean).length,ok};
   blog('hist','전투가 끝났습니다.');
   modal('03 / 작전 결과',ok?'구출 성공':'작전 종료',`<p>출전한 <b>${B.initial}명</b> 가운데 <b>${B.escaped}명</b>이 퇴로로 빠져나왔습니다. 빼앗은 초소 ${S.result.captured}/2곳.</p><p>오른쪽 패널에서 실제 역사와 견주어 보세요.</p>`,[['기록 보기 ▸',()=>{S.scene='done';renderSteps();renderTL();S.lastPanel=''},'primary']]);}
 function order(pt,forceMode){const B=S.battle,mode=forceMode||B.mode;const group=B.units.filter(u=>B.sel.has(u.id)&&alive(u));if(!group.length)return;

@@ -719,9 +719,11 @@
         let touchMoveLeft = false;
         let touchMoveRight = false;
 
-        touchLeft.addEventListener('touchstart', (e) => { e.preventDefault(); if ((!player.isHelpless || player.isSliding) && !player.isStunned) { touchMoveLeft = true; player.facing = -1; } });
+        touchLeft.addEventListener('touchstart', (e) => { e.preventDefault(); touchMoveLeft = true; });
+        touchLeft.addEventListener('touchcancel', () => { touchMoveLeft = false; });
         touchLeft.addEventListener('touchend', (e) => { e.preventDefault(); touchMoveLeft = false; });
-        touchRight.addEventListener('touchstart', (e) => { e.preventDefault(); if ((!player.isHelpless || player.isSliding) && !player.isStunned) { touchMoveRight = true; player.facing = 1; } });
+        touchRight.addEventListener('touchstart', (e) => { e.preventDefault(); touchMoveRight = true; });
+        touchRight.addEventListener('touchcancel', () => { touchMoveRight = false; });
         touchRight.addEventListener('touchend', (e) => { e.preventDefault(); touchMoveRight = false; });
 
         touchJump.addEventListener('touchstart', (e) => {
@@ -1305,7 +1307,8 @@
             ctx.strokeStyle = '#1e293b'; 
             ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.roundRect(-width / 2, -height / 2, width, height, 4);
+            if (ctx.roundRect) ctx.roundRect(-width / 2, -height / 2, width, height, 4);
+            else ctx.rect(-width / 2, -height / 2, width, height);
             ctx.fill();
             ctx.stroke();
 

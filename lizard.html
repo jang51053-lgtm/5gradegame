@@ -864,6 +864,7 @@
         hideTimer = 0;
         stunTimer = 0; 
         joystick.active = false;
+        for (const k in keys) keys[k] = false;
         document.getElementById('joystick-base').style.display = 'none';
         
         sharedOrangeMat.opacity = 1.0;
@@ -1052,7 +1053,8 @@
         for (let obj of obstacles) {
             const d = Math.sqrt(Math.pow(obj.position.x - nextX, 2) + Math.pow(obj.position.z - nextZ, 2));
             if (d < distToNearestObstacle) distToNearestObstacle = d;
-            if (d < 0.6 * currentScale + obj.userData.radius) { collision = true; break; }
+            const dNow = Math.hypot(obj.position.x - lizard.position.x, obj.position.z - lizard.position.z);
+            if (d < 0.6 * currentScale + obj.userData.radius && d < dNow) { collision = true; break; }
         }
 
         if (distToNearestObstacle < currentScale * 1.5 + 2.5 && !isHiding && !isPoweredUp) {

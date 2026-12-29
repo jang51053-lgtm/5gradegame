@@ -181,6 +181,8 @@
             border: 2px dashed rgba(255,255,255,0.7);
             outline: none;
             border-radius: 5px;
+            user-select: text;
+            -webkit-user-select: text;
             font-family: inherit;
         }
         .frac-input:focus { border-color: #ffcc00; background: rgba(0,0,0,0.7); }
@@ -442,7 +444,7 @@ function generateFractionProblem() {
     
     let g = gcd(ansNum, ansDen);
     ansNum /= g; ansDen /= g;
-    if (ansNum === 0) ansDen = 1;
+    if (ansDen === 1 || ansNum === 0) return generateFractionProblem();
     
     let htmlStr = `
         <div class="fraction"><div class="fraction-col"><span>${n1}</span><hr><span>${d1}</span></div></div>
@@ -483,6 +485,7 @@ function showMessage(msg) {
 }
 
 function fullReset() {
+    gameState = 'INTRO';
     player.room = 0;
     player.x = 250;
     player.y = 300;
@@ -585,6 +588,7 @@ function showModal(title, desc, isQuiz, isClear=false) {
         mathArea.innerHTML = '';
         btnSubmit.style.display = 'none';
         btnClose.style.display = 'inline-block';
+        btnClose.innerText = '다시하기';
         btnClose.onclick = () => location.reload();
         return;
     }
@@ -865,6 +869,7 @@ function updateStreet() {
     if(isHit) {
         fullReset();
         showModal("끼이이익- 쾅!!", "차에 치였습니다... ㅠㅠ\n처음부터 다시 시작합니다!", false, false);
+        document.getElementById('mathProblemArea').innerHTML = '';
         document.getElementById('btnSubmitMath').style.display = 'none';
         const closeBtn = document.getElementById('btnModalClose');
         closeBtn.style.display = 'inline-block';
@@ -1190,7 +1195,7 @@ function drawObject(ctx, obj) {
     let drawW = obj.w;
     let drawH = obj.h;
     
-    if (obj.img && obj.img.complete) {
+    if (obj.img && obj.img.complete && obj.img.naturalWidth) {
         const imgAspect = obj.img.width / obj.img.height;
         const boxAspect = obj.w / obj.h;
 
@@ -1521,13 +1526,13 @@ window.addEventListener('keydown', e => {
     if(e.code === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = true;
     if(e.code === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = true;
     
-    if((e.key === 'f' || e.key === 'F') && (gameState === 'PLAYING' || gameState === 'ROULETTE')) {
+    if((e.code === 'KeyF' || e.key === 'f' || e.key === 'F') && (gameState === 'PLAYING' || gameState === 'ROULETTE')) {
         const btnAction = document.getElementById('btnAction');
         if(btnAction.style.display === 'block' && typeof btnAction.onclick === 'function') {
             btnAction.onclick();
         }
     }
-    if((e.key === 'c' || e.key === 'C') && gameState === 'PLAYING') {
+    if((e.code === 'KeyC' || e.key === 'c' || e.key === 'C') && gameState === 'PLAYING') {
         usePhone();
     }
 });
@@ -1548,6 +1553,7 @@ const btnPhone = document.getElementById('btnPhone');
 const addBtnEvents = (btn, dirKey) => {
     btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[dirKey] = true; });
     btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[dirKey] = false; });
+    btn.addEventListener('touchcancel', () => { keys[dirKey] = false; });
     btn.addEventListener('mousedown', () => keys[dirKey] = true);
     btn.addEventListener('mouseup', () => keys[dirKey] = false);
     btn.addEventListener('mouseleave', () => keys[dirKey] = false);

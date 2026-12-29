@@ -246,6 +246,7 @@
         let lives = 5; 
         let raidIndex = 0;
         let quizInterval = null;
+        let bossTimer = null;
 
         const assets = {
             player: new Image(),
@@ -359,6 +360,7 @@
         }
 
         function startStage(num) { 
+            clearTimeout(bossTimer);
             currentStage = num; gameState = 'PLAYING'; score = 0; powerLevel = 1; raidIndex = 0;
             lives = (num === 4) ? 10 : 5; 
             updateLivesUI();
@@ -373,6 +375,7 @@
         }
 
         function triggerQuiz(type, itemType = 'POWER') { 
+            if (gameState !== 'PLAYING') return;
             gameState = 'QUIZ'; const data = generateQuiz(type); 
             const optsEl = document.getElementById('quiz-options'); const timerEl = document.getElementById('quiz-timer-display');
             document.getElementById('quiz-type').innerText = type === 'DIVISOR' ? "⚠️ 긴급 엔진 수리 (약수)" : (itemType === 'HEART' ? "💖 하트 긴급 보급 (배수)" : "💎 화력 증강 시스템 (배수)");
@@ -425,24 +428,24 @@
         }
 
         function handlePlayerHit() {
-            if (invincibilityFrames > 0) return; 
+            if (gameState !== 'PLAYING' || invincibilityFrames > 0) return; 
             if (currentStage >= 4) { lives--; updateLivesUI(); if (lives <= 0) { triggerGameOver("하트 소진! 기체가 심각한 손상을 입었습니다."); return; } }
             invincibilityFrames = 150; triggerQuiz('DIVISOR');
         }
 
         function drawPlayer(x, y) { 
             if (invincibilityFrames > 0 && frameCount % 6 < 3) return;
-            if (assets.player.complete) ctx.drawImage(assets.player, x, y, player.w, player.h);
+            if (assets.player.complete && assets.player.naturalWidth) ctx.drawImage(assets.player, x, y, player.w, player.h);
             if (invincibilityFrames > 0) { ctx.strokeStyle = '#00ffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + player.w/2, y + player.h/2, player.w/2.5, 0, Math.PI*2); ctx.stroke(); }
         }
 
-        function drawEnemy(e) { if (assets.enemy.complete) ctx.drawImage(assets.enemy, e.x, e.y, e.w, e.h); }
+        function drawEnemy(e) { if (assets.enemy.complete && assets.enemy.naturalWidth) ctx.drawImage(assets.enemy, e.x, e.y, e.w, e.h); }
 
         function drawBoss(b) { 
             if (!b) return;
             const bossImgIdx = currentStage === 5 ? raidIndex : currentStage - 1;
             const bossImg = assets.bosses[bossImgIdx];
-            if (bossImg && bossImg.complete) ctx.drawImage(bossImg, b.x, b.y, b.w, b.h);
+            if (bossImg && bossImg.complete && bossImg.naturalWidth) ctx.drawImage(bossImg, b.x, b.y, b.w, b.h);
             ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(b.x + b.w*0.1, b.y - 25, b.w*0.8, 12);
             ctx.fillStyle = '#ff0000'; ctx.fillRect(b.x + b.w*0.1 + 2, b.y - 23, (b.hp/b.maxHp)*(b.w*0.8 - 4), 8);
             const currentBossType = currentStage === 5 ? raidIndex + 1 : currentStage;
@@ -540,11 +543,11 @@
             const threshold = Math.floor(2500 * Math.pow(1.5, currentStage - 1));
             if (currentStage === 5 && !boss && !isBossWarning && frameCount < 10) {
                  isBossWarning = true; warningLabel.style.display = 'block'; warningLabel.innerText = "BOSS RAID START";
-                 setTimeout(() => { warningLabel.style.display = 'none'; warningLabel.innerText = "WARNING: BOSS"; spawnNextBoss(); isBossWarning = false; }, 2500);
+                 bossTimer = setTimeout(() => { warningLabel.style.display = 'none'; warningLabel.innerText = "WARNING: BOSS"; spawnNextBoss(); isBossWarning = false; }, 2500);
             }
             if (!boss && currentStage < 5 && score >= threshold && !isBossWarning) { 
                 isBossWarning = true; warningLabel.style.display = 'block'; 
-                setTimeout(() => { warningLabel.style.display = 'none'; spawnNextBoss(); isBossWarning = false; }, 2500); 
+                bossTimer = setTimeout(() => { warningLabel.style.display = 'none'; spawnNextBoss(); isBossWarning = false; }, 2500); 
             }
 
             if (frameCount % 7 === 0) { 
@@ -650,7 +653,7 @@
                 enemies.forEach(drawEnemy); if(boss) drawBoss(boss);
                 items.forEach(it => { 
                     if (it.type === 'HEART') { ctx.save(); ctx.shadowBlur = 15; ctx.shadowColor = '#ff3333'; ctx.fillStyle = '#ff3333'; ctx.font = "bold 24px Arial"; ctx.textAlign = "center"; ctx.fillText("❤️", it.x + it.w/2, it.y + it.h/2 + 8); ctx.restore(); } 
-                    else if (assets.item.complete) { ctx.drawImage(assets.item, it.x, it.y, it.w, it.h); }
+                    else if (assets.item.complete && assets.item.naturalWidth) { ctx.drawImage(assets.item, it.x, it.y, it.w, it.h); }
                     else { ctx.shadowBlur = 15; ctx.shadowColor = 'var(--success-color)'; ctx.fillStyle = 'var(--success-color)'; ctx.beginPath(); ctx.arc(it.x+it.w/2, it.y+it.h/2, it.w/3, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0; }
                 });
             }

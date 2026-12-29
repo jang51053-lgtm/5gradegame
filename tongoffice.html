@@ -155,7 +155,7 @@
       const handleInput = (e) => setInputs(prev => ({ ...prev, [e.target.name]: e.target.value }));
 
       const initGame = () => { setCurrentDay(1); setTotalSolved({ blue: 0, red: 0, black: 0 }); setSkipUnlocked(false); startDay(); };
-      const startDay = () => { setTimeElapsed(0); setSolvedToday({ blue: 0, red: 0, black: 0 }); setCaseStep('desk'); setModal(null); spawnNotes(); setIsActive(true); };
+      const startDay = () => { setTimeElapsed(0); setSolvedToday({ blue: 0, red: 0, black: 0 }); resetToDesk(); setModal(null); spawnNotes(); setIsActive(true); };
       const endOfDay = () => { setCaseStep('desk'); if (solvedToday.blue > 0 && solvedToday.red > 0 && solvedToday.black > 0) setModal('reward'); else setModal('game-over'); };
       const takeRest = () => { setIsActive(false); setModal('reward'); };
       const nextDay = () => { setCurrentDay(prev => prev + 1); startDay(); };
@@ -493,7 +493,7 @@
                       <div className="absolute top-[70px] left-1/2 -translate-x-1/2 w-[85%] bg-[#2c3e50] border-8 border-[#8e44ad] rounded-2xl z-30 flex flex-col items-center p-6 shadow-2xl text-white">
                         <h2 className="dt-font text-yellow-400 text-3xl border-b-2 border-dashed border-yellow-400 pb-2 mb-4 w-full text-center">{title}</h2>
                         <div className="flex flex-col gap-4 w-full items-center">{step1} {step2} {step3}</div>
-                        <button onClick={resetToDesk} className="mt-8 bg-gray-200 hover:bg-white text-gray-900 dt-font px-8 py-3 rounded-full text-xl shadow">사무소로 돌아가기</button>
+                        <button onClick={resetToDesk} className="mt-2 bg-gray-200 hover:bg-white text-gray-900 dt-font px-8 py-3 rounded-full text-xl shadow">사무소로 돌아가기</button>
                       </div>
                     );
                   })()}
@@ -754,7 +754,7 @@
 
       const handleSolveSubmit = () => {
         if (parseInt(ansW) === problem.wholes && parseInt(ansN) === problem.rem && parseInt(ansD) === problem.d) {
-          setStep('success'); setFeedback({ text: `정답입니다! 가분수 ${problem.n}/${problem.d} 는 대분수 ${problem.wholes}와 ${problem.rem}/${problem.d} 입니다! 🎉`, type: 'success' }); onSolve();
+          setStep('success'); setFeedback({ text: `정답입니다! 가분수 ${problem.n}/${problem.d} 는 대분수 ${problem.wholes}${problem.wholes === 2 ? '와' : '과'} ${problem.rem}/${problem.d} 입니다! 🎉`, type: 'success' }); onSolve();
         } else setFeedback({ text: '아쉽지만 정답이 아닙니다. 모인 원의 개수와 남은 조각 수를 다시 확인해보세요!', type: 'error' });
       };
 
