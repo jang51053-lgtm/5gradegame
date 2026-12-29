@@ -237,7 +237,7 @@
         // 퀴즈 데이터 (O/X)
         const QUIZZES = [
             { q: "독도는 신라 지증왕 때 우리 영토가 되었다.", a: "O" },
-            { q: "독도는 동도와 서도, 그리고 89개의 부속 도서로 이루어져 있다.", a: "O" },
+            { q: "독도는 동도와 서도를 포함해 총 89개의 부속 도서로 이루어져 있다.", a: "O" },
             { q: "독도는 행정구역상 경상북도 울릉군 울릉읍 독도리에 속한다.", a: "O" },
             { q: "독도의 옛 이름 중 하나는 우산도이다.", a: "O" },
             { q: "독도는 화산 폭발로 만들어진 섬이다.", a: "O" },
@@ -254,7 +254,7 @@
             { q: "동해에 울릉도와 우산도(독도)가 그려져 있는\n가장 오래된 우리나라 지도는?", options: ["팔도총도", "조선왕국전도", "삼국접양지도"], a: 0 },
             { q: "신라 지증왕 때 우산국(울릉도와 독도)을\n정벌한 신라의 장군은?", options: ["이사부", "강감찬", "을지문덕"], a: 0 },
             { q: "조선 숙종 때 일본으로 건너가\n독도가 우리 땅임을 확인받은 인물은?", options: ["안용복", "장보고", "최무선"], a: 0 },
-            { q: "1906년, 독도가 일본에 영토로 편입되었다는\n소식을 듣고 중앙 정부에 보고한 울도(울릉도) 군수는?", options: ["심흥택", "안중근", "김구"], a: 0 }
+            { q: "1906년, 독도가 일본에 영토로 편입되었다는\n소식을 듣고 중앙 정부에 보고한 울릉 군수는?", options: ["심흥택", "안중근", "김구"], a: 0 }
         ];
 
         const FINAL_QUIZZES = {
@@ -367,7 +367,7 @@
         });
 
         // 모바일 터치 입력 설정 (가상 조이스틱)
-        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
         if(isMobile) {
             const joystickBase = document.getElementById('mobileJoystick');
             const joystickStick = document.getElementById('joystickStick');
@@ -747,7 +747,7 @@
             setTimeout(() => {
                 document.getElementById('screenQuiz').classList.add('hidden');
                 document.querySelectorAll('.quiz-btn').forEach(b => b.disabled = false);
-                GAME.paused = PLAYER.hp <= 0;
+                GAME.paused = false;
                 
                 if (currentQuizData.isFinal) {
                     if (isCorrect) {
