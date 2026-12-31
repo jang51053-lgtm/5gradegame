@@ -737,7 +737,7 @@ function applyTool(gx, gy, isClick){
   if (t.type !== T.EMPTY) return;
   if (tool === 'FOREST'){ if (!t.hasTree && spend(COSTS.FOREST, wx, wy)){ t.hasTree = true; t.treeType = Math.floor(Math.random() * 3); updateDemands(); changed(); } return; }
   if (tool === 'SELECT') return;
-  if (t.hasTree) t.hasTree = false;
+  if (t.hasTree && S.money >= (COSTS[tool] || 0)) t.hasTree = false;
   if (tool === 'ROAD' || tool === 'WATER'){ if (spend(COSTS[tool], wx, wy)){ t.type = T[tool]; if (tool === 'WATER') refreshNetworks(); changed(); } }
   else if (['RESIDENTIAL','COMMERCIAL','INDUSTRIAL','ENTERTAIN'].includes(tool)){
     if (spend(COSTS[tool], wx, wy)){ t.type = T[tool]; t.isZoned = tool !== 'ENTERTAIN'; t.level = tool === 'ENTERTAIN' ? 1 : 0; t.age = 0; refreshNetworks(); updateDemands(); changed(); }
@@ -1457,7 +1457,7 @@ function openStart(fresh){
 $('newBtn').onclick = () => { startNew($('nameIn').value); begin(); toast(`${S.cityName}의 첫 시장이 되었어요!`, 'ok'); };
 $('contBtn').onclick = () => { const d = readSave(); if (d){ load(d); clampCam(); begin(); toast('지난번 도시를 불러왔어요.', 'ok'); } };
 $('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('newBtn').click(); });
-function begin(){ $('startModal').classList.add('hide'); running = true; setTool(tool); renderPanels(); }
+function begin(){ $('startModal').classList.add('hide'); running = true; setTool(tool); renderPanels(); if (S.missionsDone && !S.certShown) setTimeout(showCert, 800); }
 function drawArt(){
   const a = $('artCv'), r = a.getBoundingClientRect(); if (!r.width) return;
   const all = Object.values(SPR).flat().filter(Boolean);

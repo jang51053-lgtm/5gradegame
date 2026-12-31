@@ -680,6 +680,7 @@ function makeMonster(num){
   let stars = num>=30 ? 3 : num>=10 ? 2 : 1;
   return { uid:UID++, type:'monster', num, stars, ready:false, isPrime: num>=10 && isPrime(num) };
 }
+function setNum(c,n){ c.num=n; c.isPrime = n>=10 && isPrime(n); }
 function makeMagic(id){ return { uid:UID++, type:'magic', id }; }
 
 /* 원래 버전의 카드 섞기 (자유 대결) */
@@ -789,14 +790,14 @@ function checkMagic1(card, side, idx){
   if(id==='M1'){
     if(side!=='me' || !S.pField[idx]) return { ok:false, kind:'rule', why:'최소공배수 소환은 내 몬스터에게 쓰는 마법일세.' };
     const m=S.pField[idx].num, l=lcm(m,S.base);
-    return { ok:true, lines:[`${J(m,'와')} ${S.base}의 최소공배수 = ${l}`], note:`${m} → ${J(l,'로')} 변신!`, run:()=>{ S.pField[idx].num=l; } };
+    return { ok:true, lines:[`${J(m,'와')} ${S.base}의 최소공배수 = ${l}`], note:`${m} → ${J(l,'로')} 변신!`, run:()=>{ setNum(S.pField[idx],l); } };
   }
   if(id==='M2'){
     if(side!=='foe' || !S.aField[idx]) return { ok:false, kind:'rule', why:'최대공약수 함정은 적 몬스터에게 쓰는 마법일세.' };
     const m=S.aField[idx].num;
     if(isPrime(m)) return { ok:false, kind:'math', why:`${m}의 약수는 1과 ${m}뿐이라 함정이 통하지 않네.`, lines:[`${m}의 약수: 1, ${m}`, NO('외줄 수에는 안 통해요')] };
     const g=gcd(m,S.base);
-    return { ok:true, lines:[`${J(m,'과')} ${S.base}의 공약수: ${commonDivisors(m,S.base).join(', ')}`, `최대공약수 = ${g}`], note:`적 ${m} → ${J(g,'로')} 약해짐!`, run:()=>{ S.aField[idx].num=g; } };
+    return { ok:true, lines:[`${J(m,'과')} ${S.base}의 공약수: ${commonDivisors(m,S.base).join(', ')}`, `최대공약수 = ${g}`], note:`적 ${m} → ${J(g,'로')} 약해짐!`, run:()=>{ setNum(S.aField[idx],g); } };
   }
   if(id==='M3'){
     if(side!=='me' || S.pField[idx]) return { ok:false, kind:'rule', why:'소수 소환은 내 빈자리를 골라야 하네.' };
@@ -809,7 +810,7 @@ function checkMagic1(card, side, idx){
   if(id==='M5'){
     if(side!=='me' || !S.pField[idx]) return { ok:false, kind:'rule', why:'배수 마법은 내 몬스터에게 쓰는 마법일세.' };
     const k=rnd(2,4), m=S.pField[idx].num;
-    return { ok:true, lines:[`${m} × ${k} = ${m*k}`, OK(`${J(m*k,'은')} ${m}의 배수`)], note:`${k}배로 커졌네!`, run:()=>{ S.pField[idx].num=m*k; } };
+    return { ok:true, lines:[`${m} × ${k} = ${m*k}`, OK(`${J(m*k,'은')} ${m}의 배수`)], note:`${k}배로 커졌네!`, preview:`${m}의 2배, 3배, 4배 가운데 하나 (${m*2}, ${m*3}, ${m*4})`, run:()=>{ setNum(S.pField[idx],m*k); } };
   }
   return { ok:false, kind:'rule', why:'이 마법은 내 몬스터를 먼저 고르고 적을 고르게.' };
 }
@@ -820,8 +821,8 @@ function checkMagic2(card, si, ti){
   if(!my || !en) return { ok:false, kind:'rule', why:'내 몬스터와 적 몬스터를 하나씩 골라야 하네.' };
   const a=my.num, b=en.num;
   if(card.id==='M4'){
-    if(b%a===0) { const q=b/a; return { ok:true, lines:[divLine(b,a), OK(`${J(b,'은')} ${a}의 배수`)], note:`적 ${b} → ${q}`, run:()=>{ S.aField[ti].num=q; } }; }
-    if(a%b===0) return { ok:true, lines:[divLine(a,b), OK(`${J(b,'은')} ${a}의 약수`), `${b} ÷ ${a}의 몫은 0 → 1로`], note:`적 ${b} → 1`, run:()=>{ S.aField[ti].num=1; } };
+    if(b%a===0) { const q=b/a; return { ok:true, lines:[divLine(b,a), OK(`${J(b,'은')} ${a}의 배수`)], note:`적 ${b} → ${q}`, run:()=>{ setNum(S.aField[ti],q); } }; }
+    if(a%b===0) return { ok:true, lines:[divLine(a,b), OK(`${J(b,'은')} ${a}의 약수`), `${b} ÷ ${a}의 몫은 0 → 1로`], note:`적 ${b} → 1`, run:()=>{ setNum(S.aField[ti],1); } };
     return { ok:false, kind:'math', why:`${J(a,'와')} ${J(b,'는')} 약수·배수 관계가 아닐세.`, lines:[divLine(Math.max(a,b),Math.min(a,b)), NO('어느 쪽으로도 나누어떨어지지 않아요')] };
   }
   if(card.id==='M6'){
@@ -1000,12 +1001,12 @@ async function endTurn(){
 /* ===================== 상대(컴퓨터) ===================== */
 async function aiTurn(){
   say('상대가 수를 고르고 있네…');
-  await sleep(800);
+  const my=S; await sleep(800); if(S!==my) return;
   let ap=3, summoned=false;
   S.aField.forEach(c=>{ if(c) c.ready=true; });
   renderBattle();
   while(ap>0 && !S.over){
-    await sleep(650);
+    await sleep(650); if(S!==my) return;
     let acted=false;
     const ready = S.aField.map((c,i)=>c&&c.ready?i:-1).filter(i=>i>=0);
     if(ready.length){
@@ -1058,7 +1059,7 @@ async function aiTurn(){
     if(checkEnd()) return;
   }
   if(checkEnd()) return;
-  await sleep(700);
+  await sleep(700); if(S!==my) return;
   S.turn++; S.isPlayer=true; S.ap=3; S.hasSummoned=false;
   S.pField.forEach(c=>{ if(c) c.ready=true; });
   newBase(false);
@@ -1256,7 +1257,7 @@ function magicTargetsHTML(c){
   if(TWO_TARGET.includes(c.id)){
     S.pField.forEach((m,si)=>{ if(!m) return; S.aField.forEach((e,ti)=>{ if(!e) return; const r=checkMagic2(c,si,ti); if(r&&r.ok) res.push(`내 ${m.num} → 적 ${e.num}: ${stripTags(r.lines[0])}`); }); });
   } else {
-    [0,1,2].forEach(i=>{ ['me','foe'].forEach(sd=>{ const r=checkMagic1(c,sd,i); if(r.ok) res.push(`${sd==='me'?'내':'적'} ${i+1}번 자리: ${stripTags(r.lines[0])}`); }); });
+    [0,1,2].forEach(i=>{ ['me','foe'].forEach(sd=>{ const r=checkMagic1(c,sd,i); if(r.ok) res.push(`${sd==='me'?'내':'적'} ${i+1}번 자리: ${r.preview || stripTags(r.lines[0])}`); }); });
   }
   return `<div><div class="k">지금 쓸 수 있는 곳</div>${res.length?`<div class="formula">${res.join('<br>')}</div>`:'<span class="muted">지금은 맞는 대상이 없네.</span>'}</div>`;
 }
@@ -1285,7 +1286,7 @@ function computeHints(){
     if(TWO_TARGET.includes(c.id)){
       for(let si=0;si<3;si++) for(let ti=0;ti<3;ti++){ if(!S.pField[si]||!S.aField[ti]) continue; const r=checkMagic2(c,si,ti); if(r&&r.ok){ out.push({ title:MAGIC[c.id].name, text:`내 ${J(S.pField[si].num,'을')} 먼저 누르고 적 ${J(S.aField[ti].num,'을')} 누르게. ${stripTags(r.lines[0])}`, mark:{hand:h,me:[si],foe:[ti]} }); return; } }
     } else {
-      for(const sd of ['foe','me']) for(let i=0;i<3;i++){ const r=checkMagic1(c,sd,i); if(r.ok){ out.push({ title:MAGIC[c.id].name, text:`${sd==='me'?'내':'적'} ${i+1}번 자리에 쓰면 ${stripTags(r.lines[r.lines.length-1])}.`, mark:{hand:h,[sd]:[i]} }); return; } }
+      for(const sd of ['foe','me']) for(let i=0;i<3;i++){ const r=checkMagic1(c,sd,i); if(r.ok){ out.push({ title:MAGIC[c.id].name, text:`${sd==='me'?'내':'적'} ${i+1}번 자리에 쓰면 ${r.preview || stripTags(r.lines[r.lines.length-1])}.`, mark:{hand:h,[sd]:[i]} }); return; } }
     }
   });
   if(!S.hasSummoned && S.ap>0 && S.pField.includes(null)){

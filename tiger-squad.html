@@ -216,7 +216,7 @@ function crtOverlay(){
   pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
   // 화면 어디든 탭하면 시작(타이틀/게임오버) 도움: 캔버스 탭 = start 한 번
   const cv=document.getElementById('screen');
-  cv.addEventListener('pointerdown',e=>{TS.start=true;setTimeout(()=>{TS.start=false},90)});
+  cv.addEventListener('pointerdown',e=>{if(scene===Play)return;TS.start=true;setTimeout(()=>{TS.start=false},90)});
   document.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 // ===================== AUDIO (전부 합성) =====================

@@ -60,7 +60,7 @@ dialog{color:var(--paper);background:#20322d;border:1px solid #62756a;border-rad
     </section>
     <aside class="desk" aria-label="전시와 판매">
       <section><h2 class="section-title">전시 작품 <span class="count" id="count">0 / 3</span></h2><div class="slots" id="slots"></div><p class="art-title" id="gallery-note">이젤에서 첫 작품을 그려 보세요.</p><button class="secondary storage-open" id="open-storage" type="button">보관함 0 / 8</button></section>
-      <section class="visitor" hidden><div class="visitor-head"><span class="visitor-icon" id="visitor-icon" aria-hidden="true">✿</span><div><h2 id="visitor-name">손님</h2><p class="visitor-role" id="visitor-role"></p></div></div><p id="visitor-message" aria-live="polite">작품을 벽에 걸면 손님이 찾아옵니다.</p><span id="visitor-result" class="visitor-result" hidden></span><button class="visitor-guide" id="open-guide">네 손님의 취향 보기</button></section>
+      <section class="visitor" hidden><div class="visitor-head"><span class="visitor-icon" id="visitor-icon" aria-hidden="true">✿</span><div><h2 id="visitor-name">손님</h2><p class="visitor-role" id="visitor-role"></p></div></div><p id="visitor-message" aria-live="polite">작품을 벽에 걸면 손님이 찾아옵니다.</p><span id="visitor-result" class="visitor-result" hidden></span><button class="visitor-guide" id="open-guide">손님들의 취향 보기</button></section>
       <section class="economy"><h2 class="section-title">화실 장부 <span class="count" id="day">1일차</span></h2><progress class="day-bar" id="day-progress" max="45" value="0" aria-label="하루 경과"></progress><dl class="schedule"><dt>다음 월세</dt><dd id="rent-due"></dd><dt>종이 정기 배송</dt><dd id="paper-due"></dd><dt>남은 종이</dt><dd id="paper-stock"></dd></dl><p id="expense-log" class="expense-log" aria-live="polite"></p><button class="secondary" id="open-shop">화실 상점</button></section>
       <div class="ledger" id="ledger" aria-live="polite">판매 0점</div>
     </aside>
@@ -86,8 +86,8 @@ dialog{color:var(--paper);background:#20322d;border:1px solid #62756a;border-rad
   <div class="shop-body"><p class="shop-lead" id="storage-lead"></p><div class="storage-grid" id="storage-grid"></div><output class="shop-help" id="storage-message" aria-live="polite"></output><div class="storage-foot"><button class="primary" id="storage-draw" type="button">새로 그리기</button></div></div>
 </dialog>
 <dialog class="shop" id="guide" aria-labelledby="guide-title">
-  <div class="modal-top"><h2 id="guide-title">네 손님의 취향</h2><button class="close" id="close-guide" aria-label="손님 취향 닫기">×</button></div>
-  <div class="shop-body"><p class="shop-lead">한 작품에 네 손님이 한 번씩 찾아와요. 각자 기준을 충족해야 가격을 제안합니다.</p><div class="guide-items" id="guide-items"></div></div>
+  <div class="modal-top"><h2 id="guide-title">손님들의 취향</h2><button class="close" id="close-guide" aria-label="손님 취향 닫기">×</button></div>
+  <div class="shop-body"><p class="shop-lead">한 작품에 아홉 손님이 한 번씩 찾아와요. 각자 기준을 충족해야 가격을 제안합니다.</p><div class="guide-items" id="guide-items"></div></div>
 </dialog>
 <dialog class="lobby" id="lobby"><section id="home-screen"><div class="title-art"><canvas id="title-art" width="840" height="360" aria-hidden="true"></canvas><h2>모퉁이<br>화실</h2></div><div class="menu-actions"><button class="primary" id="resume">이어 하기</button><button class="secondary" id="new-game">새로 하기</button><button class="secondary" id="dress-btn">화가 꾸미기</button><button class="secondary" id="album-btn">그림 도감</button></div><div class="save-row"><span id="save-note" aria-live="polite">이 브라우저에 자동 저장돼요.</span><div class="save-actions"><button class="secondary" id="export-save" type="button">저장 파일 받기</button><label class="secondary file-btn" id="import-label">저장 파일 불러오기<input type="file" id="import-save" accept=".json,application/json"></label></div></div></section><section id="create-screen" hidden><div class="create-head"><h2 id="create-title">나의 화가</h2><button class="secondary" id="dice" type="button">무작위</button></div><div class="dressing"><div class="portrait-wrap"><canvas id="portrait" width="260" height="290" aria-label="화가 3D 미리보기"></canvas><div class="portrait-tools"><button class="secondary" id="turn-left" type="button" aria-label="미리보기 왼쪽으로 돌리기">⟲</button><button class="secondary" id="zoom-face" type="button">얼굴 확대</button><button class="secondary" id="turn-right" type="button" aria-label="미리보기 오른쪽으로 돌리기">⟳</button></div></div><div class="dress-panel"><nav class="dress-tabs" id="dress-tabs" aria-label="꾸미기 분류"></nav><div id="choices"></div></div></div><p id="overwrite" hidden>시작하면 기존 화실 진행 기록이 교체됩니다. 그림 도감은 보관됩니다.</p><div class="create-actions"><button class="secondary" id="create-back">뒤로</button><button class="primary" id="start-game">이 화가로 시작</button></div></section><section id="album-screen" hidden><h2>그림 도감</h2><div id="album-grid" class="album-grid"></div><p id="album-empty">첫 작품을 판매하면 여기에 기록돼요.</p><button class="secondary" id="album-back">뒤로</button></section></dialog>
 <script>
@@ -559,7 +559,7 @@ function publishArt(event,mode="hang"){
   if((mode==="hang"&&index<0)||(mode==="store"&&storage.length>=storageMax)|| latestStats.coverage<.00065||availablePaper()<1) return;
   const id=nextId++, stats={...latestStats,...telemetry,time:elapsed(),velocity:telemetry.length/Math.max(.04,telemetry.movement)};
   const enteredTitle=$("title").value.trim(),title=enteredTitle||"무제 "+id;
-  const url=drawing.toDataURL("image/webp",.94);
+  let url=drawing.toDataURL("image/webp",.94);if(!url.startsWith("data:image/webp"))url=drawing.toDataURL("image/jpeg",.9);
   const art={id,title,paper:$("paper-grade").value==="fine"?"fine":"normal",titled:Boolean(enteredTitle),url,stats,ratio:drawing.width/drawing.height,turn:0,marketVersion:2};
   if($("paper-grade").value==="fine")fineStock--;else stock--;
   editor.close(); resetDraft();

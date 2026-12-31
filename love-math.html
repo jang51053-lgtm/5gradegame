@@ -160,7 +160,7 @@
             { speaker: "나", text: "(평소의 시원시원한 목소리가 아니라서 나도 모르게 긴장하게 된다. 설마 데이트 신청...?)", type: "MONOLOGUE" },
             { speaker: "공배수", text: "저기... 주말에 장성 도서관 같이 갈래? 책 빌릴 게 좀 있어서.", emotion: "부끄러움" },
             { speaker: "공배수", text: "도서관 가는 1번 버스는 18분마다, 2번 버스는 24분마다 와. 오전 9시에 동시에 출발했다면...", emotion: "기본" },
-            { speaker: "공배수", text: "다음번에 처음으로 다시 동시에 출발하는 시각(분)은 언제일까? 이걸 맞히면 같이 가는 거다!", emotion: "기쁨", isQuestion: true }
+            { speaker: "공배수", text: "처음으로 다시 동시에 출발하는 건 몇 분 뒤일까? 이걸 맞히면 같이 가는 거다!", emotion: "기쁨", isQuestion: true }
           ]
         ],
         YAKSU: [
@@ -357,14 +357,14 @@
             {/* ROUTE SELECTION */}
             {gameState === 'SELECT' && (
               <div className="absolute inset-0 z-40 bg-white/60 backdrop-blur-md flex flex-col items-center justify-center animate-[zoomIn_0.5s_ease-out] p-8">
-                <h2 className="text-5xl font-black text-pink-600 mb-20 flex items-center gap-6 drop-shadow-sm text-center">
+                <h2 className="text-2xl lg:text-5xl font-black text-pink-600 mb-6 lg:mb-20 flex items-center gap-6 drop-shadow-sm text-center">
                   <Sparkles className="text-yellow-400" size={48} /> 
                   어느 짝꿍의 옆자리에 앉을까?
                   <Sparkles className="text-yellow-400" size={48} />
                 </h2>
                 <div className="flex gap-24">
                   <button onClick={() => startRoute('BAESU')} className="group flex flex-col items-center cursor-pointer">
-                    <div className="w-64 h-64 rounded-full border-[12px] border-white overflow-hidden bg-white group-hover:border-orange-400 transition-all transform group-hover:-translate-y-8 shadow-2xl group-hover:shadow-orange-200">
+                    <div className="w-40 h-40 lg:w-64 lg:h-64 rounded-full border-[12px] border-white overflow-hidden bg-white group-hover:border-orange-400 transition-all transform group-hover:-translate-y-8 shadow-2xl group-hover:shadow-orange-200">
                       <img src={characterImages.BAESU["기본"]} alt="공배수 기본" className="w-full h-full object-cover" />
                     </div>
                     <div className="mt-8 bg-orange-500 text-white px-10 py-4 rounded-full text-2xl font-black shadow-xl group-hover:bg-orange-600 transition-colors">
@@ -372,7 +372,7 @@
                     </div>
                   </button>
                   <button onClick={() => startRoute('YAKSU')} className="group flex flex-col items-center cursor-pointer">
-                    <div className="w-64 h-64 rounded-full border-[12px] border-white overflow-hidden bg-white group-hover:border-indigo-400 transition-all transform group-hover:-translate-y-8 shadow-2xl group-hover:shadow-indigo-200">
+                    <div className="w-40 h-40 lg:w-64 lg:h-64 rounded-full border-[12px] border-white overflow-hidden bg-white group-hover:border-indigo-400 transition-all transform group-hover:-translate-y-8 shadow-2xl group-hover:shadow-indigo-200">
                       <img src={characterImages.YAKSU["기본"]} alt="공약수 기본" className="w-full h-full object-cover" />
                     </div>
                     <div className="mt-8 bg-indigo-600 text-white px-10 py-4 rounded-full text-2xl font-black shadow-xl group-hover:bg-indigo-700 transition-colors">

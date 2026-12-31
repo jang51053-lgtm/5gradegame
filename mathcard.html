@@ -1222,6 +1222,7 @@
     grid.innerHTML = '';
     if(state.inventory.cards.length === 0){
       grid.innerHTML = '<div class="empty-hint">보유한 카드가 없습니다. 카드팩을 열어보세요!</div>';
+      renderEnhancePanel();
       return;
     }
     state.inventory.cards.slice().sort(function(a,b){ return b.finalValue - a.finalValue; }).forEach(function(card){
@@ -1297,6 +1298,7 @@
   }
 
   function renderSynthesis(){
+    synthesisSlots = synthesisSlots.map(function(id){ return id && findCard(id) ? id : null; });
     renderQuestList();
     var board = document.getElementById('synthesisBoard');
     if(!currentQuestId){ board.style.display = 'none'; return; }

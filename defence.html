@@ -107,7 +107,7 @@
 </head>
 <body>
 
-<div id="game-container" class="flex overflow-hidden w-[1008px] h-[600px] select-none relative">
+<div id="game-container" class="flex shrink-0 overflow-hidden w-[1008px] h-[600px] select-none relative">
     
     <!-- 시작 화면 -->
     <div id="start-screen" class="absolute inset-0 overlay-screen p-8 z-[200]">
@@ -441,7 +441,7 @@
         { q: "48 ÷ 6 + 2 × 5의 값은?", a: "18", o: ["18", "16", "50", "20"] },
         { q: "100 - 20 × 3 + 10의 값은?", a: "50", o: ["50", "40", "250", "70"] },
         { q: "18과 24의 최대공약수(GCD)는?", a: "6", o: ["3", "4", "6", "12"] },
-        { q: "4과 6의 최소공배수(LCM)는?", a: "12", o: ["10", "12", "24", "18"] },
+        { q: "4와 6의 최소공배수(LCM)는?", a: "12", o: ["10", "12", "24", "18"] },
         { q: "15와 25의 최대공약수(GCD)는?", a: "5", o: ["5", "10", "15", "25"] },
         { q: "12와 16의 최소공배수(LCM)는?", a: "48", o: ["24", "36", "48", "64"] },
         { q: "8과 12의 최소공배수(LCM)는?", a: "24", o: ["16", "24", "32", "48"] },
@@ -450,7 +450,7 @@
         { q: "12/16을 기약분수로 나타내면?", a: "3/4", o: ["2/3", "3/4", "4/5", "5/8"] },
         { q: "20/30을 기약분수로 나타내면?", a: "2/3", o: ["1/2", "2/3", "3/4", "4/5"] },
         { q: "18/27을 기약분수로 나타내면?", a: "2/3", o: ["1/3", "2/3", "3/4", "6/9"] },
-        { q: "2/3과 3/5을 통분할 때 가장 작은 공통분모는?", a: "15", o: ["10", "15", "8", "30"] },
+        { q: "2/3와 3/5를 통분할 때 가장 작은 공통분모는?", a: "15", o: ["10", "15", "8", "30"] },
         { q: "3/8과 5/12를 통분할 때 가장 작은 공통분모는?", a: "24", o: ["16", "20", "24", "48"] },
         { q: "5/6과 3/4을 통분할 때 가장 작은 공통분모는?", a: "12", o: ["10", "12", "18", "24"] }
     ];
@@ -1369,6 +1369,7 @@
     function toggleEditPathMode() {
         if (isWaveActive) { showToast("웨이브 진행 중에는 편집 불가!", "bg-red-500"); return; }
 
+        cancelMove();
         isEditPathMode = !isEditPathMode;
         selectedTower = null; ghostTower = null;
         detailPanel.classList.add('hidden');
@@ -1448,8 +1449,10 @@
         updateUI();
     }
 
+    function cancelMove() { if (ghostTower && ghostTower.isMoving) { towers.push(ghostTower.originalTower); ghostTower = null; checkSynergy(); } }
     function setGhostTower(type, cost) {
         if (isEditPathMode) return;
+        cancelMove();
         if (money < cost) { showToast("자금이 부족합니다!", "bg-red-500"); return; }
         selectedTower = null; detailPanel.classList.add('hidden'); catAbilityBtn.classList.add('hidden');
         isSelectingCatTarget = false;
@@ -1549,7 +1552,7 @@
 
     canvas.addEventListener('mousemove', (e) => {
         const rect = canvas.getBoundingClientRect();
-        mousePos.x = e.clientX - rect.left; mousePos.y = e.clientY - rect.top;
+        mousePos.x = (e.clientX - rect.left) * canvas.width / rect.width; mousePos.y = (e.clientY - rect.top) * canvas.height / rect.height;
     });
 
     canvas.addEventListener('mousedown', (e) => {
@@ -1838,7 +1841,7 @@
             const tailDir = isNearTop ? -1 : 1;
 
             ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(-textWidth/2 - 8, bubbleY, textWidth + 16, 20, 5); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); (ctx.roundRect || ctx.rect).call(ctx, -textWidth/2 - 8, bubbleY, textWidth + 16, 20, 5); ctx.fill(); ctx.stroke();
             
             ctx.beginPath(); ctx.moveTo(-5, tailY); ctx.lineTo(0, tailY + (5 * tailDir)); ctx.lineTo(5, tailY); 
             ctx.fillStyle = '#ffffff'; ctx.fill();
@@ -1896,7 +1899,7 @@
             }
         }
 
-        if (isWaveActive && waveEnemiesSpawned >= waveEnemiesTotal && enemies.length === 0) {
+        if (isGameRunning && isWaveActive && waveEnemiesSpawned >= waveEnemiesTotal && enemies.length === 0) {
             isWaveActive = false;
             if (round >= MAX_ROUND) {
                 handleVictory();
@@ -1919,6 +1922,12 @@
         document.getElementById('gameover-modal').classList.remove('hidden');
     }
 
+    function fitGame() {
+        const s = Math.min(1, document.documentElement.clientWidth / 1016, document.documentElement.clientHeight / 608);
+        const g = document.getElementById('game-container');
+        g.style.transform = `scale(${s})`; g.style.margin = `${-300 * (1 - s)}px ${-504 * (1 - s)}px`;
+    }
+    window.addEventListener('resize', fitGame); fitGame();
     window.onload = () => { preloadAssets(); };
 </script>
 </body>
